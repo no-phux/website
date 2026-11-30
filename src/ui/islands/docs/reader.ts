@@ -11,7 +11,7 @@
  * docs layout hears them and asks the reader (reader-events.ts), starting it
  * at once if it has not started.
  */
-import { Command, Mount, UiSchema } from "@effect/ui";
+import { Mount } from "@effect/ui";
 import { Dialog } from "@effect/ui-kit";
 import { DialogTrigger } from "@effect/ui-kit/Dialog";
 import { Html, HtmlSubscription } from "@effect/ui/html";
@@ -21,69 +21,35 @@ import { CommandMenuDialog } from "../../../vendor/effect-ui/fluid/command-menu-
 import { CommandMenuFooter, CommandMenuShortcut } from "../../../vendor/effect-ui/fluid/command-menu-parts.ts";
 import { cn } from "../../../vendor/effect-ui/fluid/lib/utils.ts";
 import { CloseIcon, HashIcon, MenuIcon, SearchIcon } from "../../docs/icons.ts";
-import { NavGroup, NavNode, NavPage, TocItem, samePath } from "../../docs/nav.ts";
+import { NavNode, NavPage, samePath } from "../../docs/nav.ts";
 import { Wordmark } from "../../wordmark.ts";
 import { READER_REQUEST_EVENT, takeReaderRequest, type ReaderRequest } from "./reader-events.ts";
-import { TrackActiveHeading } from "./outline-spy.ts";
+import { RevealActivePage, TrackActiveHeading } from "./outline-spy.ts";
 import { SearchHit, plainText, segments } from "./search.ts";
+import {
+  ApplyReadingTheme,
+  DocsReaderMessage,
+  DocsReaderProps,
+  FocusSearchInput,
+  OpenSearchResult,
+  ReadEnvironment,
+  ReadingTheme,
+  Request,
+  SearchDocs,
+  SearchStatus,
+  searchEmptyText,
+} from "./reader-schema.ts";
 
-export const ReadingTheme = Schema.Literals(["system", "light", "dark"]);
-export type ReadingTheme = typeof ReadingTheme.Type;
-
-export const DocsReaderProps = Schema.Struct({
-  groups: Schema.Array(NavGroup),
-  pathname: Schema.String,
-  /** The sidebar outline of the active page (nav.ts `outline`). */
-  outline: Schema.Array(TocItem),
-  /** Every anchored heading of the page, H2 to H4: what the scroll spy watches. */
-  anchors: Schema.Array(Schema.String),
-  github: Schema.String,
-  siteUrl: Schema.String,
-  domain: Schema.String,
-});
-export type DocsReaderProps = typeof DocsReaderProps.Type;
-
-const Request = Schema.Struct({ open: Schema.Literals(["search", "navigation"]), trigger: Schema.NullOr(Schema.String) });
-const SearchStatus = Schema.Literals(["idle", "loading", "ready", "error"]);
-
-const DocsReaderMessage = UiSchema.TaggedEnum({
-  CompletedReadEnvironment: { theme: ReadingTheme, mac: Schema.Boolean, request: Schema.NullOr(Request) },
-  RequestedReader: { request: Request },
-  RequestedCloseNavigation: {},
-  ClickedNavigationLink: {},
-  RequestedCloseSearch: {},
-  RequestedSearchQuery: { query: Schema.String },
-  PickedSearchResult: { id: Schema.String },
-  CompletedSearchDocs: { query: Schema.String, hits: Schema.Array(SearchHit) },
-  FailedSearchDocs: { query: Schema.String },
-  ClickedRetrySearch: {},
-  ChangedReadingTheme: { theme: ReadingTheme },
-  ChangedActiveHeading: { id: Schema.NullOr(Schema.String) },
-});
-type DocsReaderMessage = typeof DocsReaderMessage.Type;
-
-/** Reads the visitor's reading theme, platform, and any request made before the reader listened. */
-export class ReadEnvironment extends Command.Service<ReadEnvironment>()("docs/ReadEnvironment", {
-  args: {},
-  success: DocsReaderMessage,
-}) {}
-
-/** Searches the static index, after a short pause; a newer search replaces it. */
-export class SearchDocs extends Command.Service<SearchDocs>()("docs/SearchDocs", {
-  args: { query: Schema.String, attempt: Schema.Number },
-  success: DocsReaderMessage,
-  mode: "switch",
-}) {}
-
-/** Follows a search result through Astro's client router. */
-export class OpenSearchResult extends Command.Service<OpenSearchResult>()("docs/OpenSearchResult", {
-  args: { url: Schema.String },
-}) {}
-
-/** Stores and applies a reading theme (localStorage `theme`, the `.dark`/`.light` class on <html>). */
-export class ApplyReadingTheme extends Command.Service<ApplyReadingTheme>()("docs/ApplyReadingTheme", {
-  args: { theme: ReadingTheme },
-}) {}
+export {
+  ApplyReadingTheme,
+  DocsReaderProps,
+  FocusSearchInput,
+  OpenSearchResult,
+  ReadEnvironment,
+  ReadingTheme,
+  SearchDocs,
+  searchEmptyText,
+} from "./reader-schema.ts";
 
 const DocsReaderDef = Html.component({
   name: "DocsReader",
@@ -124,6 +90,8 @@ const SEARCH_DIALOG = "docs-search-dialog";
 const MENU_BUTTON = "docs-menu-button";
 const SEARCH_PILL = "docs-search-sidebar";
 const SEARCH_BUTTON = "docs-search-bar";
+/** The command menu's input (`${menu id}-input`, src/vendor/effect-ui/fluid/command-menu.ts). */
+export const SEARCH_INPUT = "docs-search-input";
 
 const runSearch = (query: string, attempt: number) => SearchDocs.make({ query, attempt });
 
@@ -253,6 +221,7 @@ const NavTree = DocsReaderDef.fragment((h, nodes: ReadonlyArray<NavNode>, model:
 const Navigation = DocsReaderDef.fragment((h, model: Model, place: Place) =>
   h.nav
     .attr("aria-label", "Documentation")
+    .onMount(RevealActivePage({ pathname: h.props.pathname }))
     .children(
       h.div
         .class("reader-nav")
@@ -321,11 +290,17 @@ const Drawer = DocsReaderDef.fragment((h, model: Model) =>
             h.div
               .class("reader-drawer-head")
               .children(
-                dialog
-                  .initialFocus(dialog.close(h.button))
-                  .class("reader-icon-button reader-drawer-close")
-                  .attrs({ type: "button", "aria-label": "Close navigation" })
-                  .children(CloseIcon(h)),
+                dialog.initialFocus(
+                  dialog.close(
+                    Button(h, {
+                      variant: "ghost",
+                      buttonSize: "icon",
+                      className: "reader-icon-button reader-drawer-close",
+                      ariaLabel: "Close navigation",
+                      children: [CloseIcon(h)],
+                    }),
+                  ),
+                ),
               ),
             Navigation(h, model, "drawer"),
             SidebarFoot(h, model),
@@ -359,8 +334,7 @@ const ResultLabel = DocsReaderDef.fragment((h, hit: SearchHit) =>
 
 const Search = DocsReaderDef.fragment((h, model: Model) => {
   const byId = new Map<string, SearchHit>(model.hits.map((hit) => [hit.id, hit]));
-  const empty =
-    model.query.trim() === "" ? "" : model.status === "loading" && model.hits.length === 0 ? "Searching…" : "No results found";
+  const empty = searchEmptyText(model.query, model.status, model.hits.length);
   return CommandMenuDialog(h, {
     key: "search",
     title: "Search documentation",
@@ -447,7 +421,10 @@ export const DocsReader = DocsReaderDef.make({
     CompletedSearchDocs: ($, { query, hits }) => (query === $.model.query ? $.evolve({ hits, status: "ready" }) : $.model),
     FailedSearchDocs: ($, { query }) => (query === $.model.query ? $.evolve({ hits: [], status: "error" }) : $.model),
     ClickedRetrySearch: ($) =>
-      $.evolve({ attempt: (attempt) => attempt + 1, status: "loading" }).run(runSearch($.model.query, $.model.attempt + 1)),
+      $.evolve({ attempt: (attempt) => attempt + 1, status: "loading" }).run(
+        runSearch($.model.query, $.model.attempt + 1),
+        FocusSearchInput.make({}),
+      ),
     PickedSearchResult: ($, { id }) => {
       const hit = $.model.hits.find((candidate) => candidate.id === id);
       return hit ? $.evolve({ search: false }).run(OpenSearchResult.make({ url: hit.url })) : $.model;

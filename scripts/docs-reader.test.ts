@@ -6,8 +6,8 @@ import { Effect, Layer } from "effect";
 import { docsSource } from "../src/lib/docs-tree";
 import { navGroups, outline, samePath, tocFromHeadings, type TocItem } from "../src/ui/docs/nav";
 import { DocsPageActions } from "../src/ui/islands/docs/page-actions";
-import { ApplyReadingTheme, DocsReader, OpenSearchResult, ReadEnvironment, SearchDocs } from "../src/ui/islands/docs/reader";
-import { rankPages, segments } from "../src/ui/islands/docs/search";
+import { ApplyReadingTheme, DocsReader, FocusSearchInput, OpenSearchResult, ReadEnvironment, SearchDocs, searchEmptyText } from "../src/ui/islands/docs/reader";
+import { SECTIONS_PER_PAGE, rankPages, segments } from "../src/ui/islands/docs/search";
 
 const root = resolve(import.meta.dir, "..");
 
@@ -78,6 +78,45 @@ describe("reader search", () => {
     ]);
   });
 
+  test("an exact title wins over spaces, hyphens and a plural s; shorter titles break ties", () => {
+    const sections = (page: string, count: number) =>
+      Array.from({ length: count }, (_, index) => ({ type: "heading", content: `${page} section ${index}` }));
+    const hits = [
+      { type: "page", content: "Configuration" },
+      ...sections("Configuration", 8),
+      { type: "page", content: "Default <mark>key</mark> bindings" },
+      ...sections("Default", 4),
+      { type: "page", content: "<mark>Key</mark> bindings" },
+      ...sections("Keys", 2),
+    ];
+    const ranked = rankPages(hits, "keybindings").map((hit) => hit.content);
+    expect(ranked[0]).toBe("<mark>Key</mark> bindings");
+    const hooks = [
+      { type: "page", content: "Hooks reference" },
+      { type: "page", content: "Agents" },
+      { type: "page", content: "<mark>Hooks</mark>" },
+    ];
+    expect(rankPages(hooks, "hook").map((hit) => hit.content)).toEqual(["<mark>Hooks</mark>", "Hooks reference", "Agents"]);
+  });
+
+  test("each page keeps its page hit and at most three sections", () => {
+    const hits = [
+      { type: "page", content: "Configuration" },
+      ...Array.from({ length: 8 }, (_, index) => ({ type: "heading", content: `Section ${index}` })),
+      { type: "page", content: "Themes" },
+    ];
+    const ranked = rankPages(hits, "zzz").map((hit) => hit.content);
+    expect(SECTIONS_PER_PAGE).toBe(3);
+    expect(ranked).toEqual(["Configuration", "Section 0", "Section 1", "Section 2", "Themes"]);
+  });
+
+  test("a failed search shows only its alert, never also 'No results found'", () => {
+    expect(searchEmptyText("hooks", "error", 0)).toBe("");
+    expect(searchEmptyText("", "ready", 0)).toBe("");
+    expect(searchEmptyText("hooks", "loading", 0)).toBe("Searching…");
+    expect(searchEmptyText("hooks", "ready", 0)).toBe("No results found");
+  });
+
   test("highlights, code, keys and bold become segments; markup and links keep their text", () => {
     expect(segments("Run `phux` to <mark>detach</mark> with <kbd>C-a</kbd> and [docs](/x) **now**")).toEqual([
       { text: "Run ", mark: false, code: false, strong: false },
@@ -109,6 +148,7 @@ const readerStubs = Layer.mergeAll(
   ReadEnvironment.toLayer(() => Effect.never),
   SearchDocs.toLayer(() => Effect.never),
   OpenSearchResult.toLayer(() => Effect.void),
+  FocusSearchInput.toLayer(() => Effect.void),
   ApplyReadingTheme.toLayer(() => Effect.void),
 );
 
@@ -141,7 +181,7 @@ describe("reader server render", () => {
       HtmlServer.renderToHtml(DocsPageActions, { markdownUrl: "/config.md", sourceUrl: "https://github.com/x" }),
     );
     expect(html).toContain('href="/config.md"');
-    expect(html).toContain('aria-label="Copy page as Markdown"');
+    expect(html).toContain('aria-label="Copy page for agent"');
     expect(html).toContain('role="status"');
   });
 

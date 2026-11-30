@@ -19,6 +19,26 @@ export const DocsCodeCopyProps = Schema.Struct({
 });
 export type DocsCodeCopyProps = typeof DocsCodeCopyProps.Type;
 
+/** The block's language for its accessible name, when the markup carries one. */
+function codeLabel(pre: HTMLPreElement): string {
+  const language = pre.dataset.language ?? pre.querySelector("code")?.className.match(/language-(\S+)/)?.[1];
+  return language ? `${language} code` : "Code";
+}
+
+/**
+ * Only a block that scrolls sideways needs to be a tab stop (so the keyboard
+ * can scroll it), and then it has a name; the rest stay out of the tab order.
+ */
+function syncScrollStop(pre: HTMLPreElement) {
+  if (pre.scrollWidth > pre.clientWidth) {
+    pre.tabIndex = 0;
+    pre.setAttribute("aria-label", codeLabel(pre));
+  } else {
+    pre.tabIndex = -1;
+    pre.removeAttribute("aria-label");
+  }
+}
+
 function enhanceCode(pre: HTMLPreElement) {
   const shell = document.createElement("div");
   shell.className = "docs-code";
@@ -35,7 +55,10 @@ function enhanceCode(pre: HTMLPreElement) {
   pre.before(shell);
   shell.append(pre, button, status);
   const originalTabIndex = pre.getAttribute("tabindex");
-  pre.tabIndex = 0;
+  const originalLabel = pre.getAttribute("aria-label");
+  syncScrollStop(pre);
+  const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => syncScrollStop(pre));
+  resize?.observe(pre);
   let disposed = false;
   let timeout: number | undefined;
 
@@ -70,8 +93,11 @@ function enhanceCode(pre: HTMLPreElement) {
     disposed = true;
     clearTimeout(timeout);
     button.removeEventListener("click", copy);
+    resize?.disconnect();
     if (originalTabIndex === null) pre.removeAttribute("tabindex");
     else pre.setAttribute("tabindex", originalTabIndex);
+    if (originalLabel === null) pre.removeAttribute("aria-label");
+    else pre.setAttribute("aria-label", originalLabel);
     shell.replaceWith(pre);
   };
 }

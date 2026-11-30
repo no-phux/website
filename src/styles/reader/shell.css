@@ -94,22 +94,13 @@
   color: var(--color-muted);
 }
 
+/* Layout only: colour, hover wash and timing are Fluid Button's, as shipped. */
 .reader-icon-button {
   display: inline-grid;
   place-items: center;
   width: 2rem;
   height: 2rem;
   flex-shrink: 0;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-subtle);
-  cursor: pointer;
-  transition: background-color var(--phux-motion-control-duration) var(--phux-motion-control-easing), color var(--phux-motion-control-duration) var(--phux-motion-control-easing);
-}
-.reader-icon-button:hover {
-  background: var(--color-wash);
-  color: var(--color-fg);
 }
 .reader-icon-button:disabled {
   cursor: wait;

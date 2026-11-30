@@ -14,7 +14,7 @@ import { islandOptions, renderIsland, renderStatic } from "../render.ts";
 import { DocsAgentStart } from "../islands/docs/agent-start.ts";
 import { DocsCodeCopy } from "../islands/docs/code-copy.ts";
 import { DocsPageActions } from "../islands/docs/page-actions.ts";
-import { ApplyReadingTheme, DocsReader, OpenSearchResult, ReadEnvironment, SearchDocs } from "../islands/docs/reader.ts";
+import { ApplyReadingTheme, DocsReader, FocusSearchInput, OpenSearchResult, ReadEnvironment, SearchDocs } from "../islands/docs/reader.ts";
 import { navGroups, outline, type NavPage, type TocItem } from "./nav.ts";
 import { OverviewLead, OverviewReference, ReaderFooter } from "./views.ts";
 
@@ -22,6 +22,7 @@ const readerServerLayer = Layer.mergeAll(
   ReadEnvironment.toLayer(() => Effect.never),
   SearchDocs.toLayer(() => Effect.never),
   OpenSearchResult.toLayer(() => Effect.void),
+  FocusSearchInput.toLayer(() => Effect.void),
   ApplyReadingTheme.toLayer(() => Effect.void),
 );
 

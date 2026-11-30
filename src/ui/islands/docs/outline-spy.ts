@@ -1,7 +1,9 @@
 /**
  * The reader outline's scroll spy, as an engine on the outline list
  * (src/ui/engine.ts): Fumadocs' single-anchor heading observer, as the reader
- * had it, and the sidebar scroll that keeps the active link in view.
+ * had it, and the sidebar scroll that keeps the active link in view. Also the
+ * navigation's own reveal, which brings the current page's link into view in
+ * the sidebar and the drawer whether or not the page has an outline.
  */
 import { Schema } from "effect";
 import { engineMount } from "../../engine.ts";
@@ -26,6 +28,43 @@ export const TrackActiveHeading = engineMount(
     release: (spy) => spy.stop(),
   },
 );
+
+/**
+ * Keeps the current page's navigation link in view: when the sidebar loads or
+ * the drawer opens with the link outside its scrolling box, the box scrolls
+ * to centre it. Only the box scrolls, never the page.
+ */
+export const RevealActivePage = engineMount(
+  "RevealActivePage",
+  { args: { pathname: Schema.String } },
+  {
+    acquire: (nav: HTMLElement) => {
+      let frame = requestAnimationFrame(() => revealActivePage(nav));
+      return {
+        reveal: () => {
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => revealActivePage(nav));
+        },
+        stop: () => cancelAnimationFrame(frame),
+      };
+    },
+    update: (handle) => handle.reveal(),
+    release: (handle) => handle.stop(),
+  },
+);
+
+/** Centres `a.reader-nav-link[aria-current=page]` in its `[data-reader-scroll]` box when it is out of view. */
+export function revealActivePage(nav: HTMLElement) {
+  const link = nav.querySelector<HTMLElement>('a.reader-nav-link[aria-current="page"]');
+  const scroller = link?.closest<HTMLElement>("[data-reader-scroll]");
+  if (!link || !scroller) return;
+  const box = link.getBoundingClientRect();
+  const view = scroller.getBoundingClientRect();
+  // Hidden (the sidebar on a phone): nothing to reveal.
+  if (view.height === 0 || box.height === 0) return;
+  if (box.top >= view.top && box.bottom <= view.bottom) return;
+  scroller.scrollTop += box.top - view.top - (view.height - box.height) / 2;
+}
 
 /** Fumadocs' single-anchor observer, as the reader had it: the first heading in view wins. */
 function watchHeadings(anchors: ReadonlyArray<string>, emit: (id: string | null) => void): () => void {
