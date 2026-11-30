@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { workloadFrame, snapshotFrame, sceneFrame, terminalText } from '../src/components/prototype/vgpu/terminal-frames';
-import type { FabricSession } from '../src/components/prototype/vgpu/LiveFabric';
+import type { FabricSession } from '../src/components/prototype/vgpu/fabric';
 import type { RuntimeState } from '../src/components/prototype/vgpu/runtime';
 const session:FabricSession={id:'live',hostId:'studio',name:'compute 1',kind:'compute',ticks:40,paused:false,connected:true,metrics:{totalIterations:1234567,escapedCells:584,bins:[0,7,14,21,28,35,42,48]}};
 test('VT program frame reflects actual computed samples and actual lifecycle',()=>{
