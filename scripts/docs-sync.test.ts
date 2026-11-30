@@ -32,6 +32,13 @@ describe("source Markdown rendering interface", () => {
     expect(text).toContain(`sourcePath: "docs/clients.md"\nsourceRevision: "${revision}"`);
   });
 
+  test("images point at the raw file, never GitHub's HTML blob page", () => {
+    const text = render("# Remote\n\nA summary.\n\n![Demo](./assets/minimal-demo.gif) [Shot](./shot.PNG)\n", [entry]);
+    expect(text).toContain(`![Demo](https://raw.githubusercontent.com/no-phux/phux/${revision}/docs/assets/minimal-demo.gif)`);
+    expect(text).toContain(`[Shot](https://raw.githubusercontent.com/no-phux/phux/${revision}/docs/shot.PNG)`);
+    expect(text).not.toContain("/blob/");
+  });
+
   test("resolves links relative to nested source paths without sharing route state", () => {
     const nested = { ...entry, repoPath: "docs/reference/nested/page.md", slug: "reference/nested/page" };
     const raw = "# Nested\n\nSummary.\n\n## Links\n\n[Clients](../../clients.md#use) [Docs](../../)\n";

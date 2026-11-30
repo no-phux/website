@@ -1,5 +1,6 @@
 ---
 title: Know when Claude Code or Codex is waiting for you
+nav: Agent waiting
 summary: phux agent list prints each pane's agent state, and blocked means Claude Code, Codex, or another recognized agent is waiting on you. phux agent wait --any --until blocked returns when the next one starts waiting.
 description: See which pane's coding agent is blocked on you, and wait until one is.
 ---

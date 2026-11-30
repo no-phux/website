@@ -30,6 +30,30 @@ export interface Entry {
   summary?: string;
   /** Meta description override. The visible lede stays the source summary. */
   description?: string;
+  /** Sidebar label, when the title is too long to scan (`nav:` or `nav_title:`). */
+  nav?: string;
+}
+
+/** The longest sidebar label the reader's column shows on one line. */
+export const NAV_LABEL_LIMIT = 32;
+
+/**
+ * Short sidebar labels for synced pages whose titles are written for search
+ * results, keyed by slug. A source page's own `nav:` frontmatter wins.
+ */
+export const NAV_LABELS: Readonly<Record<string, string>> = {
+  plugins: "Plugin API",
+  building: "Build on phux",
+  "program-protocol": "Status protocol (OSC 7501)",
+  "program-sequences": "Program sequences",
+  authority: "Pages, windows, and displays",
+  libghostty: "libghostty",
+  "architecture-qualification-evidence": "Qualification evidence",
+};
+
+/** The sidebar label of a page: its `nav`, the site's short label, or nothing (the title). */
+export function navLabel(entry: Pick<Entry, "slug" | "nav">): string | undefined {
+  return entry.nav ?? NAV_LABELS[entry.slug];
 }
 
 // ── frontmatter ──────────────────────────────────────────────────────────
@@ -169,8 +193,10 @@ function flatEntry({ abs, repoPath, meta }: Candidate): Entry {
   const entry: Entry = { repoPath, abs, slug, ...navPosition(repoPath, meta) };
   const title = unquote(meta.title);
   const description = unquote(meta.description);
+  const nav = unquote(meta.nav) || unquote(meta.nav_title);
   if (title) entry.title = title;
   if (description) entry.description = description;
+  if (nav) entry.nav = nav;
   return entry;
 }
 

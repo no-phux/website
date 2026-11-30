@@ -1,7 +1,8 @@
 ---
 title: Reach your coding agents over Tailscale and SSH
+nav: Tailscale and SSH
 summary: Reach the coding agents on another machine over Tailscale, or over the SSH access you already have. phux host discover lists tailnet machines, and phux attach connects to a phux server you added.
-description: Reach your coding agents over Tailscale or SSH.
+description: List tailnet machines with phux host discover, add one, and attach to its agents.
 ---
 
 ```sh

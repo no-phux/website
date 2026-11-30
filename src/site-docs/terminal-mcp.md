@@ -1,5 +1,6 @@
 ---
 title: Give your agent a terminal over MCP
+nav: MCP for agents
 summary: phux is a terminal multiplexer with a built-in MCP server (phux mcp). Register it the way you register any other stdio server.
 description: Register `phux mcp` with your agent so it can drive your terminal panes.
 ---

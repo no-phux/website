@@ -11,6 +11,7 @@ import { AGENT_START, OVERVIEW } from "../src/lib/site";
 import { SITE_PAGE_CATALOG } from "./site-pages";
 import { asset, root, sitemapFiles, verifyCrawlMetadata, verifyDiscovery } from "./verify-docs-published";
 import { verifyReaderHydration } from "./verify-docs-hydration";
+import { verifyReaderErgonomics } from "./verify-docs-reader";
 
 const useWebKit = process.argv.includes("--webkit");
 const artifacts = resolve(import.meta.dir, "../.docs-check", useWebKit ? "webkit" : "chrome");
@@ -177,8 +178,8 @@ async function verifyPublishedContent() {
 async function verifyPageCopy(page: Page, base: string, path: string) {
   await page.goto(`${base}${path}`);
   const actions = page.locator("[data-page-actions]");
-  assert.equal(await actions.getByRole("link", { name: "View as Markdown" }).getAttribute("href"), `${path}.md`);
-  await actions.getByRole("button", { name: "Copy page as Markdown" }).click();
+  assert.equal(await actions.getByRole("link", { name: "Open Markdown" }).getAttribute("href"), `${path}.md`);
+  await actions.getByRole("button", { name: "Copy page for agent" }).click();
   await actions.getByRole("status").filter({ hasText: "Page copied as Markdown." }).waitFor();
   assert.equal(await readClipboard(page), await readFile(resolve(root, `.${path}.md`), "utf8"));
 }
@@ -260,11 +261,12 @@ try {
   await verifyPageCopy(page, base, "/agents");
   await verifyPageCopy(page, base, "/protocol");
   await page.route("**/protocol.md", (route) => route.fulfill({ status: 503, body: "unavailable" }));
-  await page.getByRole("button", { name: "Copy page as Markdown" }).click();
+  await page.getByRole("button", { name: "Copy page for agent" }).click();
   await page.locator("[data-page-actions] [role=status]").filter({ hasText: "View the Markdown" }).waitFor();
-  assert.ok(await page.getByRole("button", { name: "Copy page as Markdown" }).isEnabled(), "failure allows retry");
+  assert.ok(await page.getByRole("button", { name: "Copy page for agent" }).isEnabled(), "failure allows retry");
   await verifyReaderHydration(page, base, root);
   await verifyReaderShell(page, base);
+  await verifyReaderErgonomics(page, base);
   assert.deepEqual(errors, [], "no browser exceptions");
   await context.close();
 
@@ -273,17 +275,17 @@ try {
   await staticPage.goto(`${base}/overview`);
   assert.equal(await staticPage.getByRole("heading", { name: "Try it", exact: true }).count(), 1);
   assert.ok(await staticPage.locator(".agent-prompt pre").isVisible());
-  assert.equal(await staticPage.getByRole("link", { name: "View as Markdown" }).getAttribute("href"), "/overview.md");
+  assert.equal(await staticPage.getByRole("link", { name: "Open Markdown" }).getAttribute("href"), "/overview.md");
   const markdown = await staticContext.request.get(`${base}/overview.md`);
   assert.ok(markdown.headers()["content-type"]?.includes("text/markdown"));
   assert.ok((await markdown.text()).includes(AGENT_START.prompt));
-  await staticPage.getByRole("link", { name: "View as Markdown" }).click();
+  await staticPage.getByRole("link", { name: "Open Markdown" }).click();
   await staticPage.waitForURL(`${base}/overview.md`, { timeout: 5000 });
   await staticPage.goto(`${base}/embedding`);
   assert.ok(await staticPage.getByRole("heading", { level: 1 }).isVisible(), "embedding is readable without JavaScript");
-  assert.equal(await staticPage.getByRole("link", { name: "View as Markdown" }).getAttribute("href"), "/embedding.md");
+  assert.equal(await staticPage.getByRole("link", { name: "Open Markdown" }).getAttribute("href"), "/embedding.md");
   await staticContext.close();
-  console.log(`PASS docs (${useWebKit ? "WebKit, no pre-granted clipboard permissions" : "Chrome"}): ${count.pages} Markdown pages, ${count.sections} search.json sections (anchors, ranking, limits, CORS), discovery links/digests, page and prompt copy, failure recovery, llms-full.txt, reader shell (nav order, outline, search keys, drawer focus), light/dark, 320/390/768/1280px, no-JS. Screenshots: ${artifacts}`);
+  console.log(`PASS docs (${useWebKit ? "WebKit, no pre-granted clipboard permissions" : "Chrome"}): ${count.pages} Markdown pages, ${count.sections} search.json sections (anchors, ranking, limits, CORS), discovery links/digests, page and prompt copy, failure recovery, llms-full.txt, reader shell (nav order, outline, search keys, drawer focus, labels, active-link reveal, search failure and ranking, code tab stops), light/dark, 320/390/768/1280px, no-JS. Screenshots: ${artifacts}`);
 } finally {
   await browser.close();
   server.stop(true);
