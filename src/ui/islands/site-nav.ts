@@ -61,7 +61,9 @@ export const SiteNav = Html.component({
             )
             .children(
               link.github && githubIcon(h),
-              h.span.children(link.label),
+              // Below 380px the mark alone stands for GitHub (the link keeps its
+              // aria-label), so the bar fits beside the wordmark without clipping.
+              link.github ? h.span.class("max-[379px]:hidden").children(link.label) : h.span.children(link.label),
             ),
         ),
       ),
