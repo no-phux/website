@@ -8,7 +8,7 @@ import {
   signalProgress,
   smootherstep,
 } from "./scenarios";
-import { curvePoint, port } from "./Diagram";
+import { curvePoint, port } from "./diagram.ts";
 
 describe("explainer clock", () => {
   test("the explainer names the current clients", () => {
