@@ -154,7 +154,7 @@ const dock = await renderInstallDock({
   .install-options :global(.install-copy-field mark), .linux-rune-line :global(mark), .closing-command :global(mark) { white-space: normal; overflow-wrap: anywhere; }
   .install-options :global(.install-copy-field span.truncate), .linux-rune-line :global(span.truncate), .closing-command :global(span.truncate) { white-space: normal; overflow: visible; }
   .closing-command { margin: var(--phux-space-s4) 0 var(--phux-space-s5); max-width: 32rem; }
-  .download-note { margin: var(--phux-space-s3) 0 0; color: var(--phux-text-faint); font-size: var(--phux-type-micro-size); }
+  .download-note { margin: var(--phux-space-s3) 0 0; color: var(--phux-text-faint); font-size: var(--phux-type-micro-size); line-height: var(--phux-type-micro-line-height); }
   .install-options { margin-top: var(--phux-space-s2); }
   .install-options > summary { width: fit-content; min-height: var(--phux-space-touch-min); display: flex; align-items: center; gap: 10px; color: var(--phux-text-dim); font-size: var(--phux-type-caption-size); cursor: pointer; list-style: none; }
   .install-options > summary::after { content: "+"; color: var(--phux-text-faint); }
@@ -209,6 +209,12 @@ const dock = await renderInstallDock({
     .closing-fox { display: none; }
     .closing-platforms { margin: 10px 0 0; display: flex; width: fit-content; }
     .connection-details { margin-top: 18px; }
+  }
+  /* A 320px phone wraps the headline and lede onto more lines (more so with
+     Linux font rasterising), so a smaller fox keeps the real product in the
+     first screen. */
+  @media (max-width: 360px) {
+    .hero-art { width: min(100%, 13.5rem); }
   }
   @media (scripting: none) { .install-options :global([role="tablist"]) { display: none; } }
 </style>
