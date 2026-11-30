@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AuthReturn from "../components/AuthReturn.astro";
-import HeroDemo from "../components/HeroDemo";
 import ClientComparison from "../components/ClientComparison.astro";
 import Fox from "../components/fox/Fox.astro";
 import LiveWorkspaceSection from "../components/LiveWorkspaceSection.astro";
@@ -14,10 +13,12 @@ import { installActions } from "../lib/home-platform";
 import { iosDownload } from "../lib/install";
 import { heroActions, deviceInstall } from "../ui/home";
 import { renderCopyCommand, renderInstallDock } from "../ui/server";
+import { renderHeroDemo } from "../ui/terminal/server";
 const fallback = installActions.unknown;
 // Effect UI: the actions are Fluid buttons; the dock and the copy controls
 // are islands (src/ui/islands). The device-aware labels are wired below.
 const hero = await heroActions(fallback);
+const heroDemo = await renderHeroDemo(SITE.demoWsUrl);
 const closingInstall = await deviceInstall(fallback, "download-final");
 const linuxCopy = await renderCopyCommand({ id: "linux-rune-copy", value: runeInstall, accessibleLabel: "Copy the Rune install command for Linux" });
 const closingCli = await renderCopyCommand({ id: "closing-cli-copy", value: cliInstall, accessibleLabel: "Copy install command" });
@@ -91,7 +92,7 @@ const dock = await renderInstallDock({
 
   <details class="connection-details home" id="connection-details">
     <summary>How your workspace stays connected <span aria-hidden="true">+</span></summary>
-    <section class="terminal" aria-label="How clients share the workspace"><HeroDemo client:visible wsUrl={SITE.demoWsUrl} /></section>
+    <section class="terminal" aria-label="How clients share the workspace"><Fragment set:html={heroDemo} /></section>
   </details>
   <div hidden data-webmcp data-product={SITE.name} data-cli={cliInstall}
     data-desktop={desktopInstall} data-docs={SITE.docsUrl}

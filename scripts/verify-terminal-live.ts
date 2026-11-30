@@ -31,7 +31,7 @@ const errors: string[] = [];
 const results: unknown[] = [];
 
 async function geometry(page: Page, dpr: number, width: number) {
-  const measured = await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+  const measured = await page.locator(".pterm-canvas").evaluate((canvas: HTMLCanvasElement) => {
     const rect = canvas.getBoundingClientRect();
     const host = canvas.parentElement!;
     const frame = canvas.closest(".pterm")!;
@@ -68,7 +68,7 @@ async function assertTouchTargets(page: Page) {
 }
 
 async function splitAndFocus(page: Page, dpr: number) {
-  const canvas = page.locator("canvas");
+  const canvas = page.locator(".pterm-canvas");
   const first = await canvas.getAttribute("data-phux-focused-pane");
   await page.getByRole("button", { name: "Split pane left/right", exact: true }).click();
   await page.locator('canvas[data-phux-pane-count="2"]').waitFor();
@@ -83,13 +83,13 @@ async function splitAndFocus(page: Page, dpr: number) {
   await page.getByRole("button", { name: "Split top/bottom", exact: true }).click();
   await page.locator('canvas[data-phux-pane-count="3"]').waitFor();
   await page.screenshot({ path: `${artifacts}/horizontal-dpr${dpr}.png`, fullPage: true });
-  assert.notEqual(await page.locator("canvas").getAttribute("data-phux-focused-pane"), second);
-  const third = await page.locator("canvas").getAttribute("data-phux-focused-pane");
+  assert.notEqual(await page.locator(".pterm-canvas").getAttribute("data-phux-focused-pane"), second);
+  const third = await page.locator(".pterm-canvas").getAttribute("data-phux-focused-pane");
   await page.getByRole("button", { name: "Next pane", exact: true }).click();
   await page.waitForFunction((previous) => document.querySelector("canvas")?.getAttribute("data-phux-focused-pane") !== previous, third);
   await page.getByRole("button", { name: "Close view", exact: true }).click();
   await page.locator('canvas[data-phux-pane-count="2"]').waitFor();
-  assert.ok(await page.locator("canvas").evaluate((canvas) => canvas.parentElement!.contains(document.activeElement)), "pane controls restore focus");
+  assert.ok(await page.locator(".pterm-canvas").evaluate((canvas) => canvas.parentElement!.contains(document.activeElement)), "pane controls restore focus");
 }
 
 async function useLocalStaticSite(context: BrowserContext) {
@@ -130,10 +130,10 @@ async function scenario(dpr: number) {
     // The illustrative tour hydrates only when scrolled into view. Keep this
     // acceptance on its real dialog path, not the separate glass workspace.
     await page.locator(".tour").scrollIntoViewIfNeeded();
-    await page.locator("astro-island:not([ssr]) .tour").waitFor();
+    await page.locator(".tour[data-started]").waitFor();
     await page.getByRole("link", { name: "Open demo", exact: true }).click();
     await page.locator('.pterm[data-status="live"]').waitFor({ timeout: 30_000 });
-    assert.ok(await page.locator("canvas").evaluate((canvas) => canvas.parentElement!.contains(document.activeElement)), "ready canvas receives focus");
+    assert.ok(await page.locator(".pterm-canvas").evaluate((canvas) => canvas.parentElement!.contains(document.activeElement)), "ready canvas receives focus");
     await geometry(page, dpr, 1280);
     await assertCleanStartup(page, output);
     const before = output.length;
@@ -142,7 +142,7 @@ async function scenario(dpr: number) {
     await page.waitForTimeout(1000);
     assert.ok(output.slice(before).includes(`\nPHUX_BROWSER_DPR${dpr}`), "real command output arrives, not just echoed input");
     assert.ok(binaryFrames > 0, "real binary phux protocol frames received");
-    const canvasId = await page.locator("canvas").getAttribute("id");
+    const canvasId = await page.locator(".pterm-canvas").getAttribute("id");
     await splitAndFocus(page, dpr);
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 1000 });
@@ -152,7 +152,7 @@ async function scenario(dpr: number) {
       if (width <= 390) assert.equal(await page.locator(".pterm-keys button:visible").count(), 8, "all touch keys stay visible on narrow screens");
       await page.screenshot({ path: `${artifacts}/workspace-dpr${dpr}-${width}.png`, fullPage: true });
     }
-    assert.equal(await page.locator("canvas").getAttribute("id"), canvasId, "splits and responsive layout preserve the same canvas DOM node");
+    assert.equal(await page.locator(".pterm-canvas").getAttribute("id"), canvasId, "splits and responsive layout preserve the same canvas DOM node");
     await page.locator(".pterm-info summary").click();
     assert.ok(await page.getByRole("button", { name: "Release session", exact: true }).isVisible());
     await page.screenshot({ path: `${artifacts}/info-dpr${dpr}.png`, fullPage: true });

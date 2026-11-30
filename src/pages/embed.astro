@@ -1,11 +1,20 @@
 ---
 import "../styles/global.css";
 import AuthReturn from "../components/AuthReturn.astro";
-import PhuxTerminal from "../components/PhuxTerminal";
+import { renderTerminal } from "../ui/terminal/server";
 import GitHubBadge from "../components/GitHubBadge.astro";
-import { Wordmark } from "../components/Wordmark";
+import { wordmarkHtml } from "../ui/wordmark";
 import { SITE } from "../lib/site";
 import { brandToken } from "../lib/brand-tokens";
+const wordmark = await wordmarkHtml({ decorative: true });
+const terminal = await renderTerminal({
+  wsUrl: SITE.demoWsUrl,
+  mode: "native",
+  cols: 110,
+  rows: 32,
+  autoStart: true,
+  statusParentOrigin: "https://phall.io",
+});
 ---
 
 <!doctype html>
@@ -24,23 +33,21 @@ import { brandToken } from "../lib/brand-tokens";
     <main>
       <div class="embed-frame" data-configured={String(Boolean(SITE.demoWsUrl))}>
         <nav class="embed-nav" aria-label="Terminal navigation">
-          <a class="embed-brand" href="/" aria-label="PHUX home">← <Wordmark decorative /></a>
+          <a class="embed-brand" href="/" aria-label="PHUX home">← <Fragment set:html={wordmark} /></a>
           <GitHubBadge />
         </nav>
         <div class="embed-intro"><p>Browser client / disposable workspace</p><h1>Your phux shell.</h1></div>
-      <PhuxTerminal
-        client:load
-        wsUrl={SITE.demoWsUrl}
-        mode="native"
-        cols={110}
-        rows={32}
-        autoStart
-        statusParentOrigin="https://phall.io"
-      />
+        <Fragment set:html={terminal} />
         <p class="embed-note">An instant edge demo, or five minutes of Linux with sign-in. <a href="https://docs.phux.sh/installation">Install phux to keep your work.</a></p>
         <noscript><p>This terminal needs JavaScript. <a href="https://docs.phux.sh/installation">Install phux locally instead.</a></p></noscript>
       </div>
     </main>
+    <script>
+      // The terminal island only: this page has never carried the site's
+      // consent card or consent-gated measurement (src/ui/client.ts).
+      import { scheduleIslands } from "../ui/island-loader.ts";
+      scheduleIslands();
+    </script>
   </body>
 </html>
 
