@@ -38,7 +38,7 @@ commit in `phux-design.lock.json`. `bun run brand:check` verifies them offline;
 `python3 scripts/phux-design.py pin <phux sha>` fetches that commit's files and
 updates the lock. Never edit either file by hand.
 
-The shared `src/components/Wordmark.tsx` uses the approved transparent mono SVG
+The shared `src/ui/wordmark.ts` (Effect UI) uses the approved transparent mono SVG
 installed at `public/brand/images/mono-wordmark.svg`. The canonical source is
 `logos/wordmark-mono.svg`, mapped in `brand.config.json`; synchronize only a
 checksummed approved archive, not private source artwork. Missing artwork fails

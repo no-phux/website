@@ -1,55 +1,79 @@
-/* ── Search dialog ──────────────────────────────────────────────────────── */
+/* ── Search dialog ──────────────────────────────────────────────────────────
+   Fluid's command menu (src/ui/islands/docs/reader.ts) over the static index.
+   A page result carries its breadcrumbs; its headings and text follow it,
+   indented on a thin rule, as the reader has always grouped them. */
 
-[data-design="reader"] .reader-search-overlay {
-  backdrop-filter: blur(2px);
-}
 [data-design="reader"] .reader-search {
-  top: 12vh;
-  width: calc(100% - 2rem);
   max-width: 38rem;
-  border: 0;
-  border-radius: var(--radius-2xl);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-dialog);
   font-family: var(--font-reading);
 }
-[data-design="reader"] .reader-search-head {
-  gap: 0.75rem;
-  padding: 1rem 1rem 1rem 1.25rem;
-}
-[data-design="reader"] .reader-search-head input {
+[data-design="reader"] .reader-search [data-command-input-group] input {
   font-size: var(--phux-type-title-size);
-  color: var(--color-fg);
-}
-[data-design="reader"] .reader-search-head input::placeholder {
-  color: var(--color-subtle);
 }
 /* The dialog itself frames the field; a second ring around it is noise. */
-[data-design="reader"] .reader-search-head input:focus-visible {
+[data-design="reader"] .reader-search [data-command-input-group] input:focus-visible {
   outline: none;
 }
-/* Match highlights: ink on the brand match role, not a link-coloured underline. */
-[data-design="reader"] .reader-search .text-fd-primary.underline {
-  color: var(--color-fg);
-  text-decoration: none;
-  background: var(--phux-match-bg);
-  border-radius: var(--phux-radius-xs);
-}
-[data-design="reader"] .reader-search-close {
+[data-design="reader"] .reader-search [role="option"] {
   height: auto;
-  padding: 0.125rem 0.4375rem;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-md);
-  background: transparent;
+  min-height: 2.25rem;
+  align-items: flex-start;
+  padding-block: 0.5rem;
+  white-space: normal;
+}
+[data-design="reader"] .reader-search [role="option"]:has(.reader-search-hit-heading, .reader-search-hit-text) {
+  padding-inline-start: 1.5rem;
+}
+[data-design="reader"] .reader-search [role="option"]:has(.reader-search-hit-heading, .reader-search-hit-text)::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0.75rem;
+  border-inline-start: 1px solid var(--color-rule);
+}
+.reader-search-icon {
+  display: inline-grid;
+  place-items: center;
+  margin-inline-end: 0.25rem;
+  vertical-align: -0.2em;
   color: var(--color-subtle);
-  font-family: var(--font-code);
+}
+.reader-search-hit {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reader-search-hit-page,
+.reader-search-hit-heading {
+  color: var(--color-fg);
+  font-weight: 500;
+}
+.reader-search-hit-text {
+  color: var(--color-muted);
+}
+.reader-search-crumbs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  color: var(--color-subtle);
   font-size: var(--phux-type-caption-size);
+  font-weight: 400;
 }
-[data-design="reader"] .reader-search [role="option"],
-[data-design="reader"] .reader-search button[aria-selected] {
-  border-radius: var(--radius-lg);
-  font-size: var(--phux-type-body-size);
+.reader-search-crumbs > span + span::before {
+  content: "›";
+  margin-inline-end: 0.25rem;
 }
+.reader-search-text code {
+  padding: 0 0.2em;
+  border-radius: var(--phux-radius-xs);
+  background: var(--color-wash);
+  font-family: var(--font-code);
+  font-size: 0.9em;
+}
+/* Match highlights: ink on the brand match role, not a link-coloured underline. */
 [data-design="reader"] .reader-search mark {
   background: var(--phux-match-bg);
   color: var(--color-fg);
@@ -63,19 +87,41 @@
 .docs-search-error p {
   margin: 0 0 0.75rem;
 }
-.docs-search-error button {
-  min-height: 2.25rem;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-  color: var(--color-fg);
-  font: inherit;
-  cursor: pointer;
-}
 .docs-search-error a {
   margin-inline-start: 1rem;
   color: var(--color-fg);
   text-decoration: underline;
   text-decoration-color: var(--color-accent);
+}
+
+/* The footer's key hints, then a real Close button: touch and screen-reader
+   readers have no Esc key. */
+.reader-search-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline-end: 0.5rem;
+}
+.reader-search-foot > [data-slot="command-menu-footer"] {
+  min-width: 0;
+}
+.reader-search-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  color: var(--color-subtle);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+.reader-search-close:hover {
+  color: var(--color-fg);
+  background: var(--color-wash);
+}
+.reader-search-close:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }

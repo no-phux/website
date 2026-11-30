@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AuthReturn from "../components/AuthReturn.astro";
-import PhuxExplainer from "../components/motion/PhuxExplainer";
+import { renderPhuxExplainer } from "../components/motion/render";
 import { SITE, docsHref } from "../lib/site";
 import release from "../lib/release.json";
 import { linuxArchLabels, linuxArches, runeDownload, runeInstall, runeLinuxDownload, runeLinuxRequirements } from "../lib/install";
@@ -18,6 +18,8 @@ const runeCopy = await renderCopyCommand({ id: "more-rune-copy", value: runeInst
 const cliCopy = await renderCopyCommand({ id: "more-cli-copy", value: cliInstall, accessibleLabel: "Copy install command" });
 const joinEmail = await fieldInput({ id: "join-email", name: "email", type: "email", required: true, placeholder: "you@example.com", ariaLabel: "Email address", attrs: { autocomplete: "email" } });
 const joinSubmit = await submitButton({ label: "Subscribe" });
+// "Follow the work": an Effect UI island, hydrated when it nears the viewport.
+const explainer = await renderPhuxExplainer();
 
 const FEATURES = [
   {
@@ -58,7 +60,7 @@ const FEATURES = [
     }
   </section>
 
-  <PhuxExplainer client:visible />
+  <Fragment set:html={explainer} />
 
   <section class="wrap install" id="install">
     <h2>Install</h2>

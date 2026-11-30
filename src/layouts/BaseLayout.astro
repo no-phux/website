@@ -4,7 +4,7 @@ import Head from "../components/Head.astro";
 import Consent from "../components/Consent.astro";
 import { SITE, NAV, docsHref } from "../lib/site";
 import brand from "../../brand.lock.json";
-import { Wordmark } from "../components/Wordmark";
+import { wordmarkHtml } from "../ui/wordmark";
 import { renderSiteNav } from "../ui/server";
 
 interface Props {
@@ -38,6 +38,7 @@ const navLinks = [
   ...(minimal ? [{ href: SITE.github, label: "GitHub", ariaLabel: "GitHub — phux source code", external: true, current: false, github: true }] : []),
 ];
 const nav = await renderSiteNav({ links: navLinks });
+const wordmark = await wordmarkHtml({ decorative: true });
 ---
 
 <!doctype html>
@@ -51,7 +52,7 @@ const nav = await renderSiteNav({ links: navLinks });
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-frame">
       <nav class="nav" aria-label="Primary navigation">
-        <a class="brand" href="/" aria-label={SITE.name}>{minimal ? <span class="home-wordmark"><picture><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img src={`/brand/images/mark.svg?v=${brand.version}`} width="42" height="42" alt="" /></picture><Wordmark decorative /></span> : <><img class="brand-fox" src={`/favicon.svg?v=${brand.version}`} alt="" width="32" height="32" /><Wordmark decorative /></>}</a>
+        <a class="brand" href="/" aria-label={SITE.name}>{minimal ? <span class="home-wordmark"><picture><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img src={`/brand/images/mark.svg?v=${brand.version}`} width="42" height="42" alt="" /></picture><Fragment set:html={wordmark} /></span> : <><img class="brand-fox" src={`/favicon.svg?v=${brand.version}`} alt="" width="32" height="32" /><Fragment set:html={wordmark} /></>}</a>
         <div class="links"><Fragment set:html={nav} /></div>
       </nav>
     </header>
@@ -78,7 +79,7 @@ const nav = await renderSiteNav({ links: navLinks });
         </div>
       ) : <><div class="foot">
         <div class="foot-brand">
-          <a class="brand" href="/" aria-label={SITE.name}><img class="brand-fox" src={`/favicon.svg?v=${brand.version}`} alt="" width="32" height="32" /><Wordmark decorative /></a>
+          <a class="brand" href="/" aria-label={SITE.name}><img class="brand-fox" src={`/favicon.svg?v=${brand.version}`} alt="" width="32" height="32" /><Fragment set:html={wordmark} /></a>
           <p>{SITE.tagline}</p>
         </div>
         <nav class="foot-col" aria-label="Product">

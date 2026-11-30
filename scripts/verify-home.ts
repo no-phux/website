@@ -49,7 +49,7 @@ try {
   assert.ok(await page.locator(".client-comparison").isVisible(), "real product screenshots lead the page");
   assert.equal(await page.locator(".download-primary").getAttribute("href"), "/download/rune", "the primary action downloads the Rune release");
   await page.waitForTimeout(350);
-  assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuPrototype)[^/]*\.js|\.wasm|\/auth\/session|\/healthz|phux-architecture\.mp4/.test(url)), "first fold does not download React demos, GPU, WASM, film or allocate sessions");
+  assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuLab\.island)[^/]*\.js|\.wasm|\/auth\/session|\/healthz|phux-architecture\.mp4/.test(url)), "first fold does not download demo islands, GPU, WASM, film or allocate sessions");
   await verifyFox(page);
   await verifyClientComparison(page, artifacts);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -77,7 +77,7 @@ try {
   await page.locator("#connection-details > summary").click();
   const entry = page.getByRole("link", { name: "Open demo", exact: true });
   await page.locator(".tour").scrollIntoViewIfNeeded();
-  await page.locator("astro-island:not([ssr]) .tour-entry").waitFor();
+  await page.locator(".tour[data-started] .tour-entry").waitFor();
   assert.equal(await page.locator(".tour").getAttribute("data-pace"), "quick", "opens with the quick lap");
   await page.getByRole("button", { name: "Pause tour" }).click();
   const pausedProgress = await page.locator('.tour-chapters button[aria-pressed="true"]').getAttribute("style");

@@ -1,0 +1,49 @@
+---
+// The documentation reader: Effect UI chrome around Astro's static article.
+// The chrome (src/ui/islands/docs/reader.ts), the page actions and the code
+// copy controls are islands; the article, header and footer are static HTML
+// that reads and navigates without JavaScript.
+import type { Root } from "fumadocs-core/page-tree";
+import type { TocItem } from "../../ui/docs/nav";
+import { renderCodeCopy, renderPageActions, renderReaderChrome, renderReaderFooter } from "../../ui/docs/render";
+
+interface Props {
+  tree: Root;
+  pathname: string;
+  toc?: ReadonlyArray<TocItem>;
+  sourceUrl?: string;
+  title: string;
+  summary: string;
+  description: string;
+  stability: "stable" | "evolving" | "draft";
+  protocolVersion: string;
+}
+
+const { tree, pathname, toc = [], sourceUrl, title, summary, description, stability, protocolVersion } = Astro.props;
+const isOverview = pathname.replace(/\/$/, "") === "/overview";
+const isProtocol = pathname === "/protocol" || pathname.startsWith("/protocol/");
+const lead = summary || description;
+
+const chrome = await renderReaderChrome({ tree, pathname, toc });
+const actions = await renderPageActions(pathname, sourceUrl);
+const codeCopy = isOverview ? "" : await renderCodeCopy();
+const footer = await renderReaderFooter({ tree, pathname, stability, wire: isProtocol ? protocolVersion : "" });
+---
+
+<div class="reader" data-search-ready="false">
+  <Fragment set:html={chrome} />
+  <main id="docs-main" class="reader-main" tabindex="-1">
+    <article class="reader-article">
+      <header class="reader-header">
+        <div class="reader-title-row">
+          <h1>{title}</h1>
+          <Fragment set:html={actions} />
+        </div>
+        {lead && <p class="reader-lead">{lead}</p>}
+      </header>
+      <div class={isOverview ? "reader-overview" : "reader-prose"}><slot /></div>
+      <Fragment set:html={codeCopy} />
+      <Fragment set:html={footer} />
+    </article>
+  </main>
+</div>

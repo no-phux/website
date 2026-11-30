@@ -1,0 +1,14 @@
+/* style-literals: illustration. The vgpu light lab is a concept with its own art direction, pinned dark; it is not product chrome. */
+/* States the lab's views once wrote as inline styles; each colour is named once here. */
+
+/* Payload kinds in the shared observatory: each kind's colour marks its swatch and the packets on the pipe. */
+.kind-intent{--kind-color:#bb9cf0}.kind-state{--kind-color:#8bc8dc}.kind-artifact{--kind-color:#b7ce9a}.kind-decision{--kind-color:#e8b67b}
+.shared-pipe-map[class*=kind-]{--packet-color:var(--kind-color)}
+.payload-selection button>i[class*=kind-]{background:var(--kind-color)}
+
+/* The libghostty-vt surface while its engine loads, and its plain-text fallback. */
+.ghostty-status{font:9px "Paper Mono",monospace}.ghostty-waiting{position:absolute;inset:0;color:#a19aa9}.ghostty-plain{margin:0;white-space:pre-wrap}
+
+/* Glass tints for the material controls: the swatch and the stage share one colour. */
+.tint-ice{--tint:#132331}.tint-smoke{--tint:#15151b}.tint-warm{--tint:#38291b}
+.vibe-stage[class*=tint-]{--glass-tint:var(--tint)}.glass-tints button[class*=tint-]{background:var(--tint)}

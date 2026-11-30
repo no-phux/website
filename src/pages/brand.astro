@@ -3,10 +3,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import profile from "../../public/brand/profile.json";
 import lock from "../../brand.lock.json";
 import releases from "../../public/brand/index.json";
-import { Wordmark } from "../components/Wordmark";
+import { wordmarkHtml } from "../ui/wordmark";
 import { monoWordmarkUrl } from "../lib/brand";
 
 const version = lock.version;
+const wordmark = await wordmarkHtml();
 const base = `/brand/releases/${version}`;
 // 2.0.0 locks no longer record the source revision; the public index does.
 const sourceRevision = (releases.releases as Record<string, { source_revision: string }>)[version]?.source_revision;
@@ -29,8 +30,8 @@ const history = Object.keys(releases.releases).sort((a, b) =>
       <figure><img src={`/brand/images/desktop.svg?v=${version}`} alt={`PHUX ${profile.name} desktop icon`} width="192" height="192" /><figcaption>Desktop icon</figcaption></figure>
       <figure><img src={`/brand/images/mobile.png?v=${version}`} alt={`PHUX ${profile.name} mobile icon`} width="192" height="192" /><figcaption>Mobile icon</figcaption></figure>
       <figure class="wordmark dark-surface" data-theme="dark"><img src={`/brand/images/wordmark.svg?v=${version}`} alt="PHUX documentation wordmark" width="476" height="196" /><figcaption>Documentation wordmark · <a href={`/brand/images/wordmark.svg?v=${version}`} download>SVG</a> · <a href={`/brand/images/wordmark.png?v=${version}`} download>PNG</a></figcaption></figure>
-      <figure class="mono-preview dark-surface" data-theme="dark"><Wordmark /><figcaption>On graphite · <a href={`/brand/images/wordmark-light.svg?v=${version}`} download>SVG</a> · <a href={`/brand/images/wordmark-light-512.png?v=${version}`} download>PNG</a></figcaption></figure>
-      <figure class="mono-preview light-surface" data-theme="light"><Wordmark /><figcaption>On warm stone · <a href={`/brand/images/wordmark-dark.svg?v=${version}`} download>SVG</a> · <a href={`/brand/images/wordmark-dark-512.png?v=${version}`} download>PNG</a></figcaption></figure>
+      <figure class="mono-preview dark-surface" data-theme="dark"><Fragment set:html={wordmark} /><figcaption>On graphite · <a href={`/brand/images/wordmark-light.svg?v=${version}`} download>SVG</a> · <a href={`/brand/images/wordmark-light-512.png?v=${version}`} download>PNG</a></figcaption></figure>
+      <figure class="mono-preview light-surface" data-theme="light"><Fragment set:html={wordmark} /><figcaption>On warm stone · <a href={`/brand/images/wordmark-dark.svg?v=${version}`} download>SVG</a> · <a href={`/brand/images/wordmark-dark-512.png?v=${version}`} download>PNG</a></figcaption></figure>
     </section>
 
     <section class="previews" aria-label="Standalone mark variants">

@@ -28,8 +28,9 @@
 
 ## Why Fumadocs, not a framework swap
 
-Fumadocs is framework-agnostic and ships an official Astro path (React islands
-rendering `fumadocs-ui`). We already have Astro + React islands + Tailwind 4, so
+(Historical: section 5b replaced the React reader with Effect UI and dropped
+`fumadocs-ui`; the site has no React now.) Fumadocs is framework-agnostic and
+ships an official Astro path (React islands rendering `fumadocs-ui`). We already have Astro + React islands + Tailwind 4, so
 the integration is additive: install `fumadocs-core` + `fumadocs-ui`, adapt
 content collections, theme it. The only real cost is that the docs chrome
 becomes a client-hydrated React island where it used to be server-rendered
@@ -42,7 +43,7 @@ the phux palette (see "Themeing" below).
 ## What stays untouched
 
 - `src/pages/index.astro` (landing), `src/pages/embed.astro`
-- `src/components/PhuxTerminal.tsx` + `src/components/terminal/*` + `src/lib/phux-web/*`
+- `src/ui/terminal/*` + `src/components/terminal/*` + `src/lib/phux-web/*`
 - `worker/**`, `edge/**`, the `/embed` status handshake with phall.io
   (`PhuxDeck.astro`), and the `wss` demo URL config (`PUBLIC_PHUX_DEMO_WS`)
 - Pathnames: `/docs`, `/quickstart`, `/quickstart/install`, `/wire/l1`, ...,
@@ -84,11 +85,15 @@ static, no server endpoint, no adapter.
 
 ### 5. Themeing
 
-Fumadocs UI is themed via its `--fd-*` CSS variables, mapped from the reader
-tokens in `src/styles/reader/tokens.css` (paper, ink, one warm accent; Light, Dark and
-System), which are the brand reader variant. See DESIGN_SYSTEM.md for the mapping.
+The reader is themed from the reader tokens in `src/styles/reader/tokens.css`
+(paper, ink, one warm accent; Light, Dark and System), the brand reader variant,
+through Fluid's theme variables. There is no `fumadocs-ui` theme any more (see 5b).
+See DESIGN_SYSTEM.md and EFFECT_UI.md for the mapping.
 
 ### 5a. Reader chrome (2026-10-21)
+
+> Historical: superseded by 5b. The React files named here (`Docs.tsx`,
+> `ReaderNav.tsx`, `search.tsx`) no longer exist.
 
 The docs chrome is no longer Fumadocs' `DocsLayout`/`DocsPage`. Their defaults
 (collapsible folders, breadcrumb, right-hand TOC rail, header bars) fought the
@@ -108,6 +113,40 @@ Navigation `meta.json` is one flat root list generated from the catalog by
 `scripts/docs-output.ts` (separators per group, `...reference` extracted in
 place), so there are no virtual folders and every URL is unchanged.
 
+### 5b. Effect UI reader, no React (2026-11-30)
+
+The reader no longer uses `fumadocs-ui` or React. Fumadocs' `loader` (in
+`fumadocs-core/source`) imports React, so it went too; what stays of Fumadocs
+is React-free: the markdown plugins (`rehypeCode`, `remarkHeading`,
+`structure`), the page-tree helpers (`findNeighbour`, `flattenTree`,
+`findPath`), the search server's `initAdvancedSearch` export, and the static
+search client (`orama-static`).
+
+- **Page tree.** `src/lib/docs-tree.ts` builds the tree from the pages and
+  their `meta.json` with the rules the docs use (separators, `...folder`,
+  `...`, `!name`, folder indexes), in Fumadocs' `Root` shape. It matches the
+  old loader's tree exactly; `src/lib/source.ts` feeds it from the content
+  collections and `scripts/build-search.mjs` from the synced files, so
+  `api/search.json` is byte-identical to the loader's.
+- **Chrome.** `src/components/docs/Reader.astro` renders the article, header
+  and footer as static HTML around three Effect UI islands
+  (`src/ui/islands/docs/`, rendered by `src/ui/docs/render.ts`):
+  `DocsReader` (top bar, sidebar with the scroll-spied outline, Light/Dark/
+  System theme, the navigation drawer as ui-kit's `Dialog`, and search in
+  Fluid's `CommandMenuDialog`), `DocsPageActions` (copy as Markdown, view
+  Markdown, view source) and `DocsCodeCopy` (copy controls on the static code
+  blocks). The overview's agent handoff is `DocsAgentStart`; the rest of the
+  overview is static (`src/ui/docs/views.ts`).
+- **Loading.** `DocsPageActions` and the overview's `DocsAgentStart` start at
+  once (a press must never land before they listen); the reader and code copy
+  start when the browser is idle. `src/components/docs/reader-keys.ts` (no Effect code) hears
+  `/`, ⌘K/Ctrl-K and the search and menu buttons from first paint, and starts
+  the reader at once for them; a request made while it loads is kept
+  (`reader-events.ts`) and opens search or the drawer exactly once.
+- **Focus.** The search and menu buttons are ui-kit `DialogTrigger`s, so
+  closing a dialog returns focus to the button that opened it in every
+  browser (WebKit included, which never focuses a clicked button).
+
 ### 6. Housekeeping
 
 `src/lib/docs.ts` and `src/layouts/DocsLayout.astro` are deleted (their job is
@@ -117,11 +156,11 @@ change).
 
 ## Risks / trade-offs
 
-- Astro is bumped to v7 (Fumadocs' Astro path tracks it). The React islands and
-  Tailwind 4 must still build — verified by `astro check` + `astro build` before
+- Astro is bumped to v7 (Fumadocs' Astro path tracks it). The Effect UI islands
+  and Tailwind 4 must still build — verified by `astro check` + `astro build` before
   merge.
-- The docs shell hydrates on the client (a React island) where it was static
-  HTML before. Content itself remains server-rendered.
+- The docs chrome is server-rendered Effect UI; its islands (section 5b)
+  hydrate on the client. Content itself remains server-rendered.
 - Fumadocs moves fast (the search engine flipped from Orama to ZBSearch under
   the same client API). We pin to installed versions and adapt.
 - `_synced/` stays gitignored + regenerated; `meta.json` files are generated by

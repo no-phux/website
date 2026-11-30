@@ -1,13 +1,14 @@
 ---
-// The phone half of the demo pairing link (see components/PhonePair.tsx).
+// The phone half of the demo pairing link (see src/ui/islands/phone-pair.ts).
 //
 // Reached by scanning the QR printed by `phux pair` in the hosted terminal:
 // the code rides in the URL fragment, the page attaches this screen to the
 // same session, and the visitor is driving a shell on their phone in a second.
 // The app stays one tap away for the machines they actually own.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PhonePair from "../components/PhonePair";
+import { renderPhonePair } from "../ui/terminal/server";
 import { SITE } from "../lib/site";
+const phonePair = renderPhonePair(SITE.demoWsUrl);
 ---
 
 <BaseLayout
@@ -27,7 +28,7 @@ import { SITE } from "../lib/site";
       here and the other screen sees it. The iPhone app is in TestFlight, and
       connects to the machines you own.
     </p>
-    <PhonePair client:only="react" wsUrl={SITE.demoWsUrl} />
+    <Fragment set:html={phonePair} />
   </div>
 </BaseLayout>
 

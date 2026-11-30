@@ -1,6 +1,6 @@
 /* Shared by the landing, /more, and the hosted workspace. */
 .mobile-access { min-width: 0; }
-/* The live hero's React install hook keeps its own TestFlight control. The
+/* The live hero's install hook (src/ui/islands/vgpu/) keeps its own TestFlight control. The
    site's is Fluid's primary button, rendered in two places that share the
    #beta-form / #beta-email / .install-trap contract (scripts/check-publish.sh
    pins both): the landing's install dock island (src/ui/islands/install-dock.ts)

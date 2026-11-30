@@ -79,12 +79,17 @@ export class LiveSession {
   private state = initialSession;
   private listeners = new Set<() => void>();
   private abort = new AbortController();
-  private client?: PhuxController;
+  private client: PhuxController | undefined;
   private size = { cols: 0, rows: 0 };
   private settle?: ReturnType<typeof setTimeout>;
-  readonly canvas = document.createElement("canvas");
+  readonly canvas: HTMLCanvasElement;
+  /** A canvas the session made is its to remove; one it was given belongs to the view that drew it. */
+  private readonly ownsCanvas: boolean;
 
-  constructor(private mount: typeof mountPhuxTerminal = mountPhuxTerminal) {
+  constructor(private mount: typeof mountPhuxTerminal = mountPhuxTerminal, canvas?: HTMLCanvasElement) {
+    this.ownsCanvas = !canvas;
+    this.canvas = canvas ?? document.createElement("canvas");
+    if (canvas) return;
     this.canvas.id = `phux-live-${++serial}`;
     this.canvas.className = "live-canvas";
     this.canvas.tabIndex = 0;
@@ -169,6 +174,6 @@ export class LiveSession {
   dispose() {
     this.release();
     this.listeners.clear();
-    this.canvas.remove();
+    if (this.ownsCanvas) this.canvas.remove();
   }
 }

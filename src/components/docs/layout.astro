@@ -25,7 +25,9 @@ const { title, description, origin = SITE.docsUrl, markdown, image } = Astro.pro
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} title="This page as Markdown" />}
     <link rel="alternate" type="text/plain" href="/llms-full.txt" title="All documentation as one Markdown file" />
     <script is:inline>
-      // Match next-themes before first paint and before Astro swaps documents.
+      // The reading theme (localStorage "theme": light, dark or system), before
+      // first paint and before Astro swaps documents. The reader island's theme
+      // select stores and applies the same (src/ui/islands/DocsReader.island.ts).
       function applyReadingTheme(root) {
         let theme = "system";
         try { theme = localStorage.getItem("theme") || theme; } catch {}
@@ -47,6 +49,9 @@ const { title, description, origin = SITE.docsUrl, markdown, image } = Astro.pro
     <a class="skip" href="#docs-main">Skip to documentation</a>
     <slot />
     <Consent />
-    <script>import "../../ui/client.ts";</script>
+    <script>
+      import "../../ui/client.ts";
+      import "./reader-keys.ts";
+    </script>
   </body>
 </html>

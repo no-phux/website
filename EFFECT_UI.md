@@ -5,11 +5,11 @@ last-reviewed: 2026-11-30
 ---
 # Effect UI and Fluid on phux.sh
 
-**TL;DR.** phux.sh renders its UI with Effect UI and the Fluid component
+**TL;DR.** phux.sh renders all of its UI with Effect UI and the Fluid component
 library (Fluid Functionalism, ported to Effect UI), server-rendered into Astro
-pages, with four hydrated islands. Fluid's theme variables are set from the
-phux tokens, so the components carry the phux identity. Terminal, canvas and
-documentation chrome stay React and take Fluid's tokens.
+pages, with lazily started islands. There is no React on the site: no React
+packages, no `.tsx`/`.jsx` files, no `client:*` directives. Fluid's theme variables are set from the
+phux tokens, so the components carry the phux identity.
 [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) holds the rest of the site's rules.
 
 - **Packages.** `@effect/ui` and `@effect/ui-kit` at the `22128c6` preview
@@ -23,22 +23,24 @@ documentation chrome stay React and take Fluid's tokens.
   everything it imports compile under `tsconfig.effect-ui.json` as well
   (`scripts/typecheck.ts` runs both projects).
 - **Rendering.** Astro owns the document; Effect UI renders the UI in it.
-  `src/ui/render.ts` server-renders at build time. `renderStatic` returns HTML
-  with no script (Fluid link buttons, submit buttons, fields, badges, tables:
-  `src/ui/fluid.ts`, `src/ui/home.ts`). `renderIsland` adds the component's
-  state and props, and `src/ui/client.ts` hydrates each `[data-fluid-island]`
-  with its own module, so a page loads only the islands it starts. Island
-  renders live in `src/ui/server.ts`, components in `src/ui/islands/`. Every
-  render sits in a `[data-fluid]` box with `display: contents`.
-- **Loading.** `src/ui/client.ts` holds no Effect code (about 5 KB). The
-  runtime and hydration (`src/ui/hydrate.ts`, about 100 KB gzipped) load only
-  when an island starts. Islands that only polish markup that already works
-  start late: `SiteNav` on the first pointer or focus over the bar, and
-  `Consent` when the browser is idle for a visitor with no standing choice, or
-  when a "Privacy choices" control is used. A visitor who has chosen (or sends
-  Global Privacy Control) loads no Effect runtime on a page without a
-  `CopyCommand` or `InstallDock`, which start at once because they are the
-  page's content.
+  `src/ui/render.ts` server-renders at build time: `renderStatic` (HTML, no
+  script), `renderIsland` (HTML plus the state hydration adopts) and
+  `renderClientOnly` (a fallback the browser mounts over). Every render sits
+  in a `[data-fluid]` box with `display: contents`. The recipes are under
+  **Patterns** below.
+- **Loading.** `src/ui/client.ts` and `src/ui/island-loader.ts` hold no
+  Effect code (about 5 KB). Each island's entry, and the Effect runtime it
+  pulls in, loads only when the island starts, at the time its
+  `data-fluid-load` names (`eager`, `idle`, `visible`, `interaction`,
+  `manual`; `src/ui/islands.ts`). `SiteNav` starts on `interaction` (the
+  first pointer or focus over the bar), `Consent` is `manual` (client.ts
+  starts it when the browser is idle for a visitor with no standing choice,
+  or when a "Privacy choices" control is used), `CopyCommand` and
+  `InstallDock` are `eager` because they are the page's content. A visitor
+  who has chosen (or sends Global Privacy Control) loads no Effect runtime on
+  a page without an eager island. When a client-side navigation (the docs'
+  `ClientRouter`) swaps an island out, client.ts stops it, which closes its
+  Scope and runs every mount's release.
 - **Islands.** `SiteNav` (the top bar: real links, Fluid's gliding hover),
   `Consent` (the analytics card; "Privacy choices" controls reach it as the
   `phux:consent-open` document event), `CopyCommand` (Fluid `InputCopy` for
@@ -88,17 +90,130 @@ documentation chrome stay React and take Fluid's tokens.
   `space.touch_min` tall; phux contrast, forced-colours and reduced-motion
   token maps apply unchanged. Element defaults in `global.css` (`a`, `pre`,
   `code`) sit in Tailwind's `base` layer so Fluid's utilities override them.
-- **Intentionally React.** Domain renderers that are not UI-kit components:
-  the ghostty-vt terminal emulator and `PhuxTerminal`, the `HeroDemo` terminal
-  canvas, `PhonePair`, the illustrated tour, the motion explainer, the vgpu
-  light lab (and its install hook), and the documentation chrome, which is
-  Fumadocs. They take Fluid's tokens (surfaces, shadows, hover, the Fumadocs
-  palette in `reader/tokens.css`) rather than Fluid components, because each
-  owns a canvas, a protocol client or a third-party engine that Effect UI would
-  only wrap. **Intentionally native:** the pairing page `/connect` (it carries
+- **Feature islands.** Each owns its folder and its server render:
+  - *Docs reader* (`src/ui/islands/docs/`, renders in `src/ui/docs/render.ts`,
+    page shell `src/components/docs/Reader.astro`): `DocsReader` (`idle`: top
+    bar, nav and scroll-spied outline, Light/Dark/System, the drawer, search in
+    Fluid's `CommandMenuDialog`), `DocsPageActions` (`eager`, so a Copy click
+    never lands before it listens), `DocsAgentStart` (`eager`, for the same
+    reason) and `DocsCodeCopy` (`idle`; its buttons exist only once it runs). `src/components/docs/reader-keys.ts` holds no
+    Effect code: it hears `/`, ⌘K/Ctrl-K and the search and menu buttons from
+    first paint and starts `DocsReader` at once; a request made while it loads
+    is kept (`phux:docs-reader`, `reader-events.ts`).
+  - *Terminal* (`src/ui/terminal/`, renders in `src/ui/terminal/server.ts`):
+    `HeroDemo` (`visible`; the terminal itself is a `Component.lazy` chunk
+    loaded on hover/focus intent or launch), `PhonePair` (client-only) and
+    `StandaloneTerminal` (`/embed`, `eager`). `PhuxTerminal` takes slots, so it
+    cannot be an island root (Effect UI fails the render); `StandaloneTerminal`
+    wraps it for that reason. `/embed` imports only `island-loader.ts`, never
+    `client.ts`, so the embedded page carries no consent card or measurement.
+  - *Motion explainer* (`src/ui/islands/motion/`, render
+    `src/components/motion/render.ts`): `PhuxExplainer` (`visible`) over the
+    pure `Diagram(h, …)` view in `src/components/motion/diagram.ts`.
+  - *vgpu light lab* (`src/ui/islands/vgpu/`, `src/ui/vgpu/`): `VgpuLab`
+    (`eager`, client-only, no fallback, as the page was before). `/concepts/vgpu`
+    and `/prototype/vgpu` start islands with `scheduleIslands()` from
+    `island-loader.ts`, not `client.ts`, which keeps consent-gated analytics
+    off the concept page and out of the homepage's live-workspace iframe.
+
+  Engines (ghostty-vt, three and vgpu, canvas loops, the demo WebSocket) are
+  driven from these components through `engineMount`. `h.noscript` does not
+  exist (Effect UI writes only text inside `<noscript>`), so a no-JavaScript
+  note in an island's area goes in its server-render wrapper. Effect UI
+  renders in a scheduler task, not synchronously, so browser tests wait for
+  the next render after an interaction instead of reading at once.
+- **Intentionally native.** The pairing page `/connect` (it carries
   a bearer token, loads no script and only the standalone tokens), the privacy
   policy's tables (its tests read them from the source; they take Fluid's table
   look in `privacy.css`), the `<details>` disclosures that must work without
   JavaScript, and the comparison slider (a native range input with tested
-  pointer, touch and keyboard behaviour).
+  pointer, touch and keyboard behaviour). The terminal chrome, the motion
+  explainer's controls and the vgpu lab keep native elements in their own
+  art-directed look rather than Fluid primitives; the verify scripts pin their
+  touch targets and roles.
 
+
+## Patterns
+
+There is one way to do each of these. Follow it rather than adding a variant.
+
+### Static UI in an Astro page
+
+Write the view as a function of `h` (`<M>(h: Html.H<M>, options) => builder`)
+so islands can use it too, and render it in frontmatter with `renderStatic`:
+
+```astro
+---
+import { wordmarkHtml } from "../ui/wordmark";   // renderStatic("Wordmark", (h) => Wordmark(h), { inline: true })
+const wordmark = await wordmarkHtml({ decorative: true });
+---
+<a class="brand" href="/" aria-label="phux"><Fragment set:html={wordmark} /></a>
+```
+
+Pass `{ inline: true }` when the render sits in phrasing content (a link, a
+span): the wrapper is then a `<span>`. The wrapper has `display: contents`,
+so a parent's flex or grid lays out the view's own root; it does break a
+child combinator (`.brand > .x`), so style the view's root class instead. In
+an island's view, call the view function directly (`Wordmark(h)`); there is
+no wrapper there.
+
+### An interactive island
+
+One island is three pieces, all in files the island owns; no shared file
+changes when an island is added.
+
+1. **The component**, `src/ui/islands/<kebab-name>.ts` (or under a folder of
+   its own): an `Html.component` with a `props` Schema. Browser-only work is
+   a `Command.Service` (provided by a browser Layer) or a mount.
+2. **The entry**, `src/ui/islands/<Name>.island.ts`, named exactly as the
+   island (PascalCase). Its default export is
+   `defineIsland(Component, browserLayer)` from `src/ui/island.ts`; the type
+   requires the Layer when the component needs services. client.ts finds
+   entries by file name (`import.meta.glob`), and each loads as its own chunk.
+3. **The server render**, beside the page or component that uses it (only
+   the site-wide islands live in `src/ui/server.ts`):
+
+   ```ts
+   renderIsland("Name", HtmlServer.renderToHtml(Component, props, islandOptions("Name")).pipe(
+     Effect.provide(serverStubLayer)), { load: "visible" })
+   ```
+
+   or, when the first frame needs the browser (a WebGPU canvas, a terminal
+   emulator), `renderClientOnly("Name", Component, props, { load, fallback })`,
+   where `fallback` is static HTML (the no-JavaScript content). Then
+   `<Fragment set:html={html} />` in the page, and the page loads
+   `src/ui/client.ts` (`<script>import "../ui/client.ts";</script>`; BaseLayout
+   and the docs layout already do).
+
+Pick the latest `load` that still serves the visitor: `eager` only for the
+page's own content above the fold, `visible` for anything below it,
+`interaction` for polish over markup that already works, `idle` for work
+nobody waits for, `manual` when code decides (`startIsland`). The render
+throws on a name that is not PascalCase or an unknown load, and
+`scripts/effect-ui-islands.test.ts` fails when a render names an island with
+no entry.
+
+### An imperative engine
+
+A canvas loop, WebGPU scene, the ghostty-vt terminal or a WebSocket client
+belongs to the element that shows it, as an `engineMount`
+(`src/ui/engine.ts`), never as module state or a document-level singleton:
+
+```ts
+const RunTerminal = engineMount("RunTerminal", { args: { url: Schema.String } }, {
+  acquire: async (host: HTMLElement, { url }, emit: (event: TerminalEvent) => void) => startTerminal(host, url, emit),
+  update: (terminal, { url }) => terminal.reconnect(url),   // optional
+  release: (terminal) => terminal.dispose(),
+});
+// view:
+h.div.class("terminal").onMount(RunTerminal({ url }).pipe(Mount.map((event) => Message.Terminal({ event }))))
+```
+
+`acquire` runs once the element is in the document (never on the server),
+may be async (a WASM or GPU load), and gets `emit` for engine events, which
+the view maps to messages. `update` runs on each later change of the args.
+`release` runs when the element leaves: its component stops rendering it, or
+the island stops. An element that leaves while `acquire` is still loading is
+released as soon as the load finishes. Reduced motion, visibility and
+pointer input are args or messages, not globals the engine reads on its own.
+`scripts/effect-ui-engine.test.ts` pins this lifecycle.

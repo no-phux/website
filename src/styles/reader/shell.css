@@ -70,38 +70,28 @@
   margin: 0 0 1.75rem 0.25rem;
 }
 
+/* Fluid's tertiary button (src/ui/islands/docs/reader.ts) as the reader's
+   search pill: the label leads, the shortcut keys trail. */
 .reader-search-button {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
   width: 100%;
   height: 2.125rem;
   margin-bottom: 1.25rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--color-rule);
+  padding: 0 0.5rem 0 0.75rem;
   border-radius: var(--phux-radius-full);
-  background: transparent;
   color: var(--color-subtle);
-  font: inherit;
   font-size: var(--phux-type-body-size);
-  cursor: pointer;
-  transition: background-color var(--phux-motion-control-duration) var(--phux-motion-control-easing), border-color var(--phux-motion-control-duration) var(--phux-motion-control-easing);
 }
-.reader-search-button:hover {
-  background: var(--color-surface);
-  border-color: color-mix(in srgb, var(--color-fg) 18%, transparent);
-  color: var(--color-muted);
+.reader-search-button > span:last-child {
+  flex: 1;
+  justify-content: flex-start;
 }
-.reader-search-label {
+.reader-search-button > span:last-child > span:has(> .reader-search-label) {
   flex: 1;
   text-align: start;
 }
-.reader-search-keys {
-  display: inline-flex;
-  gap: 1px;
-  font-family: var(--font-reading);
-  font-size: var(--phux-type-caption-size);
-  color: var(--color-subtle);
+.reader-search-button:hover {
+  color: var(--color-muted);
 }
 
 .reader-icon-button {

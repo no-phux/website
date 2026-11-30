@@ -8,10 +8,10 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-[data-design="reader"] .reader-prose > astro-slot > :first-child {
+[data-design="reader"] .reader-prose > :first-child {
   margin-top: 0;
 }
-[data-design="reader"] .reader-prose > astro-slot > :is(h2, h3):first-child {
+[data-design="reader"] .reader-prose > :is(h2, h3):first-child {
   margin-top: 2.25rem;
 }
 [data-design="reader"] .reader-prose :where(p, ul, ol, blockquote, figure, .table-region, .docs-code, pre, details) {
@@ -20,6 +20,13 @@
 }
 [data-design="reader"] .reader-prose :where(ul, ol) {
   padding-inline-start: 1.25rem;
+}
+/* Tailwind's preflight drops list markers; prose keeps them. */
+[data-design="reader"] .reader-prose :where(ul) {
+  list-style-type: disc;
+}
+[data-design="reader"] .reader-prose :where(ol) {
+  list-style-type: decimal;
 }
 [data-design="reader"] .reader-prose li {
   margin: 0.25rem 0;
@@ -66,6 +73,7 @@
 }
 [data-design="reader"] .reader-prose a:not(:where(h2, h3, h4) a) {
   color: var(--color-fg);
+  font-weight: 500;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
   text-decoration-thickness: 1px;
@@ -162,9 +170,6 @@
   overflow-wrap: normal;
   tab-size: 2;
   scrollbar-width: thin;
-  /* Fumadocs pads each Shiki line; the panel owns the padding here. */
-  --padding-left: 0px;
-  --padding-right: 0px;
 }
 [data-design="reader"] .reader-prose pre > code {
   display: block;

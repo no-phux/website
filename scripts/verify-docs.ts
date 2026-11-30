@@ -84,7 +84,7 @@ async function verifyReaderShell(page: Page, base: string) {
   assert.deepEqual(firstGroup.slice(0, 2), ["/overview", "/installation"], "the overview leads Get started, then install");
   assert.equal(firstGroup.at(-1), "/docs", "the all-docs map closes Get started");
   assert.ok(await sidebar.getByRole("list", { name: "On this page" }).locator("a").count() > 2, "active page shows its outline");
-  // SSR content is visible before React's passive effect attaches the shortcut.
+  // The search keys are live from first paint (src/components/docs/reader-keys.ts).
   await page.locator('.reader[data-search-ready="true"]').waitFor();
   await page.keyboard.press("/");
   await page.getByRole("dialog").locator("input").waitFor();
@@ -227,8 +227,8 @@ try {
   assert.ok(await page.getByRole("link", { name: AGENT_START.search.example }).isVisible(), "overview shows the search API");
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 1000 });
-    // Fumadocs switches its sidebar through matchMedia after the resize.
-    // Wait for readable content width, rather than capturing the old grid.
+    // Wait for readable content width after the resize, rather than
+    // capturing the old grid.
     await page.waitForFunction(() => {
       const overview = document.querySelector(".docs-overview");
       return overview && overview.getBoundingClientRect().width >= 240;

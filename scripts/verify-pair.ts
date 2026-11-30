@@ -81,7 +81,9 @@ async function liveTerminal(page: Page) {
  */
 async function openHostedShell(page: Page) {
   await page.goto(BASE);
-  await page.locator("astro-island:not([ssr]) .tour-entry").waitFor({ timeout: 20_000 });
+  // The tour sits in the closed "How your workspace stays connected" disclosure.
+  await page.locator("#connection-details > summary").click();
+  await page.locator(".tour[data-started] .tour-entry").waitFor({ timeout: 20_000 });
   await page.locator(".tour-entry").click();
   await page.locator("dialog[open]").waitFor({ timeout: 10_000 });
   await liveTerminal(page);
@@ -143,6 +145,8 @@ try {
     /Waiting for your phone/.test(await wide.locator(".mux-pair-state").innerText()),
   );
   await wide.getByRole("button", { name: /Copy link/ }).click();
+  // The copy is a Command; its confirmation says the clipboard has the link.
+  await wide.getByRole("button", { name: "Link copied" }).waitFor({ timeout: 5_000 });
   const panelLink = await wide.evaluate(() => navigator.clipboard.readText());
   report("desktop: the panel copies the shell's link", panelLink === link);
 
@@ -204,6 +208,7 @@ try {
     await wide.getByRole("button", { name: /Pair phone/ }).getAttribute("aria-expanded") === "false");
   await wide.getByRole("button", { name: /Pair phone/ }).click();
   await wide.getByRole("button", { name: /Copy link/ }).click();
+  await wide.getByRole("button", { name: "Link copied" }).waitFor({ timeout: 5_000 });
   const freshLink = await wide.evaluate(() => navigator.clipboard.readText());
   report("desktop: the replacement session cannot reuse the spent link", freshLink.startsWith(expectedPrefix) && freshLink !== link);
   await desktop.close();

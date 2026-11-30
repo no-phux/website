@@ -1,55 +1,135 @@
 import { describe, expect, test } from "bun:test";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { PaneControls, SessionControls, TerminalHeader, TerminalInfo, TerminalOverlay, type TerminalPhase } from "../TerminalChrome";
+import { UiSchema } from "@effect/ui";
+import { Html } from "@effect/ui/html";
+import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
+import { Locator } from "@effect/ui/testing";
+import { Effect, Schema } from "effect";
+import { renderStatic } from "../../ui/render";
+import {
+  PaneControls,
+  SessionControls,
+  TerminalHeader,
+  TerminalInfo,
+  TerminalOverlay,
+  type IdentityView,
+  type OverlayOptions,
+  type PaneView,
+  type TerminalPhase,
+} from "../../ui/terminal/chrome";
 
-const noop = () => {};
-const overlay = { native: false, configured: true, authMessage: "", message: "The shell stopped safely.", warm: noop, launch: noop, beginAuth: noop, release: noop };
+// Static renders drop handlers, so these views never send a message.
+const none = undefined as never;
+const overlay: Omit<OverlayOptions<never>, "phase"> = {
+  native: false,
+  configured: true,
+  authMessage: "",
+  message: "The shell stopped safely.",
+  warm: none,
+  launch: () => none,
+  beginAuth: () => none,
+  release: none,
+};
+const paneMessages = { splitVertical: none, splitHorizontal: none, nextPane: none, closePane: none };
+
+const overlayHtml = (options: Partial<OverlayOptions<never>> & { phase: TerminalPhase }) =>
+  renderStatic("Overlay", (h) => TerminalOverlay(h, { ...overlay, ...options }) ?? h.span.class("no-overlay"));
+const panesHtml = (panes: PaneView, error = "") =>
+  renderStatic("Panes", (h) => PaneControls(h, { panes, error, ...paneMessages }));
+const infoHtml = (options: {
+  native: boolean;
+  backend?: "native" | "edge";
+  identity: IdentityView | null;
+  live: boolean;
+  focused: string;
+  controls?: boolean;
+}) =>
+  renderStatic("Info", (h) =>
+    TerminalInfo(h, {
+      ...options,
+      startupMs: null,
+      children: options.controls
+        ? [SessionControls(h, { phase: "live", identity: options.identity, release: none, logout: none })]
+        : [],
+    }),
+  );
+
+/** A harness that records which pane control sent which message. */
+const PaneHarnessMessage = UiSchema.TaggedEnum({ Clicked: { control: Schema.String } });
+const PaneHarness = Html.component({
+  name: "PaneHarness",
+  props: Schema.Struct({ count: Schema.Number, pending: Schema.Boolean }),
+  model: Schema.Array(Schema.String),
+  message: PaneHarnessMessage,
+}).make({
+  init: () => [],
+  update: { Clicked: ($, { control }) => [...$.model, control] },
+  view: (h, clicked) =>
+    h.div.children(
+      PaneControls(h, {
+        panes: { count: h.props.count, focused: "1", pending: h.props.pending },
+        error: "",
+        splitVertical: PaneHarnessMessage.Clicked({ control: "split-vertical" }),
+        splitHorizontal: PaneHarnessMessage.Clicked({ control: "split-horizontal" }),
+        nextPane: PaneHarnessMessage.Clicked({ control: "next" }),
+        closePane: PaneHarnessMessage.Clicked({ control: "close" }),
+      }),
+      h.output.children(clicked.join(",")),
+    ),
+});
 
 describe("terminal presentation", () => {
   test.each([
-    ["checking", "Checking access…"], ["unlock", "A Linux shell, right here."],
-    ["idle", "Launch edge WASM shell"], ["connecting", "Opening your terminal…"],
-    ["closed", "The shell stopped safely."], ["error", "Return to controls"],
-  ] as const)("%s has an actionable state panel", (phase, text) => {
-    expect(renderToStaticMarkup(createElement(TerminalOverlay, { ...overlay, phase }))).toContain(text);
+    ["checking", "Checking access…"],
+    ["unlock", "A Linux shell, right here."],
+    ["idle", "Launch edge WASM shell"],
+    ["connecting", "Opening your terminal…"],
+    ["closed", "The shell stopped safely."],
+    ["error", "Return to controls"],
+  ] as const)("%s has an actionable state panel", async (phase, text) => {
+    expect(await overlayHtml({ phase })).toContain(text);
   });
-  test("live removes the overlay rather than obscuring terminal input", () => {
-    expect(renderToStaticMarkup(createElement(TerminalOverlay, { ...overlay, phase: "live" }))).toBe("");
+  test("live removes the overlay rather than obscuring terminal input", async () => {
+    const html = await overlayHtml({ phase: "live" });
+    expect(html).not.toContain("pterm-overlay");
+    expect(html).toContain("no-overlay");
   });
-  test("unconfigured preview is honest and has no launch button", () => {
-    const html = renderToStaticMarkup(createElement(TerminalOverlay, { ...overlay, phase: "idle", configured: false }));
+  test("unconfigured preview is honest and has no launch button", async () => {
+    const html = await overlayHtml({ phase: "idle", configured: false });
     expect(html).toContain("Live demo is not configured.");
     expect(html).not.toContain("<button");
   });
-  test("native sign-in keeps both providers, edge escape and limitations", () => {
-    const html = renderToStaticMarkup(createElement(TerminalOverlay, { ...overlay, phase: "unlock", native: true, authMessage: "Sign-in failed safely." }));
-    for (const text of ["Continue with GitHub", "Continue with Google", "Use instant edge shell", "five minutes", "network is blocked", 'role="alert"']) expect(html).toContain(text);
+  test("native sign-in keeps both providers, edge escape and limitations", async () => {
+    const html = await overlayHtml({ phase: "unlock", native: true, authMessage: "Sign-in failed safely." });
+    for (const text of ["Continue with GitHub", "Continue with Google", "Use instant edge shell", "five minutes", "network is blocked", 'role="alert"'])
+      expect(html).toContain(text);
   });
-  test("blocked embedded sign-in has a standalone recovery link without normal-state clutter", () => {
-    const props = { ...overlay, phase: "unlock" as const, native: true };
-    const blocked = renderToStaticMarkup(createElement(TerminalOverlay, { ...props, authMessage: "Sign-in popup blocked. Open the standalone shell to continue." }));
+  test("blocked embedded sign-in has a standalone recovery link without normal-state clutter", async () => {
+    const blocked = await overlayHtml({
+      phase: "unlock",
+      native: true,
+      authMessage: "Sign-in popup blocked. Open the standalone shell to continue.",
+    });
     expect(blocked).toContain('href="/embed" target="_blank" rel="noopener noreferrer"');
     expect(blocked).toContain("Open standalone shell");
-    expect(renderToStaticMarkup(createElement(TerminalOverlay, props))).not.toContain("Open standalone shell");
+    expect(await overlayHtml({ phase: "unlock", native: true })).not.toContain("Open standalone shell");
   });
-  test("every phase has a human-readable status", () => {
+  test("every phase has a human-readable status", async () => {
     const phases: TerminalPhase[] = ["idle", "checking", "unlock", "connecting", "live", "closed", "error"];
     for (const phase of phases) {
-      const html = renderToStaticMarkup(createElement(TerminalHeader, { phase, timeLeft: null }));
+      const html = await renderStatic("Header", (h) => TerminalHeader(h, { phase, timeLeft: null }));
       expect(html).toContain('aria-live="polite"');
       expect(html).not.toContain("undefined");
     }
   });
-  test("pane cap disables both splits while navigation remains available", () => {
-    const html = renderToStaticMarkup(createElement(PaneControls, { panes: { count: 4, focused: "1", pending: false }, error: "", splitVertical: noop, splitHorizontal: noop, nextPane: noop, closePane: noop }));
-    expect(html).toContain('class="pterm-split-primary" aria-label="Split pane left/right" title="Split left/right" disabled=""');
-    expect(html).toContain('aria-label="Split top/bottom" title="Split top/bottom" disabled=""');
-    expect(html).toContain("Next pane");
-    expect(html).toContain("Close view");
+  test("pane cap disables both splits while navigation remains available", async () => {
+    const html = await panesHtml({ count: 4, focused: "1", pending: false });
+    expect(html).toMatch(/class="pterm-split-primary" aria-label="Split pane left\/right" title="Split left\/right" disabled(="")?>/);
+    expect(html).toMatch(/aria-label="Split top\/bottom" title="Split top\/bottom" disabled(="")?>/);
+    expect(html).toMatch(/aria-label="Next pane" title="Next pane">/);
+    expect(html).toMatch(/aria-label="Close view" title="Close view">/);
   });
-  test("compact toolbar keeps exact accessible names and decorative monoline icons", () => {
-    const html = renderToStaticMarkup(createElement(PaneControls, { panes: { count: 2, focused: "1", pending: false }, error: "", splitVertical: noop, splitHorizontal: noop, nextPane: noop, closePane: noop }));
+  test("compact toolbar keeps exact accessible names and decorative monoline icons", async () => {
+    const html = await panesHtml({ count: 2, focused: "1", pending: false });
     expect(html).toContain('aria-label="Split pane left/right"');
     expect(html).toContain('aria-label="Split top/bottom"');
     expect(html).toContain('aria-label="Next pane"');
@@ -67,49 +147,61 @@ describe("terminal presentation", () => {
     [2, false, false, false],
     [4, false, true, false],
     [2, true, true, true],
-  ] as const)("toolbar preserves callbacks and disabled semantics at count %i, pending %s", (count, pending, splitsDisabled, navigationDisabled) => {
-    const splitVertical = () => {};
-    const splitHorizontal = () => {};
-    const nextPane = () => {};
-    const closePane = () => {};
-    const toolbar = PaneControls({ panes: { count, focused: "1", pending }, error: "", splitVertical, splitHorizontal, nextPane, closePane });
-    const [vertical, horizontal, next, close] = toolbar.props.children;
-    expect(vertical.props.onClick).toBe(splitVertical);
-    expect(horizontal.props.onClick).toBe(splitHorizontal);
-    expect(next.props.onClick).toBe(nextPane);
-    expect(close.props.onClick).toBe(closePane);
-    expect(vertical.props.disabled).toBe(splitsDisabled);
-    expect(horizontal.props.disabled).toBe(splitsDisabled);
-    expect(next.props.disabled).toBe(navigationDisabled);
-    expect(close.props.disabled).toBe(navigationDisabled);
-  });
-  test("pane errors retain the status announcement", () => {
-    const html = renderToStaticMarkup(createElement(PaneControls, { panes: { count: 2, focused: "1", pending: true }, error: "Could not split this view.", splitVertical: noop, splitHorizontal: noop, nextPane: noop, closePane: noop }));
+  ] as const)(
+    "toolbar sends each control's own message and keeps disabled semantics at count %i, pending %s",
+    (count, pending, splitsDisabled, navigationDisabled) =>
+      Effect.gen(function* () {
+        const s = yield* HtmlScene.make(PaneHarness, { count, pending });
+        const control = (name: string) => HtmlLocator.role("button", { name });
+        s.expect(control("Split pane left/right"))
+          .toBeDisabled(splitsDisabled)
+          .expect(control("Split top/bottom"))
+          .toBeDisabled(splitsDisabled)
+          .expect(control("Next pane"))
+          .toBeDisabled(navigationDisabled)
+          .expect(control("Close view"))
+          .toBeDisabled(navigationDisabled);
+        const expected: string[] = [];
+        const press = (name: string, sent: string, disabled: boolean) => {
+          if (disabled) return;
+          s.click(control(name));
+          expected.push(sent);
+        };
+        press("Split pane left/right", "split-vertical", splitsDisabled);
+        press("Split top/bottom", "split-horizontal", splitsDisabled);
+        press("Next pane", "next", navigationDisabled);
+        press("Close view", "close", navigationDisabled);
+        s.expect(Locator.tag("output")).toHaveText(expected.join(","));
+      }).pipe(Effect.scoped, Effect.runSync),
+  );
+  test("pane errors retain the status announcement", async () => {
+    const html = await panesHtml({ count: 2, focused: "1", pending: true }, "Could not split this view.");
     expect(html).toContain('role="status">Could not split this view.</span>');
     expect(html).not.toContain("Updating panes…");
   });
-  test("pending attach exposes explicit cancellation without repeated footer labels", () => {
-    const html = renderToStaticMarkup(createElement(SessionControls, { phase: "connecting", identity: null, release: noop, logout: noop }));
+  test("pending attach exposes explicit cancellation without repeated footer labels", async () => {
+    const html = await renderStatic("Controls", (h) =>
+      SessionControls(h, { phase: "connecting", identity: null, release: none, logout: none }),
+    );
     expect(html).toContain("Cancel launch");
     expect(html).not.toContain("no network");
     expect(html).not.toContain("Sign out");
   });
-  test("Info retains real, clearly named release and sign-out buttons", () => {
+  test("Info retains real, clearly named release and sign-out buttons", async () => {
     const identity = { provider: "github", display: "ui-test" };
-    const controls = createElement(SessionControls, { phase: "live", identity, release: noop, logout: noop });
-    const html = renderToStaticMarkup(createElement(TerminalInfo, { native: true, identity, startupMs: null, live: true, focused: "1" }, controls));
+    const html = await infoHtml({ native: true, identity, live: true, focused: "1", controls: true });
     expect(html).toContain('aria-label="Info &amp; shortcuts"');
     expect(html).toContain("Release session</button>");
     expect(html).toContain("Sign out</button>");
     expect(html).toContain("This demo is disposable");
     expect(html).not.toContain("<details open");
   });
-  test("released sessions do not report a stale focused pane", () => {
-    const html = renderToStaticMarkup(createElement(TerminalInfo, { native: false, identity: null, startupMs: null, live: false, focused: "2" }));
+  test("released sessions do not report a stale focused pane", async () => {
+    const html = await infoHtml({ native: false, identity: null, live: false, focused: "2" });
     expect(html).not.toContain("Focused terminal");
   });
-  test("Info reports actual edge fallback, not the requested Linux runtime", () => {
-    const html = renderToStaticMarkup(createElement(TerminalInfo, { native: true, backend: "edge", identity: null, startupMs: null, live: true, focused: "1" }));
+  test("Info reports actual edge fallback, not the requested Linux runtime", async () => {
+    const html = await infoHtml({ native: true, backend: "edge", identity: null, live: true, focused: "1" });
     expect(html).toContain("Edge demo");
     expect(html).toContain("Limited demo commands, not a native Linux toolchain.");
     expect(html).toContain("This demo is disposable");

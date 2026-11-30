@@ -1,5 +1,4 @@
 // style-literals: illustration. The vgpu light lab is a concept with its own art direction, pinned dark; it is not product chrome.
-import type { MutableRefObject } from "react";
 import { createMotion, type Motion, type Pointer, type SceneSettings } from "./scene-motion";
 
 /** Canvas stand-in for the optical field while WebGPU warms up or when it is unavailable. */
@@ -56,7 +55,7 @@ function paintGlass(ctx: CanvasRenderingContext2D, width: number, height: number
   }
   ctx.restore();
 }
-export function drawFallback(canvas: HTMLCanvasElement, variant: number, settings: MutableRefObject<SceneSettings>, detached: MutableRefObject<boolean>, pointer: Pointer, reduced: MediaQueryList, miniature: boolean, isVisible: () => boolean, onReady: () => void, liveMaterial = false) {
+export function drawFallback(canvas: HTMLCanvasElement, variant: number, settings: { readonly current: SceneSettings }, detached: { readonly current: boolean }, pointer: Pointer, reduced: { readonly matches: boolean }, miniature: boolean, isVisible: () => boolean, onReady: () => void, liveMaterial = false) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
   canvas.dataset.opticalWorld = liveMaterial ? "liquid" : "archive";

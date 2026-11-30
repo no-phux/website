@@ -58,7 +58,7 @@ export class ReadRequestedTarget extends Command.Service<ReadRequestedTarget>()(
   success: InstallDockMessage,
 }) {}
 
-/** The browser's Commands, provided by the client's hydration (src/ui/hydrate.ts). */
+/** The browser's Commands, provided by its island entry (InstallDock.island.ts). */
 export const installDockBrowserLayer = Layer.mergeAll(
   RequestBeta.toLayer(({ email, website }) =>
     Effect.promise(() => requestBeta(email, website)).pipe(Effect.map((result) => InstallDockMessage.CompletedRequestBeta(result))),
