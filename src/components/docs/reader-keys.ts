@@ -22,8 +22,9 @@ function isTyping(target: EventTarget | null) {
 }
 
 document.addEventListener("keydown", (event) => {
-  if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey || event.shiftKey) return;
-  const modK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+  if (event.defaultPrevented || event.repeat || event.isComposing || event.altKey) return;
+  // Shift is allowed for `/`: German, Spanish, Nordic and similar layouts type it as Shift+7.
+  const modK = (event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "k";
   const slash = event.key === "/" && !event.metaKey && !event.ctrlKey && !isTyping(event.target);
   if (!modK && !slash) return;
   event.preventDefault();

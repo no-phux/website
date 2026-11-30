@@ -3,56 +3,30 @@
  * command to copy (or Rune's download), and the iPhone beta. Explanatory
  * detail stays in the installation guide.
  */
-import { Command, UiSchema } from "@effect/ui";
+import { Command, Component, Mount, UiSchema } from "@effect/ui";
 import { Html, HtmlCommand } from "@effect/ui/html";
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Schema } from "effect";
 import { phones, wireBetaRequest } from "../../../lib/beta";
 import { desktopFirstOpen, installTargets, iosDownload, runeDownload, runeInstall } from "../../../lib/install";
 import { SITE } from "../../../lib/site";
 import { engineMount } from "../../engine.ts";
+import { CopyTextOnPress, ShareOnPress } from "../../press.ts";
 
 const label = (item: (typeof installTargets)[number]) => (item.id === "mobile" ? phones.ios.label : item.label);
 
 const InstallHookMessage = UiSchema.TaggedEnum({
   ClickedTarget: { id: Schema.String },
   PressedTargetKey: { index: Schema.Number, key: Schema.String },
-  ClickedCopy: { text: Schema.String },
   CompletedCopy: { copied: Schema.Boolean },
   CompletedCopyReset: { serial: Schema.Number },
-  ClickedShare: {},
 });
 
-/** Copies a command; when the clipboard refuses, selects it so ⌘C / long-press still works. */
-export class CopyInstall extends Command.Service<CopyInstall>()("vgpu/CopyInstall", {
-  args: { text: Schema.String },
-  success: InstallHookMessage,
-}) {}
-
-/** From a phone, the computer is the real destination: send it the command or the download. */
-export class ShareInstall extends Command.Service<ShareInstall>()("vgpu/ShareInstall", {
-  args: { desktop: Schema.Boolean, command: Schema.String },
-}) {}
-
-export const installHookLayer = Layer.mergeAll(
-  CopyInstall.toLayer(({ text }) =>
-    Effect.promise(async () => {
-      try {
-        await navigator.clipboard.writeText(text);
-        return InstallHookMessage.CompletedCopy({ copied: true });
-      } catch {
-        const code = document.querySelector(".install-hook-line code");
-        if (code) getSelection()?.selectAllChildren(code);
-        return InstallHookMessage.CompletedCopy({ copied: false });
-      }
-    }),
-  ),
-  ShareInstall.toLayer(({ desktop, command }) =>
-    Effect.promise(async () => {
-      try {
-        await navigator.share(desktop ? { title: "Phux Rune for Mac", url: new URL(runeDownload, SITE.url).href } : { title: "Install phux", text: command, url: SITE.url });
-      } catch { /* The visitor dismissed the share sheet. */ }
-    }),
-  ),
+/** When the clipboard refuses, selects the command so ⌘C / long-press still works. */
+const SelectInstallCommand = Command.make("vgpu/SelectInstallCommand", {}, () =>
+  Effect.sync(() => {
+    const code = document.querySelector(".install-hook-line code");
+    if (code) getSelection()?.selectAllChildren(code);
+  }),
 );
 
 const WaitForCopyReset = Command.make("WaitForCopyReset", { args: { serial: Schema.Number } }, ({ serial }) =>
@@ -86,24 +60,26 @@ export const InstallHook = InstallHookDef.make({
       // The arrow moves focus with the choice, as a tab list does.
       return $.evolve({ target: next.id, status: "", copied: false }).run(HtmlCommand.focus(TargetTab, (found) => found).pipe(Command.asNoop));
     },
-    ClickedCopy: ($, { text }) => $.run(CopyInstall.make({ text })),
     CompletedCopy: ($, { copied }) => {
       const desktop = $.model.target === "rune";
-      if (!copied) return $.evolve({ status: desktop ? runeInstall : "Press ⌘C / Ctrl+C to copy." });
+      if (!copied) return $.evolve({ status: desktop ? runeInstall : "Press ⌘C / Ctrl+C to copy." }).run(SelectInstallCommand.make({}).pipe(Command.asNoop));
       const serial = $.model.serial + 1;
       return $.evolve({ copied: true, status: "Copied.", serial }).run(WaitForCopyReset.make({ serial }));
     },
     CompletedCopyReset: ($, { serial }) => (serial === $.model.serial ? $.evolve({ copied: false }) : $.model),
-    ClickedShare: ($) => {
-      const target = installTargets.find((item) => item.id === $.model.target)!;
-      return $.run(ShareInstall.make({ desktop: target.id === "rune", command: target.command }));
-    },
   },
   view: (h, model) => {
     const target = installTargets.find((item) => item.id === model.target) ?? installTargets[0]!;
     const mobile = target.id === "mobile", desktop = target.id === "rune";
     const command = target.command;
-    const copy = InstallHookMessage.ClickedCopy({ text: command });
+    // Copy and share start inside the press, as WebKit requires (src/ui/press.ts).
+    const copy = (text: string) => CopyTextOnPress({ text }).pipe(Mount.map((copied) => InstallHookMessage.CompletedCopy({ copied })));
+    const share = ShareOnPress(
+      desktop
+        ? { title: "Phux Rune for Mac", text: null, url: new URL(runeDownload, SITE.url).href }
+        : { title: "Install phux", text: command, url: SITE.url },
+      // Shared or dismissed, the hook has nothing to show.
+    ).pipe(Mount.map(() => Component.noop));
     return h.section.class("install-hook").attr("aria-label", "Install phux").children(
       h.div.class("install-hook-tabs").attrs({ role: "group", "aria-label": "Choose an install" }).children(
         installTargets.map((item, index) => {
@@ -141,18 +117,18 @@ export const InstallHook = InstallHookDef.make({
               ),
               h.p.class("install-hook-status").children(
                 h.span.attrs({ role: "status", "aria-live": "polite" }).children(model.status || desktopFirstOpen),
-                h.button.class("install-hook-alt").attrs({ type: "button", "aria-label": "Copy the Rune install command" }).on("click", InstallHookMessage.ClickedCopy({ text: runeInstall })).children(model.copied ? "Copied ✓" : "Terminal install"),
+                h.button.class("install-hook-alt").attrs({ type: "button", "aria-label": "Copy the Rune install command" }).onMount(copy(runeInstall)).children(model.copied ? "Copied ✓" : "Terminal install"),
               ),
             ]
           : [
               h.div.class("install-hook-line").attr("data-copied", String(model.copied)).children(
                 h.span.class("install-hook-prompt").attr("aria-hidden", "true").children("$"),
-                h.code.on("click", copy).children(command),
-                h.button.class("install-hook-copy").attrs({ type: "button", "aria-label": `Copy the ${target.label} install command` }).on("click", copy).children(model.copied ? "Copied ✓" : "Copy"),
+                h.code.onMount(copy(command)).children(command),
+                h.button.class("install-hook-copy").attrs({ type: "button", "aria-label": `Copy the ${target.label} install command` }).onMount(copy(command)).children(model.copied ? "Copied ✓" : "Copy"),
               ),
               h.p.class("install-hook-status").attrs({ role: "status", "aria-live": "polite" }).children(model.status),
             ],
-      !mobile && h.props.canShare && h.button.class("install-hook-share").attr("type", "button").on("click", InstallHookMessage.ClickedShare()).children("Share ↗"),
+      !mobile && h.props.canShare && h.button.class("install-hook-share").attr("type", "button").onMount(share).children("Share ↗"),
     );
   },
 });

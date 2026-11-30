@@ -7,7 +7,7 @@ import { Mount, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { Button } from "../../../vendor/effect-ui/fluid/button.ts";
-import { engineMount } from "../../engine.ts";
+import { CopyTextOnPress } from "../../press.ts";
 
 export const DocsAgentStartProps = Schema.Struct({
   prompt: Schema.String,
@@ -17,38 +17,6 @@ export const DocsAgentStartProps = Schema.Struct({
 export type DocsAgentStartProps = typeof DocsAgentStartProps.Type;
 
 const DocsAgentStartMessage = UiSchema.TaggedEnum({ PressedCopyPrompt: { copied: Schema.Boolean } });
-
-/** Copies the given text on each press; the write starts inside the press. */
-export const CopyTextOnPress = engineMount(
-  "CopyTextOnPress",
-  { args: { text: Schema.String } },
-  {
-    acquire: (button: HTMLButtonElement, args, emit: (copied: boolean) => void) => {
-      const state = { text: args.text, live: true };
-      const press = () => {
-        let write: Promise<void>;
-        try {
-          write = navigator.clipboard.writeText(state.text);
-        } catch (error) {
-          write = Promise.reject(error);
-        }
-        write.then(
-          () => state.live && emit(true),
-          () => state.live && emit(false),
-        );
-      };
-      button.addEventListener("click", press);
-      return { state, stop: () => button.removeEventListener("click", press) };
-    },
-    update: (handle, { text }) => {
-      handle.state.text = text;
-    },
-    release: (handle) => {
-      handle.state.live = false;
-      handle.stop();
-    },
-  },
-);
 
 export const DocsAgentStart = Html.component({
   name: "DocsAgentStart",

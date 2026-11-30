@@ -93,3 +93,35 @@
   text-decoration: underline;
   text-decoration-color: var(--color-accent);
 }
+
+/* The footer's key hints, then a real Close button: touch and screen-reader
+   readers have no Esc key. */
+.reader-search-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-inline-end: 0.5rem;
+}
+.reader-search-foot > [data-slot="command-menu-footer"] {
+  min-width: 0;
+}
+.reader-search-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  color: var(--color-subtle);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+.reader-search-close:hover {
+  color: var(--color-fg);
+  background: var(--color-wash);
+}
+.reader-search-close:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}

@@ -18,7 +18,7 @@ import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Schema } from "effect";
 import { Button } from "../../../vendor/effect-ui/fluid/button.ts";
 import { CommandMenuDialog } from "../../../vendor/effect-ui/fluid/command-menu-dialog.ts";
-import { CommandMenuFooter } from "../../../vendor/effect-ui/fluid/command-menu-parts.ts";
+import { CommandMenuFooter, CommandMenuShortcut } from "../../../vendor/effect-ui/fluid/command-menu-parts.ts";
 import { cn } from "../../../vendor/effect-ui/fluid/lib/utils.ts";
 import { CloseIcon, HashIcon, MenuIcon, SearchIcon } from "../../docs/icons.ts";
 import { NavGroup, NavNode, NavPage, TocItem, samePath } from "../../docs/nav.ts";
@@ -96,6 +96,11 @@ const DocsReaderDef = Html.component({
     status: SearchStatus,
     attempt: Schema.Number,
     theme: ReadingTheme,
+    /**
+     * The visitor picked a theme in this page. A pick made while the reader
+     * was still starting arrives before the stored theme is read, and wins.
+     */
+    themePicked: Schema.Boolean,
     mac: Schema.Boolean,
     /** The button that opened the open dialog, which focus returns to. */
     trigger: Schema.NullOr(Schema.String),
@@ -344,7 +349,8 @@ const ResultLabel = DocsReaderDef.fragment((h, hit: SearchHit) =>
         .children(
           hit.type === "heading" && h.span.class("reader-search-icon").children(HashIcon(h)),
           segments(hit.content).map((segment, index) => {
-            const text = segment.code ? h.code.children(segment.text) : segment.text;
+            const code = segment.code ? h.code.children(segment.text) : segment.text;
+            const text = segment.strong ? h.strong.children(code) : code;
             return segment.mark ? h.mark.key(`${index}`).children(text) : h.span.key(`${index}`).children(text);
           }),
         ),
@@ -392,14 +398,22 @@ const Search = DocsReaderDef.fragment((h, model: Model) => {
                 h.a.attr("href", "/docs").children("Browse all documentation"),
               )
           : undefined,
-      footer: CommandMenuFooter(h, {
-        mac: model.mac,
-        hints: [
-          { label: "Select", keys: ["up", "down"] },
-          { label: "Open", keys: "enter" },
-          { label: "Close", keys: "esc" },
-        ],
-      }),
+      footer: h.div.class("reader-search-foot").children(
+        CommandMenuFooter(h, {
+          mac: model.mac,
+          hints: [
+            { label: "Select", keys: ["up", "down"] },
+            { label: "Open", keys: "enter" },
+          ],
+        }),
+        // A named control, not only a key hint: touch and screen-reader
+        // readers have no Esc key.
+        h.button
+          .class("reader-search-close")
+          .attrs({ type: "button", "aria-label": "Close search" })
+          .on("click", DocsReaderMessage.RequestedCloseSearch())
+          .children(h.span.attr("aria-hidden", "true").children("Close"), CommandMenuShortcut(h, { keys: "esc", mac: model.mac, className: "ml-0" })),
+      ),
     },
   });
 });
@@ -414,13 +428,14 @@ export const DocsReader = DocsReaderDef.make({
       status: "idle",
       attempt: 0,
       theme: "system",
+      themePicked: false,
       mac: true,
       trigger: null,
       active: null,
     }).run(ReadEnvironment.make({})),
   update: {
     CompletedReadEnvironment: ($, { theme, mac, request }) =>
-      $.evolve({ theme, mac, ...(request === null ? {} : opened($.model, request)) }),
+      $.evolve({ theme: $.model.themePicked ? $.model.theme : theme, mac, ...(request === null ? {} : opened($.model, request)) }),
     RequestedReader: ($, { request }) => $.evolve(opened($.model, request)),
     RequestedCloseNavigation: ($) => $.evolve({ drawer: false }),
     ClickedNavigationLink: ($) => $.evolve({ drawer: false }),
@@ -437,7 +452,7 @@ export const DocsReader = DocsReaderDef.make({
       const hit = $.model.hits.find((candidate) => candidate.id === id);
       return hit ? $.evolve({ search: false }).run(OpenSearchResult.make({ url: hit.url })) : $.model;
     },
-    ChangedReadingTheme: ($, { theme }) => $.evolve({ theme }).run(ApplyReadingTheme.make({ theme })),
+    ChangedReadingTheme: ($, { theme }) => $.evolve({ theme, themePicked: true }).run(ApplyReadingTheme.make({ theme })),
     ChangedActiveHeading: ($, { id }) => (id === $.model.active ? $.model : $.evolve({ active: id })),
   },
   view: (h, model) =>

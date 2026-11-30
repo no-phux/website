@@ -6,9 +6,10 @@
  *
  * The parent keys this panel by the code, so a new session starts it fresh.
  */
-import { Command, Component, Subscription, UiSchema } from "@effect/ui";
+import { Command, Component, Mount, Subscription, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
-import { Effect, Layer, Schema, Stream } from "effect";
+import { Effect, Schema, Stream } from "effect";
+import { CopyTextOnPress } from "../press.ts";
 import { SessionPairSchema } from "./session.ts";
 
 /** Where the demo Worker answers about one pairing code. */
@@ -36,7 +37,6 @@ const QrCode = Schema.Struct({ size: Schema.Number, path: Schema.String });
 
 const PairPanelMessage = UiSchema.TaggedEnum({
   ClickedToggle: {},
-  ClickedCopy: {},
   CompletedDrawQr: { qr: QrCode },
   CompletedCopyLink: { ok: Schema.Boolean },
   CompletedWaitBeforeResetCopied: {},
@@ -50,15 +50,9 @@ export class DrawQr extends Command.Service<DrawQr>()("pair/DrawQr", {
   success: PairPanelMessage,
 }) {}
 
-export class CopyLink extends Command.Service<CopyLink>()("pair/CopyLink", {
-  args: { link: Schema.String },
-  success: PairPanelMessage,
-}) {}
-
 const QR_MODULE = 10;
 
-const pairBrowserLayer = Layer.mergeAll(
-  DrawQr.toLayer(({ link }) =>
+const pairBrowserLayer = DrawQr.toLayer(({ link }) =>
     Effect.promise(async () => {
       const { encode } = await import("uqr");
       const result = encode(link, { ecc: "M", border: 1 });
@@ -71,16 +65,6 @@ const pairBrowserLayer = Layer.mergeAll(
       );
       return PairPanelMessage.CompletedDrawQr({ qr: { size: result.size * QR_MODULE, path } });
     }),
-  ),
-  CopyLink.toLayer(({ link }) =>
-    Effect.promise(() =>
-      navigator.clipboard.writeText(link).then(
-        () => PairPanelMessage.CompletedCopyLink({ ok: true }),
-        // Clipboard refusal leaves the link visible in the QR.
-        () => PairPanelMessage.CompletedCopyLink({ ok: false }),
-      ),
-    ),
-  ),
 );
 
 const WaitBeforeResetCopied = Command.make("pair/WaitBeforeResetCopied", {}, () =>
@@ -120,7 +104,6 @@ const PairPanelNoDeps = Html.component({
         : opened;
     },
     CompletedDrawQr: ($, { qr }) => $.evolve({ qr }),
-    ClickedCopy: ($) => $.run(CopyLink.make({ link: phoneLink($.props.origin, $.props.pair.code) })),
     CompletedCopyLink: ($, { ok }) => (ok ? $.evolve({ copied: true }).run(WaitBeforeResetCopied.make({})) : $.model),
     CompletedWaitBeforeResetCopied: ($) => $.evolve({ copied: false }),
     ExpiredCode: ($) => $.evolve({ expired: true }),
@@ -165,7 +148,13 @@ const PairPanelNoDeps = Html.component({
                         h.button
                           .class("mux-pair-copy")
                           .attr("type", "button")
-                          .on("click", PairPanelMessage.ClickedCopy())
+                          // The write starts inside the press, as WebKit requires (src/ui/press.ts).
+                          // A refusal leaves the link visible in the QR.
+                          .onMount(
+                            CopyTextOnPress({ text: phoneLink(h.props.origin, h.props.pair.code) }).pipe(
+                              Mount.map((ok) => PairPanelMessage.CompletedCopyLink({ ok })),
+                            ),
+                          )
                           .children(model.copied ? "Link copied" : "Copy link"),
                         h.details
                           .class("mux-secure")

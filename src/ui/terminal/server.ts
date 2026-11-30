@@ -43,6 +43,9 @@ export function renderTerminal(props: Partial<PhuxTerminalProps>): Promise<strin
 /** The phone half of a pairing link: it reads the code from the fragment, so it has nothing to draw before JavaScript. */
 export function renderPhonePair(wsUrl: string): string {
   return renderClientOnly("PhonePair", PhonePair, { wsUrl }, {
-    fallback: '<p class="phone-note" role="status">Reading your pairing link…</p>',
+    // The island reads the code once it runs; without JavaScript there is no
+    // shell to attach, so say that instead of a status that never resolves.
+    fallback:
+      '<noscript><p class="phone-note">This shell needs JavaScript. <a href="https://docs.phux.sh/installation">Install phux locally instead.</a></p></noscript>',
   });
 }

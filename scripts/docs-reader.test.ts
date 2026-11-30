@@ -78,15 +78,29 @@ describe("reader search", () => {
     ]);
   });
 
-  test("highlights, code and keys become segments; markup and links keep their text", () => {
+  test("highlights, code, keys and bold become segments; markup and links keep their text", () => {
     expect(segments("Run `phux` to <mark>detach</mark> with <kbd>C-a</kbd> and [docs](/x) **now**")).toEqual([
-      { text: "Run ", mark: false, code: false },
-      { text: "phux", mark: false, code: true },
-      { text: " to ", mark: false, code: false },
-      { text: "detach", mark: true, code: false },
-      { text: " with ", mark: false, code: false },
-      { text: "C-a", mark: false, code: true },
-      { text: " and docs now", mark: false, code: false },
+      { text: "Run ", mark: false, code: false, strong: false },
+      { text: "phux", mark: false, code: true, strong: false },
+      { text: " to ", mark: false, code: false, strong: false },
+      { text: "detach", mark: true, code: false, strong: false },
+      { text: " with ", mark: false, code: false, strong: false },
+      { text: "C-a", mark: false, code: true, strong: false },
+      { text: " and docs ", mark: false, code: false, strong: false },
+      { text: "now", mark: false, code: false, strong: true },
+    ]);
+  });
+
+  test("angle-bracket placeholders stay; only real inline tags go", () => {
+    const text = (content: string) => segments(content).map((segment) => segment.text).join("");
+    expect(text("Each `[[hooks.<event>]]` entry; `hooks.<event>[<index>]` and **the first <mark>match</mark> wins**")).toBe(
+      "Each [[hooks.<event>]] entry; hooks.<event>[<index>] and the first match wins",
+    );
+    expect(text('Pass <id> or <name>, see <a href="/x">the <em>guide</em></a><br/>')).toBe("Pass <id> or <name>, see the guide");
+    expect(segments("**bold <mark>hit</mark> run**").map((segment) => [segment.text, segment.mark, segment.strong])).toEqual([
+      ["bold ", false, true],
+      ["hit", true, true],
+      [" run", false, true],
     ]);
   });
 });

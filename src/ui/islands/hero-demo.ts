@@ -22,10 +22,18 @@ import "../terminal/HeroDemo.css";
 const DemoMode = Schema.Literals(["demo", "native"]);
 type DemoMode = typeof DemoMode.Type;
 
-const loadTerminalModule = () => import("../terminal/phux-terminal.ts");
+/**
+ * The hosted terminal, from a chunk of its own. Destructured at the import so
+ * the bundler hands over the one export instead of building a namespace
+ * object, whose helper would otherwise drag a shared chunk (the docs search
+ * client) onto every terminal page.
+ */
+const loadTerminal = async () => {
+  const { PhuxTerminal } = await import("../terminal/phux-terminal.lazy.ts");
+  return PhuxTerminal;
+};
 
-/** The hosted terminal, from a chunk of its own. */
-const PhuxTerminal = Component.lazy("PhuxTerminal", () => loadTerminalModule().then((module) => module.PhuxTerminal));
+const PhuxTerminal = Component.lazy("PhuxTerminal", loadTerminal);
 
 export const HeroDemoProps = Schema.Struct({ wsUrl: Schema.String });
 export type HeroDemoProps = typeof HeroDemoProps.Type;
@@ -51,7 +59,7 @@ export class LoadTerminal extends Command.Service<LoadTerminal>()("hero/LoadTerm
 
 export const heroDemoBrowserLayer = LoadTerminal.toLayer(() =>
   Effect.promise(() =>
-    loadTerminalModule().then(
+    loadTerminal().then(
       () => HeroDemoMessage.CompletedLoadTerminal({ ok: true }),
       () => HeroDemoMessage.CompletedLoadTerminal({ ok: false }),
     ),

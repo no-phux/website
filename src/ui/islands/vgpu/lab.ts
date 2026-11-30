@@ -19,7 +19,6 @@ import { readLabLocation, urlFor, variants, type Variant } from "../../vgpu/loca
 import type { Env, RuntimeView } from "../../vgpu/schemas.ts";
 import { Wordmark } from "../../wordmark.ts";
 import { FederationStage } from "./federation-stage.ts";
-import { installHookLayer } from "./install-hook.ts";
 import { InterpretIntent, SendSceneCommand, ShowVariant, VgpuLabDef, VgpuLabMessage, type IntentSource, type Model } from "./lab-model.ts";
 import { FabricIntent, Gallery, IntentComposer, IntentInstrument } from "./lab-views.ts";
 import { LegacySuperDemo, legacySuperDemoLayer } from "./legacy-super-demo.ts";
@@ -55,7 +54,6 @@ export const vgpuLabBrowserLayer = Layer.mergeAll(
     }),
   ),
   sendDialogCommandLayer,
-  installHookLayer,
   legacySuperDemoLayer,
 );
 
