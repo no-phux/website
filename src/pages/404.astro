@@ -38,7 +38,12 @@ const description = "That address has no page. Search the documentation or start
 
 <script is:inline>
   // The page is static; the missing address is only known in the browser.
+  // A malformed escape (say /%E0%A4%A) cannot be decoded: show it as typed.
+  let missing = location.pathname;
+  try {
+    missing = decodeURI(missing);
+  } catch {}
   for (const node of document.querySelectorAll("[data-missing-path]")) {
-    node.textContent = decodeURI(location.pathname);
+    node.textContent = missing;
   }
 </script>

@@ -19,7 +19,7 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--color-faint) transparent;
-  padding-block: 3rem 2.5rem;
+  padding-block: 0 2.5rem;
   padding-inline: 1.75rem 1.25rem;
   /* Links that run under the viewport edge fade out instead of being cut
      mid-glyph. The fade spans the bottom padding, so at the end of the list it
@@ -66,8 +66,21 @@
 .reader-brand:hover {
   color: var(--color-fg);
 }
-.reader-sidebar > .reader-brand {
+/* Brand and search stay put while the navigation scrolls under them, so a
+   reveal of a deep page's link (outline-spy.ts) never scrolls them away. The
+   sidebar's top padding lives here, so the head starts where it sticks. */
+.reader-sidebar-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 3rem 1.25rem;
+  background: var(--color-bg);
+}
+.reader-sidebar-head > .reader-brand {
   margin: 0 0 1.75rem 0.25rem;
+}
+.reader-sidebar-head > .reader-search-button {
+  margin-bottom: 0;
 }
 
 /* Fluid's tertiary button (src/ui/islands/docs/reader.ts) as the reader's
@@ -335,4 +348,16 @@
 }
 .reader-meta a:hover {
   color: var(--color-fg);
+}
+/* A touch floor for the quiet meta links (Privacy, Support): they sit alone
+   on their row, not inside a sentence. */
+@media (pointer: coarse) {
+  .reader-meta {
+    align-items: center;
+  }
+  .reader-meta a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--phux-space-touch-min);
+  }
 }

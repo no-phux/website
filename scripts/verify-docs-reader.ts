@@ -25,13 +25,35 @@ export async function verifyReaderErgonomics(page: Page, base: string) {
   await page.goto(`${base}/performance`);
   assert.equal(await sidebar.locator('a[aria-current="page"]').getAttribute("href"), "/performance");
 
-  // A page with no outline still brings its link into the sidebar's view.
+  // A page with no outline still brings its link into the sidebar's view, and
+  // promptly: the longest reference (hundreds of code blocks) must not block
+  // the main thread while its copy buttons go in (that once took 15 seconds).
   await page.goto(`${base}/reference/cli`);
   await page.waitForFunction(() => {
     const link = document.querySelector('.reader-sidebar a[aria-current="page"]');
     const box = link?.getBoundingClientRect();
-    return box !== undefined && box.top >= 0 && box.bottom <= innerHeight;
+    const head = document.querySelector(".reader-sidebar-head")?.getBoundingClientRect();
+    return box !== undefined && head !== undefined && box.top >= head.bottom && box.bottom <= innerHeight;
+  }, null, { timeout: 5000 });
+  // The reveal scrolls the links, never the brand and search above them.
+  for (const control of [sidebar.locator(".reader-brand"), sidebar.locator(".reader-search-button")]) {
+    const box = await control.boundingBox();
+    assert.ok(box !== null && box.y >= 0 && box.y + box.height <= 800, "the sidebar's brand and search stay in view after the reveal");
+  }
+  // The drawer opens on the same deep link with Close still on screen (WCAG 2.4.11).
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const drawer = page.locator(".reader-drawer-panel");
+  await page.waitForFunction(() => {
+    const link = document.querySelector('.reader-drawer-panel a[aria-current="page"]')?.getBoundingClientRect();
+    const head = document.querySelector(".reader-drawer-head")?.getBoundingClientRect();
+    return link !== undefined && head !== undefined && link.top >= head.bottom && link.bottom <= innerHeight;
   });
+  assert.ok((await drawer.evaluate((panel) => panel.scrollTop)) > 0, "the drawer scrolled to the deep page's link");
+  const close = await drawer.getByRole("button", { name: "Close navigation" }).boundingBox();
+  assert.ok(close !== null && close.y >= 0 && close.y + close.height <= 844, "the drawer's Close stays in view after the reveal");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1280, height: 800 });
 
   // Search: a failed index load shows only its alert, and Try again returns to the field.
   await page.route("**/api/search.json*", (route) => route.fulfill({ status: 503, body: "unavailable" }));

@@ -61,8 +61,10 @@ const terminal = await renderTerminal({
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     place-items: center;
-    /* The site's gutter, so a phone's content lines up with every other page. */
-    padding: var(--page-gutter);
+    /* The site's gutter, so a phone's content lines up with every other page.
+       This page carries no data-design, so global.css never defines
+       --page-gutter here: the fallback is that same value. */
+    padding: var(--page-gutter, clamp(20px, 3vw, 40px));
     box-sizing: border-box;
   }
   h1 { margin: 0; font-size: clamp(1.5625rem, 4vw, 2.125rem); font-weight: 500; line-height: 1.2; }

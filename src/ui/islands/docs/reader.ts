@@ -289,6 +289,7 @@ const Drawer = DocsReaderDef.fragment((h, model: Model) =>
           .children(
             h.div
               .class("reader-drawer-head")
+              .attr("data-reader-scroll-head", "")
               .children(
                 dialog.initialFocus(
                   dialog.close(
@@ -452,7 +453,11 @@ export const DocsReader = DocsReaderDef.make({
         h.aside
           .class("reader-sidebar")
           .attr("data-reader-scroll", "")
-          .children(Brand(h), SearchPill(h, model), Navigation(h, model, "sidebar"), SidebarFoot(h, model)),
+          .children(
+            h.div.class("reader-sidebar-head").attr("data-reader-scroll-head", "").children(Brand(h), SearchPill(h, model)),
+            Navigation(h, model, "sidebar"),
+            SidebarFoot(h, model),
+          ),
         Drawer(h, model),
         Search(h, model),
       ),

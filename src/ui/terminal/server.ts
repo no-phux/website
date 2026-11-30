@@ -48,9 +48,9 @@ export function renderTerminal(props: Partial<PhuxTerminalProps>): Promise<strin
 export function renderPhonePair(wsUrl: string): string {
   return renderClientOnly("PhonePair", PhonePair, { wsUrl }, {
     // Without JavaScript there is no shell to attach: the reading note never
-    // resolves, so it gives way to one that says so.
+    // resolves, so its reserved box gives way to one that says so.
     fallback:
       '<div class="phone-pair"><p class="phone-note phone-reading" role="status">Reading your pairing link…</p></div>' +
-      '<noscript><style>.phone-reading{display:none}</style><p class="phone-note">This shell needs JavaScript. <a href="https://docs.phux.sh/installation">Install phux locally instead.</a></p></noscript>',
+      '<noscript><style>.phone-pair{display:none}</style><p class="phone-note">This shell needs JavaScript. <a href="https://docs.phux.sh/installation">Install phux locally instead.</a></p></noscript>',
   });
 }

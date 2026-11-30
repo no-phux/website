@@ -308,13 +308,14 @@
 .overview-reference a:hover {
   color: var(--color-fg);
 }
-/* Touch floors: the primary action, the first-run and model links, and the reference list. */
+/* Touch floors: the primary action, the first-run and model links, the agent links, and the reference list. */
 @media (pointer: coarse) {
   .overview-actions .overview-primary,
   .overview-first-run-heading a,
   .overview-first-run-result a,
   .overview-model figcaption a,
   .agent-prompt button,
+  .agent-links a,
   .overview-reference a {
     display: inline-flex;
     align-items: center;

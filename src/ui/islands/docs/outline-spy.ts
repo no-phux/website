@@ -53,7 +53,11 @@ export const RevealActivePage = engineMount(
   },
 );
 
-/** Centres `a.reader-nav-link[aria-current=page]` in its `[data-reader-scroll]` box when it is out of view. */
+/**
+ * Centres `a.reader-nav-link[aria-current=page]` in the part of its
+ * `[data-reader-scroll]` box below the box's sticky `[data-reader-scroll-head]`
+ * (brand and search, or the drawer's Close), when it is out of that view.
+ */
 export function revealActivePage(nav: HTMLElement) {
   const link = nav.querySelector<HTMLElement>('a.reader-nav-link[aria-current="page"]');
   const scroller = link?.closest<HTMLElement>("[data-reader-scroll]");
@@ -62,8 +66,10 @@ export function revealActivePage(nav: HTMLElement) {
   const view = scroller.getBoundingClientRect();
   // Hidden (the sidebar on a phone): nothing to reveal.
   if (view.height === 0 || box.height === 0) return;
-  if (box.top >= view.top && box.bottom <= view.bottom) return;
-  scroller.scrollTop += box.top - view.top - (view.height - box.height) / 2;
+  const top = viewTop(scroller, view);
+  const height = view.bottom - top;
+  if (box.top >= top && box.bottom <= view.bottom) return;
+  scroller.scrollTop += box.top - top - (height - box.height) / 2;
 }
 
 /** Fumadocs' single-anchor observer, as the reader had it: the first heading in view wins. */
@@ -115,5 +121,13 @@ function revealOutlineLink(list: HTMLElement, id: string | null) {
   if (!link || !scroller) return;
   const box = link.getBoundingClientRect();
   const view = scroller.getBoundingClientRect();
-  if (box.top < view.top + 24 || box.bottom > view.bottom - 24) link.scrollIntoView({ block: "nearest" });
+  const top = viewTop(scroller, view) + 24;
+  if (box.top < top) scroller.scrollTop -= top - box.top;
+  else if (box.bottom > view.bottom - 24) scroller.scrollTop += box.bottom - (view.bottom - 24);
+}
+
+/** The top of a scrolling box's visible area: below its sticky head, when it has one. */
+function viewTop(scroller: HTMLElement, view: DOMRect): number {
+  const head = scroller.querySelector<HTMLElement>(":scope > [data-reader-scroll-head]");
+  return head ? Math.max(view.top, head.getBoundingClientRect().bottom) : view.top;
 }

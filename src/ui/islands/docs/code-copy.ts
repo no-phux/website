@@ -29,8 +29,8 @@ function codeLabel(pre: HTMLPreElement): string {
  * Only a block that scrolls sideways needs to be a tab stop (so the keyboard
  * can scroll it), and then it has a name; the rest stay out of the tab order.
  */
-function syncScrollStop(pre: HTMLPreElement) {
-  if (pre.scrollWidth > pre.clientWidth) {
+function syncScrollStop(pre: HTMLPreElement, scrolls = pre.scrollWidth > pre.clientWidth) {
+  if (scrolls) {
     pre.tabIndex = 0;
     pre.setAttribute("aria-label", codeLabel(pre));
   } else {
@@ -39,7 +39,7 @@ function syncScrollStop(pre: HTMLPreElement) {
   }
 }
 
-function enhanceCode(pre: HTMLPreElement) {
+function enhanceCode(pre: HTMLPreElement, resize: ResizeObserver | undefined) {
   const shell = document.createElement("div");
   shell.className = "docs-code";
   const button = document.createElement("button");
@@ -56,8 +56,8 @@ function enhanceCode(pre: HTMLPreElement) {
   shell.append(pre, button, status);
   const originalTabIndex = pre.getAttribute("tabindex");
   const originalLabel = pre.getAttribute("aria-label");
-  syncScrollStop(pre);
-  const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => syncScrollStop(pre));
+  // The tab stop is set once every block is in place (see EnhanceCodeBlocks)
+  // and again whenever the block resizes.
   resize?.observe(pre);
   let disposed = false;
   let timeout: number | undefined;
@@ -93,7 +93,7 @@ function enhanceCode(pre: HTMLPreElement) {
     disposed = true;
     clearTimeout(timeout);
     button.removeEventListener("click", copy);
-    resize?.disconnect();
+    resize?.unobserve(pre);
     if (originalTabIndex === null) pre.removeAttribute("tabindex");
     else pre.setAttribute("tabindex", originalTabIndex);
     if (originalLabel === null) pre.removeAttribute("aria-label");
@@ -107,8 +107,24 @@ export const EnhanceCodeBlocks = engineMount(
   "EnhanceCodeBlocks",
   { args: { selector: Schema.String } },
   {
-    acquire: (_marker: HTMLElement, { selector }) => Array.from(document.querySelectorAll<HTMLPreElement>(selector), enhanceCode),
-    release: (cleanups) => cleanups.forEach((cleanup) => cleanup()),
+    acquire: (_marker: HTMLElement, { selector }) => {
+      const resize =
+        typeof ResizeObserver === "undefined"
+          ? undefined
+          : new ResizeObserver((entries) => entries.forEach((entry) => syncScrollStop(entry.target as HTMLPreElement)));
+      const pres = Array.from(document.querySelectorAll<HTMLPreElement>(selector));
+      const cleanups = pres.map((pre) => enhanceCode(pre, resize));
+      // Measure every block, then write: one layout for the page. Measuring
+      // between each block's DOM writes forced a layout per block, 15 seconds
+      // of main thread on the longest reference.
+      const scrolls = pres.map((pre) => pre.scrollWidth > pre.clientWidth);
+      pres.forEach((pre, index) => syncScrollStop(pre, scrolls[index]));
+      return { cleanups, resize };
+    },
+    release: ({ cleanups, resize }) => {
+      cleanups.forEach((cleanup) => cleanup());
+      resize?.disconnect();
+    },
   },
 );
 
