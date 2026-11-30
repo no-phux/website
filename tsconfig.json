@@ -2,9 +2,7 @@
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
   "compilerOptions": {
-    "types": ["bun"],
-    "jsx": "react-jsx",
-    "jsxImportSource": "react"
+    "types": ["bun"]
   },
   "exclude": ["dist", "worker", "infra", "phux", "node_modules", "src/vendor", "src/ui"],
   "contentMappers": [

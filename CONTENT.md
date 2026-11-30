@@ -163,8 +163,8 @@ Crew exhibit keeps its concrete example task and its setup requirements next to
 the setup link. Existing technical comparison documents stay separate from the
 landing.
 
-`<HeroDemo client:load>` renders the product tour and owns the hosted
-terminal dialog. The tour (`src/components/tour/`) is a scripted
+The `HeroDemo` Effect UI island (`src/ui/islands/hero-demo.ts`) renders the product tour and owns the hosted
+terminal dialog. The tour (`src/ui/terminal/tour.ts`, script in `src/components/tour/`) is a scripted
 illustration, labelled as one: a phux server with a terminal, Phux.app, and
 an iPhone attached to the same terminals, then an agent asking for input,
 the laptop views detaching while the work continues, and a remote host over
@@ -180,7 +180,7 @@ chapter's settled state without playback. Faint background hosts supply depth,
 not live telemetry or additional story steps. Chapter headings, output entrances,
 and client emphasis follow the scripted state. The invitation stays visible
 below the artwork on every input type; it never blurs or covers the story.
-Hovering or focusing the artwork downloads only the React terminal wrapper;
+Hovering or focusing the artwork downloads only the terminal component chunk;
 it never authenticates, downloads WASM, or allocates a session. Clicking the artwork
 or any `[data-demo-launch]` link opens the dialog; without JavaScript the link falls through to the
 standalone shell at `/embed`. The landing downloads no

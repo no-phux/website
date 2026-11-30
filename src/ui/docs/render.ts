@@ -75,7 +75,12 @@ export function renderReaderFooter(options: { tree: Root; pathname: string; stab
   );
 }
 
-/** The overview's body: static, with the agent handoff as an island. */
+/**
+ * The overview's body: static, with the agent handoff as an island. The
+ * handoff is eager like the page actions: its Copy button is visible from the
+ * first paint, and the page loads the runtime for the actions anyway, so a
+ * press never lands before it listens (Safari has no idle callback to wait on).
+ */
 export async function renderOverview(): Promise<string> {
   const lead = await renderStatic("OverviewLead", (h) => OverviewLead(h));
   const agent = await renderIsland(
@@ -85,7 +90,6 @@ export async function renderOverview(): Promise<string> {
       { prompt: AGENT_START.prompt, searchText: AGENT_START.search.text, searchExample: AGENT_START.search.example },
       islandOptions("DocsAgentStart"),
     ),
-    { load: "idle" },
   );
   const reference = await renderStatic("OverviewReference", (h) => OverviewReference(h));
   return `<div class="docs-overview">${lead}${agent}${reference}</div>`;

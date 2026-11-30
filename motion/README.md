@@ -11,8 +11,9 @@ keyboard-accessible SVG explainer. Neither connects to a running phux server.
 
 ## Interactive companion
 
-`../src/components/motion/PhuxExplainer.tsx` uses the site's existing React
-integration, without a browser animation dependency. Four stories cover
+`../src/ui/islands/motion/phux-explainer.ts` (over the pure SVG view in
+`../src/components/motion/diagram.ts`) is an Effect UI island hydrated when
+visible, without a browser animation dependency. Four stories cover
 persistence, human/agent coordination, federation, and input/output. A single
 clock drives minimum-jerk signal travel; seeking renders the same pose in any
 order. Playback pauses offscreen and in hidden tabs. Reduce Motion replaces

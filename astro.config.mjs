@@ -1,5 +1,4 @@
 import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
@@ -88,12 +87,10 @@ export default defineConfig({
   // archive is the pre-reset tree on GitHub. The same map drives the
   // worker's `<path>.md` aliases (host/docs-redirects.ts).
   redirects: docsRedirects(compare !== null),
-  // The hero is a React island (<HeroDemo client:load />); it loads
-  // the terminal on demand. The docs chrome is Effect UI
-  // (src/components/docs/Reader.astro). Host split (phux.sh vs
+  // Every interactive surface is an Effect UI island (src/ui/islands,
+  // EFFECT_UI.md); there is no React integration. Host split (phux.sh vs
   // docs.phux.sh) is the site worker in host/index.ts.
   integrations: [
-    react(),
     mdx({ extendMarkdownConfig: true, syntaxHighlight: false }),
     sitemap({
       // Markdown twins are alternates of the HTML routes, and /_design is a noindex

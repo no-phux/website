@@ -5,9 +5,10 @@ last-reviewed: 2026-11-30
 ---
 # Effect UI and Fluid on phux.sh
 
-**TL;DR.** phux.sh renders its UI with Effect UI and the Fluid component
+**TL;DR.** phux.sh renders all of its UI with Effect UI and the Fluid component
 library (Fluid Functionalism, ported to Effect UI), server-rendered into Astro
-pages, with lazily started islands. Fluid's theme variables are set from the
+pages, with lazily started islands. There is no React on the site: no React
+packages, no `.tsx`/`.jsx` files, no `client:*` directives. Fluid's theme variables are set from the
 phux tokens, so the components carry the phux identity.
 [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) holds the rest of the site's rules.
 
@@ -89,19 +90,47 @@ phux tokens, so the components carry the phux identity.
   `space.touch_min` tall; phux contrast, forced-colours and reduced-motion
   token maps apply unchanged. Element defaults in `global.css` (`a`, `pre`,
   `code`) sit in Tailwind's `base` layer so Fluid's utilities override them.
-- **React is being removed.** Every interactive surface moves to Effect UI
-  (branch `feat/effect-ui-everywhere`): the terminal and `PhuxTerminal`, the
-  `HeroDemo` canvas, `PhonePair`, the tour, the motion explainer, the vgpu
-  light lab and the documentation chrome. Their engines (ghostty-vt, three
-  and vgpu, canvas loops, the demo WebSocket) stay, driven from Effect UI
-  components through `engineMount`. `src/components/Wordmark.tsx` remains
-  only until its last React caller is ported; new code uses
-  `src/ui/wordmark.ts`. **Intentionally native:** the pairing page `/connect` (it carries
+- **Feature islands.** Each owns its folder and its server render:
+  - *Docs reader* (`src/ui/islands/docs/`, renders in `src/ui/docs/render.ts`,
+    page shell `src/components/docs/Reader.astro`): `DocsReader` (`idle`: top
+    bar, nav and scroll-spied outline, Light/Dark/System, the drawer, search in
+    Fluid's `CommandMenuDialog`), `DocsPageActions` (`eager`, so a Copy click
+    never lands before it listens), `DocsAgentStart` (`eager`, for the same
+    reason) and `DocsCodeCopy` (`idle`; its buttons exist only once it runs). `src/components/docs/reader-keys.ts` holds no
+    Effect code: it hears `/`, ⌘K/Ctrl-K and the search and menu buttons from
+    first paint and starts `DocsReader` at once; a request made while it loads
+    is kept (`phux:docs-reader`, `reader-events.ts`).
+  - *Terminal* (`src/ui/terminal/`, renders in `src/ui/terminal/server.ts`):
+    `HeroDemo` (`visible`; the terminal itself is a `Component.lazy` chunk
+    loaded on hover/focus intent or launch), `PhonePair` (client-only) and
+    `StandaloneTerminal` (`/embed`, `eager`). `PhuxTerminal` takes slots, so it
+    cannot be an island root (Effect UI fails the render); `StandaloneTerminal`
+    wraps it for that reason. `/embed` imports only `island-loader.ts`, never
+    `client.ts`, so the embedded page carries no consent card or measurement.
+  - *Motion explainer* (`src/ui/islands/motion/`, render
+    `src/components/motion/render.ts`): `PhuxExplainer` (`visible`) over the
+    pure `Diagram(h, …)` view in `src/components/motion/diagram.ts`.
+  - *vgpu light lab* (`src/ui/islands/vgpu/`, `src/ui/vgpu/`): `VgpuLab`
+    (`eager`, client-only, no fallback, as the page was before). `/concepts/vgpu`
+    and `/prototype/vgpu` start islands with `scheduleIslands()` from
+    `island-loader.ts`, not `client.ts`, which keeps consent-gated analytics
+    off the concept page and out of the homepage's live-workspace iframe.
+
+  Engines (ghostty-vt, three and vgpu, canvas loops, the demo WebSocket) are
+  driven from these components through `engineMount`. `h.noscript` does not
+  exist (Effect UI writes only text inside `<noscript>`), so a no-JavaScript
+  note in an island's area goes in its server-render wrapper. Effect UI
+  renders in a scheduler task, not synchronously, so browser tests wait for
+  the next render after an interaction instead of reading at once.
+- **Intentionally native.** The pairing page `/connect` (it carries
   a bearer token, loads no script and only the standalone tokens), the privacy
   policy's tables (its tests read them from the source; they take Fluid's table
   look in `privacy.css`), the `<details>` disclosures that must work without
   JavaScript, and the comparison slider (a native range input with tested
-  pointer, touch and keyboard behaviour).
+  pointer, touch and keyboard behaviour). The terminal chrome, the motion
+  explainer's controls and the vgpu lab keep native elements in their own
+  art-directed look rather than Fluid primitives; the verify scripts pin their
+  touch targets and roles.
 
 
 ## Patterns

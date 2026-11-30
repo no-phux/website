@@ -12,8 +12,8 @@ roles and their accessibility guarantees are documented in the phux live contrac
 ([`docs/design-language.md`](https://github.com/no-phux/phux/blob/main/docs/design-language.md)).
 See them rendered as this site renders them at `/_design`.
 
-The UI is **Effect UI** with the **Fluid** component library (Fluid
-Functionalism, ported to Effect UI): Fluid's components, motion, surfaces, type
+The UI is entirely **Effect UI** with the **Fluid** component library (Fluid
+Functionalism, ported to Effect UI); the site has no React: Fluid's components, motion, surfaces, type
 scale and interaction model, carrying the phux identity through Fluid's theme
 variables. "Effect UI and Fluid" below points to the contract.
 
@@ -23,7 +23,7 @@ The UI is Effect UI with the vendored Fluid components, themed by the phux
 tokens. [`EFFECT_UI.md`](EFFECT_UI.md) is the contract: packages, how Astro
 renders and hydrates it, the islands, the theme knobs and token mapping, the
 type and motion rules that replace older ones here, the accessibility floors
-kept over Fluid, and what intentionally remains React or native, and why.
+kept over Fluid, and what intentionally stays native HTML, and why.
 
 ## Tokens
 
@@ -219,7 +219,7 @@ coloured boxes; reserve them for warnings or meaningful constraints.
 
 Fenced code stays in the original Shiki-highlighted HTML, coloured by the brand
 `syntax.*` roles (`src/lib/syntax-theme.ts`), so it follows the mode and increased
-contrast and never borrows a status tone. No second React root,
+contrast and never borrows a status tone. No component root,
 shadow DOM, line-selection model, or client-side syntax renderer replaces it.
 A lightweight enhancement adds a small copy icon inside the panel's top-right
 corner (accessible name "Copy code") and a polite status; clipboard failure
