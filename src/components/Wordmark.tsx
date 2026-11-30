@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { monoWordmarkUrl } from "../lib/brand";
-import "./wordmark.css";
+import "../ui/wordmark.css";
 
 /** Shared logo artwork, not a font: the fox remains a separate brand mark. */
 export function Wordmark({ decorative = false }: { decorative?: boolean }) {
