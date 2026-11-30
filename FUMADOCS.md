@@ -85,11 +85,15 @@ static, no server endpoint, no adapter.
 
 ### 5. Themeing
 
-Fumadocs UI is themed via its `--fd-*` CSS variables, mapped from the reader
-tokens in `src/styles/reader/tokens.css` (paper, ink, one warm accent; Light, Dark and
-System), which are the brand reader variant. See DESIGN_SYSTEM.md for the mapping.
+The reader is themed from the reader tokens in `src/styles/reader/tokens.css`
+(paper, ink, one warm accent; Light, Dark and System), the brand reader variant,
+through Fluid's theme variables. There is no `fumadocs-ui` theme any more (see 5b).
+See DESIGN_SYSTEM.md and EFFECT_UI.md for the mapping.
 
 ### 5a. Reader chrome (2026-10-21)
+
+> Historical: superseded by 5b. The React files named here (`Docs.tsx`,
+> `ReaderNav.tsx`, `search.tsx`) no longer exist.
 
 The docs chrome is no longer Fumadocs' `DocsLayout`/`DocsPage`. Their defaults
 (collapsible folders, breadcrumb, right-hand TOC rail, header bars) fought the
