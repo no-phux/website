@@ -1,0 +1,52 @@
+.fluid-accordion-panel {
+  height: var(--accordion-panel-height);
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    height 80ms linear(0, 0.3799, 0.7399, 0.9052, 0.9679, 0.9896, 0.9967, 1),
+    opacity 60ms ease-out;
+}
+.fluid-accordion-panel[data-starting-style],
+.fluid-accordion-panel[data-ending-style] {
+  height: 0;
+  opacity: 0;
+}
+.fluid-accordion-panel[data-ending-style] {
+  transition-duration: 60ms, 40ms;
+}
+[data-highlight='item'] > .fluid-accordion-item[data-open],
+[data-highlight='trigger'] > .fluid-accordion-item[data-open] [data-fluid-hover-active] {
+  background: color-mix(in oklab, var(--accent) 20%, transparent);
+}
+.dark [data-highlight='item'] > .fluid-accordion-item[data-open],
+.dark [data-highlight='trigger'] > .fluid-accordion-item[data-open] [data-fluid-hover-active] {
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+.fluid-accordion-chevron {
+  stroke-width: 1.5;
+  transition-timing-function: linear(0, 0.3799, 0.7399, 0.9052, 0.9679, 0.9896, 0.9967, 1);
+}
+.fluid-accordion-chevron,
+.fluid-accordion-label {
+  color: var(--muted-foreground);
+}
+.fluid-accordion-item[data-open] :is(.fluid-accordion-label, .fluid-accordion-chevron),
+[data-fluid-hover-active] :is(.fluid-accordion-label, .fluid-accordion-chevron) {
+  color: var(--foreground);
+}
+.fluid-accordion-item[data-open] .fluid-accordion-chevron,
+[data-fluid-hover-active] .fluid-accordion-chevron {
+  stroke-width: 2;
+}
+[data-reduced-motion='always'] .fluid-accordion-panel,
+[data-reduced-motion='always'] .fluid-accordion-chevron,
+[data-reduced-motion='always'] .fluid-accordion-label {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reduced-motion='user'] .fluid-accordion-panel,
+  [data-reduced-motion='user'] .fluid-accordion-chevron,
+  [data-reduced-motion='user'] .fluid-accordion-label {
+    transition: none;
+  }
+}

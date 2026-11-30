@@ -80,11 +80,12 @@ export function wireDeviceInstall() {
 
 /** Linux leads with Rune: its one-line installer, then the tarball for this CPU. */
 async function wireLinuxRune() {
-  document.querySelector<HTMLElement>(".closing-command code")!.textContent = runeInstall;
+  // The closing command carries both installers (Fluid copy controls); Linux shows Rune's.
+  for (const variant of document.querySelectorAll<HTMLElement>("[data-closing-variant]")) {
+    variant.hidden = variant.dataset.closingVariant !== "rune";
+  }
   const panel = document.querySelector<HTMLElement>("[data-linux-rune]")!;
   panel.hidden = false;
-  const copy = panel.querySelector<HTMLButtonElement>("[data-linux-copy]")!;
-  copy.addEventListener("click", () => void copyCommand(runeInstall, copy));
   const arch = await detectLinuxArch(navigator as LinuxVisitor);
   panel.dataset.linuxArch = arch ?? "unknown";
   for (const candidate of linuxArches) {
@@ -106,15 +107,19 @@ async function copyCommand(command: string, label: Element | null) {
   }
 }
 
+/** Asks the install dock island (src/ui/islands/install-dock.ts) for a target. */
+export const INSTALL_TARGET_EVENT = "phux:install-target";
+
 function openInstall(action: InstallAction) {
   const details = document.querySelector<HTMLDetailsElement>("#install-options")!;
   details.open = true;
-  details.querySelector<HTMLButtonElement>(`[data-install-target="${action.target}"]`)!.click();
+  document.dispatchEvent(new CustomEvent(INSTALL_TARGET_EVENT, { detail: action.target ?? null }));
   if (action.target === "mobile") {
     // Opening access is not consent to summon the keyboard. Let the visitor choose email.
-    details.querySelector<HTMLElement>("[data-email-invite] > summary")!.focus({ preventScroll: true });
+    requestAnimationFrame(() => details.querySelector<HTMLElement>("[data-email-invite] > summary")?.focus({ preventScroll: true }));
     details.scrollIntoView({ block: "center", behavior: "instant" });
     return;
   }
-  details.querySelector<HTMLElement>(".install-copy")!.focus();
+  // The island shows the target's panel on its next render; then its copy control takes focus.
+  requestAnimationFrame(() => details.querySelector<HTMLElement>(`#install-${action.target}-copy-button`)?.focus());
 }

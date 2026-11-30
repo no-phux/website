@@ -7,7 +7,9 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { designRev, designVersion, tokenRules } from "../lib/brand-tokens";
 import { previewDeclarations, tokenNames } from "../lib/token-css";
-import { countLabel, statusWord } from "../lib/vocabulary";
+import { countLabel } from "../lib/vocabulary";
+import FluidSpecimen from "../components/design/FluidSpecimen.astro";
+import { ladder, toggles } from "../lib/design-specimen";
 
 export function getStaticPaths() {
   return [{ params: { design: "_design" } }];
@@ -25,20 +27,6 @@ const radii = names.filter((name) => name.startsWith("--phux-radius-"));
 const tiers = ["flat", "raised", "floating", "overlay"];
 const springs = names.filter((name) => /^--phux-motion-[a-z]+-duration$/.test(name));
 
-type Mark = "needs-you" | "failed" | "done" | "working" | "ring" | "unknown" | "ended" | "bell";
-// The status ladder (brand phux.tokens.json `status`): tone colour, word and mark, always together.
-const ladder: { label: string; word: string; tone: string; mark: Mark; bold: boolean }[] = [
-  { label: "needs you", word: statusWord("needs_you"), tone: "--phux-status-needs-you", mark: "needs-you", bold: true },
-  { label: "failed", word: statusWord("failed"), tone: "--phux-status-failed", mark: "failed", bold: true },
-  { label: "lost", word: statusWord("lost"), tone: "--phux-status-failed", mark: "failed", bold: true },
-  { label: "done, unseen", word: statusWord("done"), tone: "--phux-status-done", mark: "done", bold: true },
-  { label: "working", word: statusWord("working"), tone: "--phux-status-working", mark: "working", bold: false },
-  { label: "done, seen", word: statusWord("done"), tone: "--phux-status-idle", mark: "ring", bold: false },
-  { label: "idle", word: statusWord("idle"), tone: "--phux-status-idle", mark: "ring", bold: false },
-  { label: "unknown", word: "claude", tone: "--phux-status-unknown", mark: "unknown", bold: false },
-  { label: "ended", word: statusWord("ended"), tone: "--phux-text-faint", mark: "ended", bold: false },
-  { label: "bell", word: statusWord("bell"), tone: "--phux-status-bell", mark: "bell", bold: false },
-];
 const counts = [0, 1, 2].map((n) => [countLabel("count.needs_you", n), countLabel("count.failed", n), countLabel("count.done", n)].join(" · "));
 
 const previewCss = [
@@ -47,17 +35,6 @@ const previewCss = [
   `html[data-preview-forced] { ${previewDeclarations(tokenRules, "forced")} }`,
 ].join("\n");
 
-const toggles = [
-  { label: "Dark", query: "?mode=dark" },
-  { label: "Light", query: "?mode=light" },
-  { label: "System", query: "?mode=system" },
-  { label: "Reader", query: "?design=reader" },
-  { label: "Reader dark", query: "?design=reader&mode=dark" },
-  { label: "Increased contrast", query: "?contrast=more" },
-  { label: "Increased contrast, light", query: "?contrast=more&mode=light" },
-  { label: "Forced colours", query: "?forced=active" },
-  { label: "RTL", query: "?dir=rtl" },
-];
 ---
 
 <BaseLayout title={`Design tokens · ${designVersion}`} description="The phux design tokens as the website renders them.">
@@ -186,6 +163,8 @@ const toggles = [
       </ul>
     </section>
 
+    <FluidSpecimen />
+
     <section aria-labelledby="reader">
       <h2 id="reader">The reader variant</h2>
       <p class="note">The docs reader is <code>[data-design="reader"]</code>: paper, ink and one warm accent, with a 15/1.6 lead. Radius, space, motion and status are shared.</p>
@@ -217,7 +196,7 @@ const toggles = [
   .eyebrow { margin: 0; color: var(--phux-text-faint); font-size: var(--phux-type-caption-size); letter-spacing: var(--phux-type-caption-tracking); }
   h1 { margin: var(--phux-space-s2) 0; font-size: var(--phux-type-display-size); line-height: var(--phux-type-display-line-height); font-weight: var(--phux-type-display-weight); letter-spacing: var(--phux-type-display-tracking); }
   h2 { margin: var(--phux-space-s12) 0 var(--phux-space-s4); font-size: var(--phux-type-title-size); line-height: var(--phux-type-title-line-height); font-weight: var(--phux-type-title-weight); }
-  h3 { margin: var(--phux-space-s5) 0 var(--phux-space-s2); color: var(--phux-text-dim); font-size: var(--phux-type-caption-size); font-weight: var(--phux-weight-medium); letter-spacing: 0.06em; text-transform: uppercase; }
+  h3 { margin: var(--phux-space-s5) 0 var(--phux-space-s2); color: var(--phux-text-dim); font-size: var(--phux-type-caption-size); font-weight: var(--phux-weight-medium); }
   .lede, .note { max-width: 68ch; color: var(--phux-text-dim); font-size: var(--phux-type-body-size); line-height: var(--phux-type-body-line-height); }
   code { font-family: var(--phux-font-mono); font-size: var(--phux-type-label-size); }
   .toggles { display: flex; flex-wrap: wrap; gap: var(--phux-space-s2); margin-top: var(--phux-space-s5); }

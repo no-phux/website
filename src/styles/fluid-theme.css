@@ -1,0 +1,102 @@
+/* ── Fluid on phux ──────────────────────────────────────────────────────────
+   The Fluid Effect UI components (src/vendor/effect-ui/fluid, imported just
+   before this file) read Fluid's theme variables. This file sets those
+   variables, and nothing else, from the pinned phux tokens, so Fluid's
+   components, motion, surfaces and type scale carry the phux identity:
+   neutral greys, the metal accent, Inter and Paper Mono. It holds no values
+   of its own; Fluid's line heights are expressed against the phux type sizes.
+   EFFECT_UI.md has the mapping and the knobs.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* The one brand colour Fluid reads: switch tracks, copy highlights and,
+     through --focus-ring, every Fluid ring. phux's accent is metal (ink in
+     light, pale metal in dark); focus keeps phux's own, more visible ring. */
+  --fluid-accent: var(--phux-accent-accent);
+}
+
+:root,
+.light,
+.dark {
+  /* Surfaces: Fluid's eight-level ladder on the phux layers. Deeper levels
+     share the overlay layer; Fluid's shadow ladder carries their depth. */
+  --surface-1: var(--phux-layer-ground);
+  --surface-2: var(--phux-layer-sidebar);
+  --surface-3: var(--phux-layer-raised);
+  --surface-4: var(--phux-layer-overlay);
+  --surface-5: var(--phux-layer-overlay);
+  --surface-6: var(--phux-layer-overlay);
+  --surface-7: var(--phux-layer-overlay);
+  --surface-8: var(--phux-layer-overlay);
+
+  --background: var(--phux-layer-ground);
+  --foreground: var(--phux-text-text);
+  --card: var(--phux-layer-raised);
+  --card-foreground: var(--phux-text-text);
+  --muted: var(--phux-layer-sidebar);
+  --muted-foreground: var(--phux-text-dim);
+
+  /* Hover and selection stay neutral, as Fluid intends: the phux washes. */
+  --accent: var(--phux-wash-selected);
+  --accent-foreground: var(--phux-text-text);
+  --selected: var(--phux-wash-selected);
+  --hover: var(--phux-wash-hover);
+  --active: var(--phux-wash-press);
+  --tint: var(--phux-wash-selected);
+  --tint-hover: var(--phux-wash-press);
+
+  --border: var(--phux-border-base);
+  --ring: var(--phux-border-control);
+  --input: var(--phux-border-control);
+  --focus-ring: var(--phux-border-focus);
+
+  /* Status follows the phux ladder; colour always travels with a word. */
+  --destructive: var(--phux-status-failed);
+  --destructive-light: var(--phux-status-failed-wash);
+  --info: var(--phux-status-working);
+  --success: var(--phux-status-done);
+  --success-foreground: var(--phux-status-done);
+  --warning: var(--phux-status-needs-you);
+
+  /* Fluid's type scale (Display 28/34, Title 16/22, Subtitle 14/20, Body
+     13/20, Caption 12/16, Micro 11/14) in rem on the phux type sizes, so the
+     browser's text size still applies. */
+  --fs-display: var(--phux-type-display-size);
+  --lh-display: var(--phux-type-display-line-height);
+  --fs-title: var(--phux-type-lead-size);
+  --lh-title: calc(var(--phux-type-lead-size) * 1.375);
+  --fs-subtitle: var(--phux-type-body-size);
+  --lh-subtitle: calc(var(--phux-type-body-size) * 1.4286);
+  --fs-body: var(--phux-type-label-size);
+  --lh-body: calc(var(--phux-type-label-size) * 1.5385);
+  --fs-caption: var(--phux-type-caption-size);
+  --lh-caption: var(--phux-type-caption-line-height);
+  --fs-micro: var(--phux-type-micro-size);
+  --lh-micro: var(--phux-type-micro-line-height);
+  --fs-body-compact: var(--phux-type-caption-size);
+  --lh-body-compact: calc(var(--phux-type-caption-size) * 1.5);
+}
+
+/* Fluid's sans and mono utilities read the phux families. */
+@theme inline {
+  --font-sans: var(--phux-font-ui);
+  --font-mono: var(--phux-font-mono);
+}
+
+/* Every Fluid render sits in a [data-fluid] container (src/ui/render.ts) that
+   adds no box of its own. */
+[data-fluid] {
+  display: contents;
+}
+
+/* Accessibility floors Fluid does not set on its own. Focus keeps the site's
+   one outline ring (global.css, unlayered, so it wins over Fluid's
+   outline-none); on coarse pointers every Fluid control is at least a touch
+   target tall. */
+@media (pointer: coarse) {
+  [data-fluid] :is(a, button)[class*="h-9"],
+  [data-fluid] :is(a, button)[class*="h-7"],
+  [data-fluid] [role="tab"] {
+    min-height: var(--phux-space-touch-min);
+  }
+}

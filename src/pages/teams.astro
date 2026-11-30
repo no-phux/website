@@ -4,6 +4,7 @@
 // core stays free and account-free.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { SITE } from "../lib/site";
+import { dataTable, linkButtons } from "../ui/fluid";
 
 const CONTACT = "privacy@phall.io";
 const PILOT = `mailto:${CONTACT}?subject=${encodeURIComponent("phux pilot")}`;
@@ -18,6 +19,16 @@ const PLANS = [
   { name: "Team", price: "Early access, per seat", who: "Engineering teams", what: "Company sign-in, scoped grants, signed audit log, approvals." },
   { name: "Enterprise", price: "Talk to us", who: "Larger organizations", what: "SSO/SAML/SCIM, retention, SIEM export, LTS channel, SLA, DPA." },
 ];
+const actions = await linkButtons([
+  { href: PILOT, label: "Book a pilot" },
+  { href: SECURITY, label: "Security policy", variant: "tertiary", external: true },
+]);
+const plans = await dataTable({
+  label: "Plans",
+  columns: ["Plan", "Price", "For", "Includes"],
+  rows: PLANS.map((plan) => [plan.name, plan.price, plan.who, plan.what]),
+  rowHeaders: true,
+});
 ---
 
 <BaseLayout {title} {description}>
@@ -29,10 +40,7 @@ const PLANS = [
         Govern every coding agent on every machine, with a full audit trail,
         and no terminal byte leaving your network.
       </p>
-      <p class="actions">
-        <a class="cta" href={PILOT}>Book a pilot</a>
-        <a class="cta ghost" href={SECURITY} target="_blank" rel="noopener">Security policy</a>
-      </p>
+      <div class="actions"><Fragment set:html={actions} /></div>
     </header>
 
     <section aria-labelledby="how">
@@ -73,18 +81,7 @@ const PLANS = [
 
     <section aria-labelledby="plans">
       <h2 id="plans">plans</h2>
-      <div class="plans-scroll">
-        <table>
-          <thead>
-            <tr><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">For</th><th scope="col">Includes</th></tr>
-          </thead>
-          <tbody>
-            {PLANS.map((plan) => (
-              <tr><th scope="row">{plan.name}</th><td>{plan.price}</td><td>{plan.who}</td><td>{plan.what}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Fragment set:html={plans} />
     </section>
 
     <section aria-labelledby="pilot">
@@ -118,7 +115,6 @@ const PLANS = [
   }
   h1 {
     font-size: clamp(28px, 4vw, 40px);
-    letter-spacing: -0.02em;
     margin: 0 0 12px;
   }
   .lede {
@@ -140,7 +136,6 @@ const PLANS = [
   }
   h2 {
     font-size: var(--phux-type-title-size);
-    letter-spacing: -0.01em;
     margin: 0 0 12px;
   }
   p,
@@ -163,42 +158,14 @@ const PLANS = [
   .summary p:last-child {
     margin: 0;
   }
-  .plans-scroll {
-    overflow-x: auto;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--phux-type-body-size);
-  }
-  th,
-  td {
-    text-align: left;
-    vertical-align: top;
-    padding: 10px 12px 10px 0;
-    border-bottom: 1px solid var(--color-rule);
-  }
-  thead th {
-    font-size: var(--phux-type-caption-size);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-dim);
-  }
-  tbody th {
-    white-space: nowrap;
-  }
-  td:nth-child(2) {
-    font-family: var(--font-code);
-    font-size: var(--phux-type-label-size);
-  }
-  section a:not(.cta) {
+  section a {
     color: var(--color-accent);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
   }
-  section a:not(.cta):hover,
-  section a:not(.cta):focus-visible {
+  section a:hover,
+  section a:focus-visible {
     text-decoration-thickness: 2px;
   }
 </style>

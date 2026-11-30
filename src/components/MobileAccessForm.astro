@@ -1,22 +1,29 @@
 ---
+// iPhone access: the TestFlight handoff, then an optional email invite on a
+// native form (wired by src/lib/beta.ts). Fluid's button, field and submit,
+// server-rendered by Effect UI (src/ui/fluid.ts); it works before any script.
 import { iosDownload } from "../lib/install";
+import { fieldInput, linkButton, submitButton } from "../ui/fluid";
+const testflight = await linkButton({ href: iosDownload, label: "Open TestFlight", trailing: "↗", className: "testflight-link w-full", attrs: { "data-testflight-link": "" } });
+const email = await fieldInput({
+  id: "beta-email",
+  name: "email",
+  type: "email",
+  required: true,
+  placeholder: "Apple Account email",
+  ariaLabel: "Email address for the TestFlight invite",
+  attrs: { autocomplete: "email", inputmode: "email", enterkeyhint: "send", autocapitalize: "none", spellcheck: "false" },
+});
+const submit = await submitButton({ label: "Send invitation", attrs: { "data-invite-submit": "" } });
 ---
-<a class="testflight-link" data-testflight-link href={iosDownload}>Open TestFlight <span aria-hidden="true">↗</span></a>
+<Fragment set:html={testflight} />
 <details data-email-invite>
   <summary>Email an invite instead</summary>
   <form class="install-email-form" id="beta-form" method="post" action="/api/beta" data-phone="ios">
     <label class="email-label" for="beta-email">Invitation email</label>
-    <input id="beta-email" type="email" name="email" required autocomplete="email"
-      inputmode="email" enterkeyhint="send" autocapitalize="none" spellcheck="false"
-      placeholder="Apple Account email" aria-label="Email address for the TestFlight invite" />
+    <Fragment set:html={email} />
     <input class="install-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-    <button type="submit" data-invite-submit>Send invitation</button>
+    <Fragment set:html={submit} />
   </form>
 </details>
 <noscript><p>Email invitations require JavaScript; the TestFlight link works without it.</p></noscript>
-<style>
-  .install-email-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  input { min-height: 48px; flex: 1; min-width: 120px; width: 100%; border: var(--phux-space-hairline) solid var(--phux-border-control); border-radius: var(--phux-radius-sm); padding: 12px; background: var(--phux-control-field); color: var(--phux-control-field-text); font: var(--phux-type-lead-size) var(--font-reading); box-sizing: border-box; }
-  button { min-height: 48px; padding: 8px 14px; border: var(--phux-space-hairline) solid var(--phux-control-button-border); border-radius: var(--phux-radius-sm); background: var(--phux-control-button-face); color: var(--phux-control-button-text); font: var(--phux-type-label-size) var(--font-reading); cursor: pointer; }
-  .install-trap { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; opacity: 0; }
-</style>

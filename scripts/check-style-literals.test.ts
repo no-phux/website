@@ -43,7 +43,7 @@ describe("style literal ratchet", () => {
     expect(verdict.reductions).toEqual(["src/b.css: 1 (baseline 2)"]);
   });
 
-  test("owner files, illustration scenes and tests are exempt", () => {
+  test("owner files, vendored sources, illustration scenes and tests are exempt", () => {
     const root = mkdtempSync(join(tmpdir(), "style-literals-"));
     const write = (path: string, text: string) => {
       mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -58,6 +58,7 @@ describe("style literal ratchet", () => {
     // The header only exempts files under an art root.
     write("src/components/Card.css", `/* ${ART_HEADER} */\n.c { color: #abc; }`);
     write("src/lib/x.test.ts", 'expect("#fff")');
+    write("src/vendor/effect-ui/fluid/button.ts", '"[--btn-bg:#6b97ff]"');
     write("src/pages/a.astro", "<style>.a { color: #fff; }</style>");
     expect(scan(root)).toEqual({ "src/components/Card.css": 1, "src/components/motion/Plain.css": 1, "src/pages/a.astro": 1 });
   });

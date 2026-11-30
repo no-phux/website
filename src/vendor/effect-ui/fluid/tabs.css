@@ -1,0 +1,40 @@
+/* Import with the Fluid stylesheet. Geometry is owned by the native scoped indicator mount. */
+.fluid-tabs-indicator {
+  left: var(--active-tab-left);
+  top: var(--active-tab-top);
+  width: var(--active-tab-width);
+  height: var(--active-tab-height);
+  transition:
+    left 160ms var(--fluid-tabs-indicator-easing, ease-out),
+    top 160ms var(--fluid-tabs-indicator-easing, ease-out),
+    width 160ms var(--fluid-tabs-indicator-easing, ease-out),
+    height 160ms var(--fluid-tabs-indicator-easing, ease-out);
+}
+.fluid-tabs-collapsed {
+  transition:
+    grid-template-columns 80ms var(--fluid-tabs-label-easing, ease-out),
+    margin-inline-start 80ms var(--fluid-tabs-label-easing, ease-out),
+    opacity 60ms ease-out;
+}
+.fluid-tabs-item .fluid-tabs-icon > svg {
+  transition: stroke-width 80ms;
+}
+.fluid-tabs-item:is([aria-selected='true'], [data-fluid-hover-active]) .fluid-tabs-icon > svg {
+  stroke-width: 2;
+}
+[data-slot='fluid-tabs']:has(> [aria-selected='true'][data-fluid-hover-active])
+  > .fluid-tabs-hover {
+  opacity: 0;
+}
+[data-reduced-motion='always'] .fluid-tabs-indicator,
+[data-reduced-motion='always'] .fluid-tabs-label,
+[data-reduced-motion='always'] .fluid-tabs-icon > svg {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reduced-motion='user'] .fluid-tabs-indicator,
+  [data-reduced-motion='user'] .fluid-tabs-label,
+  [data-reduced-motion='user'] .fluid-tabs-icon > svg {
+    transition: none;
+  }
+}

@@ -6,7 +6,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "react"
   },
-  "exclude": ["dist", "worker", "infra", "phux", "node_modules"],
+  "exclude": ["dist", "worker", "infra", "phux", "node_modules", "src/vendor", "src/ui"],
   "contentMappers": [
     {
       "package": "@astrojs/ts-content-mapper",

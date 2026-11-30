@@ -41,7 +41,7 @@ export async function verifyDeviceInstalls(browser: Browser, base: string, artif
         assert.deepEqual(payload, {}, "native TestFlight handoff never asks us for an email");
         await page.goto(base);
         await page.locator(".install-options > summary").click();
-        await page.locator('[data-install-target="mobile"]').click();
+        await page.locator("#install").getByRole("tab", { name: "Mobile", exact: true }).click();
         assert.ok(await page.locator("#beta-form").isHidden(), "optional iOS email entry stays closed");
         await page.locator("[data-email-invite] > summary").click();
         await verifyEmailSubmission(page, device, action.phone, payload);
@@ -95,8 +95,8 @@ export async function verifyLinuxRune(browser: Browser, base: string, artifacts:
       await page.waitForFunction(() => document.querySelector<HTMLElement>("[data-linux-rune]")?.dataset.linuxArch);
       const panel = page.locator("[data-linux-rune]");
       assert.ok(await panel.isVisible(), `${name}: Linux shows Rune in the hero`);
-      assert.equal(await panel.locator("code").innerText(), RUNE_INSTALL);
-      assert.equal(await page.locator(".closing-command code").innerText(), RUNE_INSTALL, `${name}: the closing command is Rune's`);
+      assert.equal(await panel.locator("mark").innerText(), RUNE_INSTALL);
+      assert.equal(await page.locator(".closing-command [data-closing-variant]:visible mark").innerText(), RUNE_INSTALL, `${name}: the closing command is Rune's`);
       const shown = await panel.locator("[data-linux-archive]:visible").evaluateAll(links => links.map(link => (link as HTMLElement).dataset.linuxArchive));
       assert.deepEqual(shown, archives, `${name}: archives offered`);
       for (const arch of archives) {
@@ -118,9 +118,10 @@ async function verifyInstallTarget(page: Page, action: Action) {
   if (action.phone) await page.locator(".download-primary").tap();
   else await page.locator(".download-primary").click();
   assert.equal(await page.locator("#install-options").getAttribute("open"), "");
-  assert.equal(await page.locator(`[data-install-target="${action.target}"]`).getAttribute("aria-pressed"), "true");
+  const tab = page.locator(`#install [role=tab][aria-label="${action.target === "cli" ? "CLI" : "Mobile"}"]`);
+  await page.waitForFunction(element => element?.getAttribute("aria-selected") === "true", await tab.elementHandle());
   if (action.target === "cli") {
-    assert.ok(await page.locator(".install-copy").evaluate(node => node === document.activeElement), "the CLI target opens and focuses its installer");
+    await page.waitForFunction(() => document.activeElement?.id === "install-cli-copy-button");
   }
 }
 

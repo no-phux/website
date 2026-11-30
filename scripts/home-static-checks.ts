@@ -45,7 +45,7 @@ export async function verifyStaticHome(browser: Browser, base: string) {
   assert.ok(await staticPage.getByRole("link", { name: "Set up Crew", exact: true }).isVisible(), "Crew setup works without JavaScript");
   assert.match(await staticPage.locator(".product-fit").innerText(), /With Crew/);
   await staticPage.locator(".install-options > summary").click();
-  assert.ok(await staticPage.locator("#install code").isVisible());
+  assert.ok(await staticPage.locator("#install-cli-copy mark").isVisible(), "the install command is server-rendered");
   assert.equal(await staticPage.getByRole("slider").count(), 0, "no-JS does not offer an inert slider");
   assert.ok(await staticPage.locator(".client-tui").isVisible() && await staticPage.locator(".client-gui").isVisible(), "no-JS shows both static client previews");
   assert.equal(await staticPage.locator("iframe").count(), 0, "no-JS never downloads the live app");

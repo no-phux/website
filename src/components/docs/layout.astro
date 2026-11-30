@@ -47,5 +47,6 @@ const { title, description, origin = SITE.docsUrl, markdown, image } = Astro.pro
     <a class="skip" href="#docs-main">Skip to documentation</a>
     <slot />
     <Consent />
+    <script>import "../../ui/client.ts";</script>
   </body>
 </html>

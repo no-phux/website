@@ -1,7 +1,7 @@
 ---
 audience: contributors
 stability: stable
-last-reviewed: 2026-11-16
+last-reviewed: 2026-11-30
 ---
 # phux site design system
 
@@ -11,6 +11,19 @@ site-specific rules on top of them; it restates no values. The tokens, their
 roles and their accessibility guarantees are documented in the phux live contract
 ([`docs/design-language.md`](https://github.com/no-phux/phux/blob/main/docs/design-language.md)).
 See them rendered as this site renders them at `/_design`.
+
+The UI is **Effect UI** with the **Fluid** component library (Fluid
+Functionalism, ported to Effect UI): Fluid's components, motion, surfaces, type
+scale and interaction model, carrying the phux identity through Fluid's theme
+variables. "Effect UI and Fluid" below points to the contract.
+
+## Effect UI and Fluid
+
+The UI is Effect UI with the vendored Fluid components, themed by the phux
+tokens. [`EFFECT_UI.md`](EFFECT_UI.md) is the contract: packages, how Astro
+renders and hydrates it, the islands, the theme knobs and token mapping, the
+type and motion rules that replace older ones here, the accessibility floors
+kept over Fluid, and what intentionally remains React or native, and why.
 
 ## Tokens
 
@@ -26,7 +39,8 @@ See them rendered as this site renders them at `/_design`.
   `rounded-phux-md`, `font-phux-mono`). Pages that do not load `global.css`
   import `src/styles/standalone-tokens.css`.
 - **Site aliases.** `global.css` maps the site's older `--color-*` names onto
-  tokens so components keep working: `bg`/`bg-soft`/`surface` are layers,
+  tokens as plain custom properties (not Tailwind theme keys: Fluid owns the
+  utility names) so components keep working: `bg`/`bg-soft`/`surface` are layers,
   `fg`/`dim`/`muted`/`subtle` are text tiers, `rule` is `border.base`, `accent` is
   `accent.accent`, and `signal`/`attention`/`warn`/`error`/`cyan` are status
   tones. New code uses `--phux-*` directly.
@@ -41,9 +55,12 @@ See them rendered as this site renders them at `/_design`.
   comes from weight or ink, never opacity. Inter is self-hosted
   (`public/fonts/InterVariable.woff2`, preloaded on the landing) and answers the
   token stack's first family; Paper Mono is the mono family.
-- **Shape and depth.** Radii follow the role table (controls `sm`, cards and
-  panels `md`, dialogs `lg`, glass windows `xl`, pills `full`). Shadows are only
-  the elevation tiers (`flat`, `raised`, `floating`, `overlay`).
+- **Shape and depth.** Fluid components use Fluid's `rounded` shape and its
+  surface and shadow ladders (`bg-surface-N`, `shadow-surface-N`, or
+  `var(--surface-N)`/`var(--shadow-N)` in page CSS: cards and panels sit on
+  surface 3). Glass and specimen chrome keep the phux radius roles (controls
+  `sm`, panels `md`, dialogs `lg`, glass windows `xl`, pills `full`) and
+  elevation tiers.
 - **Motion.** Transitions use the spring pairs as
   `var(--phux-motion-<spring>-duration) var(--phux-motion-<spring>-easing)`:
   `control` for hover and colour, `press` for the 0.98 press scale, `select` for
@@ -52,8 +69,9 @@ See them rendered as this site renders them at `/_design`.
   convention, not a UI spring.
 - **Materials.** The live shell is `material.glass` (`--phux-glass-tint`, blur
   `--phux-glass-blur-floating`, falling back to `--phux-glass-fallback` without
-  backdrop blur). The hero download is the one `material.metal` control in view;
-  every other primary action is a flat accent fill.
+  backdrop blur). The hero download is the one `material.metal` control in view
+  (Fluid's primary button with the metal fill); every other primary action is
+  Fluid's flat primary button.
 - **States.** One focus ring for every focusable element: an `outline` (never a
   shadow, so forced colours keep it) in `border.focus`. Hover adds `wash.hover`,
   press uses `wash.press` instead, invalid fields take a `status.failed` border.
@@ -130,13 +148,16 @@ Email remains an explicit, viewport-safe alternative. The closing action follows
 the same selection. Static/no-JavaScript HTML uses a real installation-guide
 link; detection is client-side only.
 
-The landing carries a short top bar (mark, wordmark, Docs, a local GitHub
-badge). The headline, install action and fox lead a draggable TUI/GUI
+The landing carries a short top bar (mark, wordmark, Docs, the GitHub source
+link with its mark), drawn by the `SiteNav` island. The headline, install action and fox lead a draggable TUI/GUI
 comparison of real captures, with a native range input for pointer, touch and
 keyboard. Without JavaScript, show both previews and hide the inert controls.
-The "All platforms" disclosure holds the CLI, Desktop and Mobile targets in one
-`layer.sidebar` panel; Mobile swaps the command line for native access and
-optional email. The quiet footer keeps Demos, More, Privacy and Support.
+The "All platforms" disclosure (a native `<details>`, so it opens without
+JavaScript) holds the `InstallDock` island: Fluid tabs for CLI, Rune and Mobile
+on surface 2. Each installer is Fluid's copy control; Rune adds its downloads;
+Mobile swaps the command line for native access and optional email, whose
+outcome is announced inside that panel. Without JavaScript the tabs are hidden
+and the CLI command shows. The quiet footer keeps Demos, More, Privacy and Support.
 
 The glass live workspace stays inline below the fold, with a visible anchor from
 the hero and a separate full-shell link. Its iframe does not exist until the
@@ -284,7 +305,8 @@ key, and drawer checks.
   `box-shadow` literals, pixel `font-size` and physical inline properties are
   counted per file under `src/`. A file may not rise above
   `scripts/style-literals.baseline.json` and a new file may not add any. Only
-  `brand-tokens.css` and `reader/tokens.css` own literals. Illustrations under
+  `brand-tokens.css` and `reader/tokens.css` own literals; the vendored Fluid
+  sources under `src/vendor/` are upstream's and not counted. Illustrations under
   `src/components/motion/`, the vgpu light lab (`src/components/prototype/vgpu/`)
   and the 3D fox's lighting (`src/components/fox/`) may opt out with a
   `style-literals: illustration` header; product chrome never does. The baseline
@@ -294,7 +316,7 @@ key, and drawer checks.
   does not define, or when a mode the site relies on disappears.
 - `/_design` (noindex, not in the sitemap) renders every role, the status ladder
   (colour, word and vector mark), the type roles, radii, elevation, states,
-  glass, metal and the reader variant. Query toggles: `?mode=dark|light|system`,
+  glass, metal, the Fluid components and the reader variant. Query toggles: `?mode=dark|light|system`,
   `?design=reader`, `?contrast=more` and `?forced=active` (previews of the token
   maps; the real modes follow the browser, so also check DevTools' emulation),
   and `?dir=rtl`.

@@ -6,9 +6,18 @@ import { SITE, docsHref } from "../lib/site";
 import release from "../lib/release.json";
 import { linuxArchLabels, linuxArches, runeDownload, runeInstall, runeLinuxDownload, runeLinuxRequirements } from "../lib/install";
 import MobileAccessForm from "../components/MobileAccessForm.astro";
+import { renderCopyCommand } from "../ui/server";
+import { fieldInput, submitButton } from "../ui/fluid";
 
 const cliInstall = "curl -fsSL https://phux.sh/install | sh";
 const desktopInstall = "curl -fsSL https://phux.sh/install-desktop | sh";
+
+// Effect UI: the installers are Fluid copy controls (islands); the join form
+// is Fluid's field and button on a native form.
+const runeCopy = await renderCopyCommand({ id: "more-rune-copy", value: runeInstall, accessibleLabel: "Copy the Rune install command" });
+const cliCopy = await renderCopyCommand({ id: "more-cli-copy", value: cliInstall, accessibleLabel: "Copy install command" });
+const joinEmail = await fieldInput({ id: "join-email", name: "email", type: "email", required: true, placeholder: "you@example.com", ariaLabel: "Email address", attrs: { autocomplete: "email" } });
+const joinSubmit = await submitButton({ label: "Subscribe" });
 
 const FEATURES = [
   {
@@ -56,8 +65,7 @@ const FEATURES = [
     <div class="install-row">
       <div class="install-cmd rune-install">
         <span>Rune · alpha client</span>
-        <code tabindex="0">{runeInstall}</code>
-        <button type="button" data-copy={runeInstall}>Copy</button>
+        <Fragment set:html={runeCopy} />
         <p>
           Apple silicon · macOS 14 or later, or Linux on x86_64 or arm64. Linux needs {runeLinuxRequirements}. Installs the phux CLI too if none is found.{" "}
           <a href={docsHref("/clients#phux-rune")}>About Phux Rune</a>
@@ -69,8 +77,7 @@ const FEATURES = [
       </div>
       <div class="install-cmd">
         <span>CLI · macOS and Linux {release.tag && <em>{release.tag}</em>}</span>
-        <code tabindex="0">{cliInstall}</code>
-        <button type="button" data-copy={cliInstall}>Copy</button>
+        <Fragment set:html={cliCopy} />
       </div>
     </div>
     <p class="install-more">
@@ -91,15 +98,8 @@ const FEATURES = [
       <h2>Release updates</h2>
       <p>Release notes, occasionally. Unsubscribe any time.</p>
       <form class="join-form" id="join-form">
-        <input
-          type="email"
-          name="email"
-          required
-          autocomplete="email"
-          placeholder="you@example.com"
-          aria-label="Email address"
-        />
-        <button type="submit">Subscribe</button>
+        <Fragment set:html={joinEmail} />
+        <Fragment set:html={joinSubmit} />
         <p class="join-note" id="join-note" aria-live="polite">
           <a href="/telemetry">What we measure</a>
         </p>
@@ -119,7 +119,6 @@ const FEATURES = [
   .join h2 {
     margin: 0 0 6px;
     font-size: var(--phux-type-title-size);
-    letter-spacing: -0.02em;
   }
   .join h2 + p {
     margin: 0 0 16px;
@@ -130,24 +129,6 @@ const FEATURES = [
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px;
-  }
-  .join-form input {
-    min-width: 0;
-    background: var(--phux-control-field);
-    border: var(--phux-space-hairline) solid var(--phux-border-control);
-    color: var(--phux-control-field-text);
-    border-radius: var(--phux-radius-sm);
-    padding: 10px 12px;
-    font: inherit;
-  }
-  .join-form button {
-    background: var(--phux-accent-accent);
-    color: var(--phux-accent-on-accent);
-    border: none;
-    border-radius: var(--phux-radius-sm);
-    padding: 10px 18px;
-    font-weight: 600;
-    cursor: pointer;
   }
   .join-note {
     grid-column: 1 / -1;
@@ -179,23 +160,6 @@ const FEATURES = [
 </style>
 
 <script is:inline>
-  document.querySelectorAll("[data-copy]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const value = btn.getAttribute("data-copy");
-      if (!value) return;
-      try {
-        await navigator.clipboard.writeText(value);
-        const previous = btn.textContent;
-        btn.textContent = "Copied";
-        setTimeout(() => {
-          btn.textContent = previous;
-        }, 1400);
-      } catch {
-        btn.textContent = "Copy failed";
-      }
-    });
-  });
-
   // join-the-beta form → POST /api/join (voluntary email signup)
   (() => {
     const form = document.getElementById("join-form");
@@ -251,7 +215,7 @@ const FEATURES = [
       releaseUrl: facts.dataset.releaseUrl ?? "",
     });
   }
-  // Shared with the landing; the inline script above owns the copy/join handlers.
+  // Shared with the landing; the inline script above owns the join handler.
   const parameters = new URLSearchParams(location.search);
   const access = document.querySelector<HTMLElement>("[data-mobile-access]");
   if (parameters.get("testflight") === "unavailable" && access) {
@@ -277,14 +241,12 @@ const FEATURES = [
     color: var(--color-accent);
     font-size: var(--phux-type-label-size);
     font-weight: 500;
-    letter-spacing: 0.02em;
   }
   .hero h1 {
     margin: 0 0 20px;
     max-width: 12ch;
     font-size: clamp(40px, 5.4vw, 68px);
     font-weight: 700;
-    letter-spacing: -0.055em;
     line-height: 0.98;
   }
   .hero .lede {
@@ -320,7 +282,6 @@ const FEATURES = [
   .feature h2 {
     margin: 0 0 8px;
     font-size: var(--phux-type-title-size);
-    letter-spacing: -0.02em;
   }
   .feature p {
     margin: 0;
@@ -336,7 +297,6 @@ const FEATURES = [
   .install h2 {
     margin: 0 0 20px;
     font-size: clamp(24px, 3vw, 32px);
-    letter-spacing: -0.03em;
   }
   .install-row {
     display: grid;
@@ -350,8 +310,9 @@ const FEATURES = [
     gap: 8px 12px;
     align-items: center;
     padding: 14px 16px;
-    border: 1px solid var(--color-rule);
-    background: var(--color-surface);
+    border-radius: var(--radius-xl);
+    background: var(--surface-3);
+    box-shadow: var(--shadow-3);
   }
   .rune-install {
     grid-column: 1 / -1;
@@ -370,35 +331,15 @@ const FEATURES = [
   .install-cmd span {
     grid-column: 1 / -1;
     color: var(--color-dim);
-    font-size: var(--phux-type-micro-size);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--fs-caption);
   }
   .install-cmd em {
     font-style: normal;
     color: var(--color-accent);
   }
-  .install-cmd code {
+  .install-cmd :global(.copy-command) {
+    grid-column: 1 / -1;
     min-width: 0;
-    overflow-x: auto;
-    color: var(--color-signal);
-    font-size: var(--phux-type-label-size);
-    white-space: nowrap;
-  }
-  .install-cmd button {
-    font: inherit;
-    font-size: var(--phux-type-caption-size);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-fg);
-    background: transparent;
-    border: 1px solid var(--color-rule);
-    padding: 6px 10px;
-    cursor: pointer;
-  }
-  .install-cmd button:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
   }
   .install-more {
     margin: 0;
@@ -426,14 +367,6 @@ const FEATURES = [
     }
     .install-row {
       grid-template-columns: 1fr;
-    }
-  }
-  @media (max-width: 640px) {
-    .install-cmd code {
-      grid-column: 1 / -1;
-    }
-    .install-cmd button {
-      justify-self: start;
     }
   }
 </style>
