@@ -17,15 +17,17 @@ interface Props {
   description: string;
   stability: "stable" | "evolving" | "draft";
   protocolVersion: string;
+  /** Copy-for-agent and Markdown actions; off for pages with no Markdown twin (the 404). */
+  actions?: boolean;
 }
 
-const { tree, pathname, toc = [], sourceUrl, title, summary, description, stability, protocolVersion } = Astro.props;
+const { tree, pathname, toc = [], sourceUrl, title, summary, description, stability, protocolVersion, actions: showActions = true } = Astro.props;
 const isOverview = pathname.replace(/\/$/, "") === "/overview";
 const isProtocol = pathname === "/protocol" || pathname.startsWith("/protocol/");
 const lead = summary || description;
 
 const chrome = await renderReaderChrome({ tree, pathname, toc });
-const actions = await renderPageActions(pathname, sourceUrl);
+const actions = showActions ? await renderPageActions(pathname, sourceUrl) : "";
 const codeCopy = isOverview ? "" : await renderCodeCopy();
 const footer = await renderReaderFooter({ tree, pathname, stability, wire: isProtocol ? protocolVersion : "" });
 ---

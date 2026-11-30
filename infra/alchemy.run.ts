@@ -46,7 +46,8 @@ export default Alchemy.Stack(
         runWorkerFirst: true,
         // Bare canonical paths with no trailing slash; /foo resolves foo.html.
         htmlHandling: "auto-trailing-slash",
-        notFoundHandling: "none",
+        // A miss serves dist/404.html with status 404 (src/pages/404.astro).
+        notFoundHandling: "404-page",
       },
       domain: { name: "phux.sh", aliases: ["docs.phux.sh", "phux.computer", "www.phux.computer"] },
       workersDev: false,

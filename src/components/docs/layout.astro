@@ -22,8 +22,12 @@ const { title, description, origin = SITE.docsUrl, markdown, image } = Astro.pro
 <html lang="en" data-design="reader">
   <head>
     <Head title={title} description={description} type="article" origin={origin} image={image} />
+    <!-- The reading column's fonts, before the stylesheet asks for them, so text does not reflow. -->
+    <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/PaperMono.woff2" as="font" type="font/woff2" crossorigin />
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} title="This page as Markdown" />}
     <link rel="alternate" type="text/plain" href="/llms-full.txt" title="All documentation as one Markdown file" />
+    <slot name="head" />
     <script is:inline>
       // The reading theme (localStorage "theme": light, dark or system), before
       // first paint and before Astro swaps documents. The reader island's theme

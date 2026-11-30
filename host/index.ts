@@ -183,7 +183,10 @@ export default {
       return markdownFallback;
     }
     const contentType = asset.headers.get("content-type") ?? "";
-    if (!asset.ok || !contentType.includes("text/html")) {
+    // A miss is dist/404.html with status 404 (assets.notFoundHandling
+    // "404-page"); it takes the same HTML path so agents can negotiate it too.
+    const notFoundPage = asset.status === 404;
+    if (!(asset.ok || notFoundPage) || !contentType.includes("text/html")) {
       recordEvents(env.TELEMETRY, ctx, classifyRequest(request, asset));
       observe(env, ctx, request, asset);
       return asset;

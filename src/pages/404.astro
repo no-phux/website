@@ -1,0 +1,44 @@
+---
+// The not-found page for phux.sh and docs.phux.sh. The worker serves it with
+// status 404 for any path no asset answers (assets.notFoundHandling
+// "404-page" in infra/alchemy.run.ts). It wears the docs reader, so the
+// sidebar and search are one keystroke away from wherever the visitor meant.
+import Reader from "../components/docs/Reader.astro";
+import Layout from "../components/docs/layout.astro";
+import { source } from "../lib/source";
+import { SITE, pageTitle } from "../lib/site";
+
+const description = "That address has no page. Search the documentation or start from the overview.";
+---
+
+<Layout title={pageTitle("Page not found")} description={description} origin={SITE.docsUrl}>
+  <meta slot="head" name="robots" content="noindex" />
+  <Reader
+    tree={source.getPageTree()}
+    pathname="/404"
+    title="Page not found"
+    summary=""
+    description={description}
+    stability="stable"
+    protocolVersion=""
+    actions={false}
+  >
+    <p>No page at <code data-missing-path>this address</code>.</p>
+    <p>
+      Search the documentation with <kbd>/</kbd> or <kbd>⌘K</kbd>, or <button type="button" id="not-found-search" class="reader-prose-action" data-docs-search>open search</button>.
+    </p>
+    <ul>
+      <li><a href="/overview">Overview</a>: what phux is and the first five minutes</li>
+      <li><a href="/installation">Installation</a>: install phux on macOS or Linux</li>
+      <li><a href="/docs">All documentation</a>: every guide and reference page</li>
+      <li><a href={SITE.url + "/"}>phux.sh</a>: the home page</li>
+    </ul>
+  </Reader>
+</Layout>
+
+<script is:inline>
+  // The page is static; the missing address is only known in the browser.
+  for (const node of document.querySelectorAll("[data-missing-path]")) {
+    node.textContent = decodeURI(location.pathname);
+  }
+</script>
