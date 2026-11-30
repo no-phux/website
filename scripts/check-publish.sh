@@ -45,10 +45,17 @@ require .github/workflows/site-deploy.yml 'if [ "$shebang" != '"'"'#!/bin/sh'"'"
 require src/lib/install.ts 'install-desktop | sh'
 require src/lib/install.ts 'id: "mobile", label: "Mobile", command: ""'
 require src/pages/index.astro 'installTargets'
-require src/pages/index.astro '<MobileAccessForm'
+# The homepage's iPhone access lives in the install dock island; /more keeps
+# the static form. Both post the same TestFlight request.
+require src/pages/index.astro 'renderInstallDock('
+require src/pages/index.astro 'testflight: iosDownload'
+require src/ui/islands/install-dock.ts '.id("beta-form")'
+require src/ui/islands/install-dock.ts 'href: h.props.testflight'
+require src/ui/islands/install-dock.ts 'requestBeta(email, website)'
 require src/components/MobileAccessForm.astro 'id="beta-form"'
-require src/components/MobileAccessForm.astro 'href={iosDownload}'
-require src/pages/index.astro 'wireBetaRequest('
+require src/components/MobileAccessForm.astro 'href: iosDownload'
+require src/pages/more.astro '<MobileAccessForm'
+require src/pages/more.astro 'wireBetaRequest('
 # The homepage install switcher names only shipped platforms.
 forbid src/pages/index.astro 'iPhone'
 forbid src/pages/index.astro 'Android'

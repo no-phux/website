@@ -355,5 +355,3 @@
 .reader-meta a:hover {
   color: var(--color-fg);
 }
-.reader-meta span:first-child::first-letter {
-}

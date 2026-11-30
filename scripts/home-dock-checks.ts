@@ -15,9 +15,11 @@ export async function verifyInstallDock(page: Page, beta: { payload: Record<stri
   // The dock is Fluid's Tabs (Effect UI): click, focus and arrow keys pick a
   // target; Rune adds its downloads; Mobile swaps the command for the request.
   // Fluid's panels settle on the next render; wait for the count rather than sampling it.
+  // Hidden panels keep their box (one grid cell, so a switch moves nothing) and are
+  // visibility: hidden, so visibility counts.
   const visibleLines = async (expected: number) => {
-    await page.waitForFunction(count => [...document.querySelectorAll("#install .install-line")].filter(node => node.checkVisibility()).length === count, expected, { timeout: 2000 }).catch(() => {});
-    return page.evaluate(() => [...document.querySelectorAll("#install .install-line")].filter(node => node.checkVisibility()).length);
+    await page.waitForFunction(count => [...document.querySelectorAll("#install .install-line")].filter(node => node.checkVisibility({ visibilityProperty: true })).length === count, expected, { timeout: 2000 });
+    return page.evaluate(() => [...document.querySelectorAll("#install .install-line")].filter(node => node.checkVisibility({ visibilityProperty: true })).length);
   };
   const request = page.locator("#install .install-request");
   const target = (name: string) => installTab(page, name);
@@ -36,25 +38,28 @@ export async function verifyInstallDock(page: Page, beta: { payload: Record<stri
   assert.doesNotMatch(await page.locator("#install-note").innerText(), /Google Play|Play Store|Android/i, "the mobile note does not offer Android testing");
   await target("Mobile").focus();
   await page.keyboard.press("ArrowLeft");
-  await page.waitForFunction(() => document.querySelector("#install-download")?.checkVisibility() ?? false);
-  await request.waitFor({ state: "hidden", timeout: 2000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector("#install-download")?.checkVisibility({ visibilityProperty: true }) ?? false);
+  await request.waitFor({ state: "hidden", timeout: 2000 });
   assert.equal(await request.isHidden(), true, "a command target hides the request form");
   assert.equal(await visibleLines(1), 1, "a command target restores the command line");
   await page.locator("#install").getByRole("button", { name: "Copy the Rune install command" }).click();
   await page.locator("#install-rune-copy [role=status]").filter({ hasText: "Copied" }).waitFor({ state: "attached" });
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "curl -fsSL https://phux.sh/install | sh -s -- --rune", "Rune keeps its installer on the copy control");
   // Regression: a content-sized dock widened with the command and slid the
-  // targets out from under the pointer. The targets stay pinned.
+  // targets out from under the pointer. A switch moves nothing: the whole dock
+  // box and the targets stay put. Fluid's Tabs switch on click, focus or arrow
+  // keys (hover only moves the highlight), so each target is clicked.
   const box = (selector: string) =>
     page.locator(selector).evaluate((el) => {
       const rect = el.getBoundingClientRect();
       return { x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.width), h: Math.round(rect.height) };
     });
-  const dockWidth = (await box("#install")).w;
+  const dock = await box("#install");
   const cliTarget = await box('#install [role=tab][aria-label="CLI"]');
   for (const name of ["Rune", "Mobile", "CLI"]) {
     await target(name).click();
-    assert.equal((await box("#install")).w, dockWidth, `the dock keeps its width on ${name}`);
+    await page.waitForFunction(selected => document.querySelector("#install")?.getAttribute("data-install-current") === selected, name.toLowerCase());
+    assert.deepEqual(await box("#install"), dock, `the dock keeps its box on ${name}`);
     assert.deepEqual(await box('#install [role=tab][aria-label="CLI"]'), cliTarget, `targets stay pinned on ${name}`);
   }
   // The Mobile target carries the same TestFlight request /more posts.

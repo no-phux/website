@@ -1,6 +1,7 @@
 import { detectPhone, type Phone } from "./beta";
 import { iosDownload, linuxArches, runeDownload, runeInstall, runeLinuxRequirements, type LinuxArch } from "./install";
 import { docsHref } from "./site";
+import { requestInstallTarget } from "../ui/islands/install-events";
 
 export type InstallPlatform = "iphone" | "ipad" | "android" | "mac" | "linux" | "windows" | "unknown";
 type Visitor = Parameters<typeof detectPhone>[0];
@@ -107,19 +108,38 @@ async function copyCommand(command: string, label: Element | null) {
   }
 }
 
-/** Asks the install dock island (src/ui/islands/install-dock.ts) for a target. */
-export const INSTALL_TARGET_EVENT = "phux:install-target";
+/**
+ * Runs `then` on the frame after the install dock island shows `target`.
+ * The dock may still be hydrating; it marks its target on `#install`.
+ */
+function afterInstallShows(target: string, then: () => void) {
+  const dock = document.getElementById("install");
+  const shown = () => dock?.dataset.installCurrent === target;
+  if (!dock || shown()) {
+    requestAnimationFrame(then);
+    return;
+  }
+  const observer = new MutationObserver(() => {
+    if (!shown()) return;
+    observer.disconnect();
+    clearTimeout(giveUp);
+    requestAnimationFrame(then);
+  });
+  observer.observe(dock, { attributes: true, attributeFilter: ["data-install-current"] });
+  const giveUp = setTimeout(() => observer.disconnect(), 10_000);
+}
 
 function openInstall(action: InstallAction) {
   const details = document.querySelector<HTMLDetailsElement>("#install-options")!;
+  const target = action.target ?? "cli";
   details.open = true;
-  document.dispatchEvent(new CustomEvent(INSTALL_TARGET_EVENT, { detail: action.target ?? null }));
-  if (action.target === "mobile") {
+  requestInstallTarget(target);
+  if (target === "mobile") {
     // Opening access is not consent to summon the keyboard. Let the visitor choose email.
-    requestAnimationFrame(() => details.querySelector<HTMLElement>("[data-email-invite] > summary")?.focus({ preventScroll: true }));
     details.scrollIntoView({ block: "center", behavior: "instant" });
+    afterInstallShows(target, () => details.querySelector<HTMLElement>("[data-email-invite] > summary")?.focus({ preventScroll: true }));
     return;
   }
-  // The island shows the target's panel on its next render; then its copy control takes focus.
-  requestAnimationFrame(() => details.querySelector<HTMLElement>(`#install-${action.target}-copy-button`)?.focus());
+  // Once the island shows the target's panel, its copy control takes focus.
+  afterInstallShows(target, () => details.querySelector<HTMLElement>(`#install-${target}-copy-button`)?.focus());
 }

@@ -3,21 +3,25 @@
  * CLI and Rune show their installer with Fluid's copy control; Rune adds its
  * downloads; Mobile swaps the command for native access and an optional
  * email invite. Every panel stays mounted (hidden), so the beta form keeps
- * its wiring (src/lib/beta.ts) and a switch moves nothing.
+ * its wiring (src/lib/beta.ts), and the dock keeps one box across targets
+ * (scripts/home-dock-checks.ts pins it). Targets change on click, focus or
+ * arrow keys, as Fluid's Tabs do; hover only moves Fluid's highlight.
  *
- * The device-aware hero (src/lib/home-platform.ts) picks a target with a
- * `phux:install-target` document event whose detail is the target id.
+ * The device-aware hero (src/lib/home-platform.ts) picks a target through
+ * src/ui/islands/install-events.ts; a pick made while the dock hydrates is
+ * read on start.
  */
 import { Command, UiSchema } from "@effect/ui";
 import { Html, HtmlCommand, HtmlSubscription } from "@effect/ui/html";
-import { Effect, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { requestBeta } from "../../lib/beta.ts";
 import { InputCopy } from "../../vendor/effect-ui/fluid/input-copy.ts";
 import { Input } from "../../vendor/effect-ui/fluid/input.ts";
 import { Button, LinkButton } from "../../vendor/effect-ui/fluid/button.ts";
 import { Tabs } from "../../vendor/effect-ui/fluid/tabs.ts";
+import { cn } from "../../vendor/effect-ui/fluid/lib/utils.ts";
 
-import { INSTALL_TARGET_EVENT } from "../../lib/home-platform.ts";
+import { INSTALL_TARGET_EVENT, takeInstallTarget } from "./install-events.ts";
 
 const Target = Schema.Struct({
   id: Schema.String,
@@ -48,9 +52,20 @@ export class RequestBeta extends Command.Service<RequestBeta>()("install/Request
   success: InstallDockMessage,
 }) {}
 
-/** The browser's request, provided by the client entry. */
-export const requestBetaLayer = RequestBeta.toLayer(({ email, website }) =>
-  Effect.promise(() => requestBeta(email, website)).pipe(Effect.map((result) => InstallDockMessage.CompletedRequestBeta(result))),
+/** Reads a target the hero asked for before the island was listening. */
+export class ReadRequestedTarget extends Command.Service<ReadRequestedTarget>()("install/ReadRequestedTarget", {
+  args: {},
+  success: InstallDockMessage,
+}) {}
+
+/** The browser's Commands, provided by the client's hydration (src/ui/hydrate.ts). */
+export const installDockBrowserLayer = Layer.mergeAll(
+  RequestBeta.toLayer(({ email, website }) =>
+    Effect.promise(() => requestBeta(email, website)).pipe(Effect.map((result) => InstallDockMessage.CompletedRequestBeta(result))),
+  ),
+  ReadRequestedTarget.toLayer(() =>
+    Effect.sync(() => InstallDockMessage.RequestedTarget({ value: takeInstallTarget() ?? "" })),
+  ),
 );
 
 const BetaEmail = Html.ref("InstallDock.betaEmail", "input");
@@ -140,7 +155,10 @@ const commandPanel = InstallDockDef.fragment((h, target: typeof Target.Type) =>
 );
 
 export const InstallDock = InstallDockDef.make({
-  init: ($) => ({ target: $.props.targets[0]?.id ?? "cli", betaEmail: "", betaPending: false, betaNote: "" }),
+  init: ($) =>
+    $.set({ target: $.props.targets[0]?.id ?? "cli", betaEmail: "", betaPending: false, betaNote: "" }).run(
+      ReadRequestedTarget.make({}),
+    ),
   update: {
     SelectedTarget: ($, { value }) => $.evolve({ target: value }),
     UpdatedBetaEmail: ($, { value }) => $.evolve({ betaEmail: value }),
@@ -180,12 +198,27 @@ export const InstallDock = InstallDockDef.make({
               .children(target.command === "" ? mobileAccess(h, model) : commandPanel(h, target)),
           })),
         }),
-        h.p.id("install-note").class("install-note").children(current?.note ?? ""),
+        // Every note shares one cell, so the longest sets the height and a
+        // switch moves nothing; only the current one is visible.
+        h.p
+          .id("install-note")
+          .class("install-note grid")
+          .children(
+            h.props.targets.map((target) =>
+              h.span
+                .key(target.id)
+                .attr("aria-hidden", target.id === current?.id ? undefined : "true")
+                .class(cn("col-start-1 row-start-1", target.id !== current?.id && "invisible"))
+                .children(target.note),
+            ),
+          ),
       );
   },
   subscriptions: () => [
-    HtmlSubscription.onCustomEvent(INSTALL_TARGET_EVENT, ({ detail }) =>
-      typeof detail === "string" ? InstallDockMessage.RequestedTarget({ value: detail }) : undefined,
-    ),
+    HtmlSubscription.onCustomEvent(INSTALL_TARGET_EVENT, ({ detail }) => {
+      // Heard live: the request needs no replay on a later read.
+      takeInstallTarget();
+      return typeof detail === "string" ? InstallDockMessage.RequestedTarget({ value: detail }) : undefined;
+    }),
   ],
 });

@@ -27,15 +27,32 @@ documentation chrome stay React and take Fluid's tokens.
   with no script (Fluid link buttons, submit buttons, fields, badges, tables:
   `src/ui/fluid.ts`, `src/ui/home.ts`). `renderIsland` adds the component's
   state and props, and `src/ui/client.ts` hydrates each `[data-fluid-island]`
-  with its own module, so a page loads only the islands it shows. Island
+  with its own module, so a page loads only the islands it starts. Island
   renders live in `src/ui/server.ts`, components in `src/ui/islands/`. Every
   render sits in a `[data-fluid]` box with `display: contents`.
+- **Loading.** `src/ui/client.ts` holds no Effect code (about 5 KB). The
+  runtime and hydration (`src/ui/hydrate.ts`, about 100 KB gzipped) load only
+  when an island starts. Islands that only polish markup that already works
+  start late: `SiteNav` on the first pointer or focus over the bar, and
+  `Consent` when the browser is idle for a visitor with no standing choice, or
+  when a "Privacy choices" control is used. A visitor who has chosen (or sends
+  Global Privacy Control) loads no Effect runtime on a page without a
+  `CopyCommand` or `InstallDock`, which start at once because they are the
+  page's content.
 - **Islands.** `SiteNav` (the top bar: real links, Fluid's gliding hover),
   `Consent` (the analytics card; "Privacy choices" controls reach it as the
   `phux:consent-open` document event), `CopyCommand` (Fluid `InputCopy` for
   every install command), and `InstallDock` (Fluid `Tabs` over CLI, Rune and
   Mobile, with the iPhone beta request as a Command; the device-aware hero picks
-  a target with `phux:install-target`). Links and native forms inside them work
+  a target with `phux:install-target`). A request sent to `Consent` or
+  `InstallDock` before it listens is kept (`src/ui/islands/*-events.ts`) and
+  read when it starts. The dock's panels and notes share one grid cell, so a
+  target switch never moves the dock; targets switch on click, focus or arrow
+  keys as Fluid's Tabs do (hover moves only the highlight, where the old dock
+  previewed a target on hover). The landing's dock and `/more`'s static
+  `MobileAccessForm` are two renders of the same iPhone request, sharing
+  `#beta-form`, `#beta-email` and `.install-trap`; `scripts/check-publish.sh`
+  pins both. Links and native forms inside them work
   before hydration; copies go through `navigator.clipboard`, so consented
   install-copy measurement still counts them.
 - **Theme knobs.** Mode is light/dark/system: marketing follows the system,

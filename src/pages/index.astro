@@ -142,6 +142,14 @@ const dock = await renderInstallDock({
   .download-actions :global([data-device-icon]), .closing-copy :global([data-device-icon]) { font-size: var(--fs-title); }
   .install-options :global(.install) { position: relative; width: 100%; box-sizing: border-box; padding: var(--phux-space-s3) var(--phux-space-s4) 0; border-radius: var(--radius-xl); background: var(--surface-2); box-shadow: var(--shadow-2); }
   .install-options :global(.install-stage) { display: grid; align-items: center; min-height: 7rem; }
+  /* Every target's panel shares one grid cell, so the dock is sized by the
+     tallest and a switch moves nothing. Hidden panels keep their box but stay
+     invisible and inert, out of reach of pointer, keyboard and assistive tech.
+     (Tailwind's preflight hides [hidden] with !important in @layer base, and a
+     layered !important beats an unlayered one, so this override sits there too.) */
+  .install-options :global(.install [data-slot="fluid-tabs-root"]) { display: grid; }
+  .install-options :global(.install [data-slot="fluid-tabs-panel"]) { grid-area: 2 / 1; min-width: 0; }
+  @layer base { .install-options :global(.install [data-slot="fluid-tabs-panel"][hidden]) { display: block !important; visibility: hidden; } }
   .install-options :global(.install-line) { display: grid; gap: var(--phux-space-s2); padding-top: var(--phux-space-s3); min-width: 0; }
   .install-options :global(.install-copy-field mark), .linux-rune-line :global(mark), .closing-command :global(mark) { white-space: normal; overflow-wrap: anywhere; }
   .install-options :global(.install-copy-field span.truncate), .linux-rune-line :global(span.truncate), .closing-command :global(span.truncate) { white-space: normal; overflow: visible; }

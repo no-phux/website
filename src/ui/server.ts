@@ -8,7 +8,7 @@ import { HtmlServer } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
 import { InputCopy, InputCopyWrite, type InputCopyProps } from "../vendor/effect-ui/fluid/input-copy.ts";
 import { Consent, ReadConsent, RecordConsent } from "./islands/consent.ts";
-import { InstallDock, RequestBeta, type InstallDockProps } from "./islands/install-dock.ts";
+import { InstallDock, ReadRequestedTarget, RequestBeta, type InstallDockProps } from "./islands/install-dock.ts";
 import { SiteNav, type SiteNavProps } from "./islands/site-nav.ts";
 import { islandOptions, renderIsland } from "./render.ts";
 
@@ -42,6 +42,8 @@ export const renderInstallDock = (props: InstallDockProps) =>
   renderIsland(
     "InstallDock",
     HtmlServer.renderToHtml(InstallDock, props, islandOptions("InstallDock")).pipe(
-      Effect.provide(Layer.mergeAll(copyServerLayer, RequestBeta.toLayer(() => Effect.never))),
+      Effect.provide(
+        Layer.mergeAll(copyServerLayer, RequestBeta.toLayer(() => Effect.never), ReadRequestedTarget.toLayer(() => Effect.never)),
+      ),
     ),
   );

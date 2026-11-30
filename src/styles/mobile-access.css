@@ -1,7 +1,10 @@
 /* Shared by the landing, /more, and the hosted workspace. */
 .mobile-access { min-width: 0; }
-/* The live hero's React install hook keeps its own TestFlight control; the
-   site's is Fluid's primary button (src/components/MobileAccessForm.astro). */
+/* The live hero's React install hook keeps its own TestFlight control. The
+   site's is Fluid's primary button, rendered in two places that share the
+   #beta-form / #beta-email / .install-trap contract (scripts/check-publish.sh
+   pins both): the landing's install dock island (src/ui/islands/install-dock.ts)
+   and the static /more form (src/components/MobileAccessForm.astro). */
 .install-hook-mobile .testflight-link {
   display: flex; align-items: center; justify-content: space-between; gap: var(--phux-space-s6);
   min-height: 48px; padding: var(--phux-space-s2) var(--phux-space-s4); box-sizing: border-box;
