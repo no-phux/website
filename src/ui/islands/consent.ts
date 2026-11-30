@@ -14,7 +14,7 @@ import { Html, HtmlCommand, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
 import { Button } from "../../vendor/effect-ui/fluid/button.ts";
 import { cn } from "../../vendor/effect-ui/fluid/lib/utils.ts";
-import { CONSENT_OPEN_EVENT, takeConsentOpen } from "./consent-events.ts";
+import { CONSENT_OPEN_EVENT, returnConsentFocus, takeConsentOpen } from "./consent-events.ts";
 import { consentState, deny, grant } from "../../lib/consent.ts";
 
 const FIRST_VISIT_DELAY = "900 millis";
@@ -40,6 +40,11 @@ export class RecordConsent extends Command.Service<RecordConsent>()("consent/Rec
   args: { choice: Choice },
 }) {}
 
+/** Returns focus to the control that opened the card, or the main region, once it hides. */
+export class ReturnConsentFocus extends Command.Service<ReturnConsentFocus>()("consent/ReturnConsentFocus", {
+  args: {},
+}) {}
+
 const Allow = Html.ref("Consent.allow", "button");
 const Deny = Html.ref("Consent.deny", "button");
 
@@ -57,9 +62,10 @@ export const Consent = Html.component({
     CompletedReadConsent: ($, { undecided }) => (undecided ? $.evolve({ visible: true }) : $.model),
     CompletedReadForReopen: ($, { granted }) =>
       $.evolve({ visible: true }).run(HtmlCommand.focus(granted ? Deny : Allow, (found) => found).pipe(Command.asNoop)),
-    ClickedChoice: ($, { choice }) => $.evolve({ visible: false }).run(RecordConsent.make({ choice })),
+    ClickedChoice: ($, { choice }) =>
+      $.evolve({ visible: false }).run(RecordConsent.make({ choice }), ReturnConsentFocus.make({})),
     RequestedOpen: ($) => $.model.visible ? $.model : $.run(ReadConsent.make({ reopen: true })),
-    PressedEscape: ($) => $.evolve({ visible: false }),
+    PressedEscape: ($) => ($.model.visible ? $.evolve({ visible: false }).run(ReturnConsentFocus.make({})) : $.model),
   },
   view: (h, model) =>
     h.aside
@@ -121,4 +127,5 @@ export const consentBrowserLayer = Layer.mergeAll(
         ),
   ),
   RecordConsent.toLayer(({ choice }) => Effect.sync(() => (choice === "granted" ? grant() : deny()))),
+  ReturnConsentFocus.toLayer(() => Effect.sync(returnConsentFocus)),
 );

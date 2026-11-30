@@ -36,6 +36,9 @@ describe("device-first homepage installs", () => {
     expect(installActions.linux.copy).toBe("curl -fsSL https://phux.sh/install | sh -s -- --rune");
     expect(installActions.linux.target).toBeUndefined();
     expect(installActions.linux.note).toContain("x86_64 or arm64 · glibc 2.39+ (Ubuntu 24.04+), Vulkan, libxkbcommon-x11");
+    // Rune is a pre-release client: every install note says so.
+    expect(installActions.mac.note.startsWith("Phux Rune alpha · ")).toBe(true);
+    expect(installActions.linux.note.startsWith("Phux Rune alpha desktop app · ")).toBe(true);
   });
 });
 

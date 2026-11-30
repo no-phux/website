@@ -63,7 +63,7 @@ export async function verifyRuneDock(page: Page) {
   );
   assert.equal(
     (await page.locator("#install-note").innerText()).trim(),
-    "First open: macOS asks to confirm an app downloaded from the internet. Choose Open. Linux needs glibc 2.39+ (Ubuntu 24.04+), Vulkan, libxkbcommon-x11.",
+    "Phux Rune is alpha. First open: macOS asks to confirm an app downloaded from the internet. Choose Open. Linux needs glibc 2.39+ (Ubuntu 24.04+), Vulkan, libxkbcommon-x11.",
     "the first-open line stays until a real Mac confirms it; Linux requirements follow",
   );
   assert.ok(await page.locator("[data-linux-rune]").isHidden(), "a Mac visitor's hero stays the Mac download");

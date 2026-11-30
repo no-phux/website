@@ -45,14 +45,14 @@ const wordmark = await wordmarkHtml({ decorative: true });
 <html lang="en" data-design={SITE.designMode} data-home={minimal || undefined}>
   <head>
     <Head title={title} description={description} type="website" />
-    {minimal && <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />}
+    <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-frame">
       <nav class="nav" aria-label="Primary navigation">
-        <a class="brand" href="/" aria-label={SITE.name}>{minimal ? <span class="home-wordmark"><picture><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img src={`/brand/images/mark.svg?v=${brand.version}`} width="42" height="42" alt="" /></picture><Fragment set:html={wordmark} /></span> : <><img class="brand-fox" src={`/favicon.svg?v=${brand.version}`} alt="" width="32" height="32" /><Fragment set:html={wordmark} /></>}</a>
+        <a class="brand" href="/" aria-label={SITE.name}>{minimal ? <span class="home-wordmark"><picture><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img src={`/brand/images/mark.svg?v=${brand.version}`} width="42" height="42" alt="" /></picture><Fragment set:html={wordmark} /></span> : <><picture><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img class="brand-fox" src={`/brand/images/mark.svg?v=${brand.version}`} alt="" width="32" height="32" /></picture><Fragment set:html={wordmark} /></>}</a>
         <div class="links"><Fragment set:html={nav} /></div>
       </nav>
     </header>
@@ -67,7 +67,7 @@ const wordmark = await wordmarkHtml({ decorative: true });
           <span>Open source · Apache-2.0</span>
           <nav aria-label="More about phux">
             <a href="/demos">Demos</a>
-            <a href="/concepts/vgpu" title="Explore the phux light lab">Concepts</a>
+            <a href="/concepts/vgpu" title="Explore the phux light lab">Light lab</a>
             <a href="/more">More</a>
             <a href="/teams">Teams</a>
             <a href="/privacy">Privacy</a>
@@ -79,13 +79,13 @@ const wordmark = await wordmarkHtml({ decorative: true });
         </div>
       ) : <><div class="foot">
         <div class="foot-brand">
-          <a class="brand" href="/" aria-label={SITE.name}><img class="brand-fox" src={`/favicon.svg?v=${brand.version}`} alt="" width="32" height="32" /><Fragment set:html={wordmark} /></a>
+          <a class="brand" href="/" aria-label={SITE.name}><picture><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img class="brand-fox" src={`/brand/images/mark.svg?v=${brand.version}`} alt="" width="32" height="32" /></picture><Fragment set:html={wordmark} /></a>
           <p>{SITE.tagline}</p>
         </div>
         <nav class="foot-col" aria-label="Product">
           <h2>Product</h2>
           <a href="/demos">Demos</a>
-          <a href="/concepts/vgpu" title="Explore the phux light lab">Concepts</a>
+          <a href="/concepts/vgpu" title="Explore the phux light lab">Light lab</a>
           <a href={docsHref("/getting-started")}>CLI</a>
           <a href={docsHref("/clients")}>Desktop</a>
           <a href={docsHref("/clients")}>Web</a>
@@ -131,9 +131,15 @@ const wordmark = await wordmarkHtml({ decorative: true });
   :global(html[data-home]) .nav { height: 82px; border-bottom: var(--phux-space-hairline) solid var(--phux-border-muted); }
   .home-wordmark { display: inline-flex; align-items: center; gap: var(--phux-space-s2); color: var(--color-fg); font-size: var(--phux-type-display-size); font-weight: var(--phux-weight-semibold); letter-spacing: -.05em; }
   .home-wordmark picture, .home-wordmark img { display: block; width: 42px; height: 42px; }
-  .quiet-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--phux-space-s3) var(--phux-space-s6); border-top: var(--phux-space-hairline) solid var(--color-rule); padding-block: var(--phux-space-s5) var(--phux-space-s8); color: var(--color-dim); font-size: var(--phux-type-caption-size); }
-  .quiet-foot nav { display: flex; flex-wrap: wrap; gap: var(--phux-space-s5); }
+  .quiet-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--phux-space-s3) var(--phux-space-s6); border-top: var(--phux-space-hairline) solid var(--color-rule); padding-block: var(--phux-space-s5) var(--phux-space-s8); color: var(--color-dim); font-size: var(--phux-type-caption-size); }
+  /* 44px targets already space the rows; the gap only separates links. */
+  .quiet-foot nav { display: flex; flex-wrap: wrap; gap: 0 var(--phux-space-s5); }
   .quiet-foot a, .quiet-foot .privacy-choices { display: inline-flex; align-items: center; min-height: var(--phux-space-touch-min); }
+  .brand > picture { display: contents; }
+  @media (pointer: coarse) {
+    .foot-col a, .foot-col .privacy-choices { display: inline-flex; align-items: center; min-height: var(--phux-space-touch-min); }
+    .foot-col { gap: 0; }
+  }
   @media (max-width: 560px) {
     :global(html[data-home]) .nav { flex-wrap: nowrap; gap: var(--phux-space-s4); }
     :global(html[data-home]) .nav .links { flex-basis: auto; margin-inline-start: auto; }

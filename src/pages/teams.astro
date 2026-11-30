@@ -3,13 +3,13 @@
 // status: Team and Enterprise have no published price, and the open-source
 // core stays free and account-free.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { SITE } from "../lib/site";
+import { SITE, pageTitle } from "../lib/site";
 import { dataTable, linkButtons } from "../ui/fluid";
 
 const CONTACT = "privacy@phall.io";
 const PILOT = `mailto:${CONTACT}?subject=${encodeURIComponent("phux pilot")}`;
 const SECURITY = `${SITE.github}/security/policy`;
-const title = `${SITE.name} — Teams`;
+const title = pageTitle("Teams");
 const description =
   "Govern every coding agent on every machine, with a full audit trail, and no terminal byte leaving your network. Early access with design partners.";
 
@@ -44,7 +44,7 @@ const plans = await dataTable({
     </header>
 
     <section aria-labelledby="how">
-      <h2 id="how">how it works</h2>
+      <h2 id="how">How it works</h2>
       <ul>
         <li>
           <strong>One sign-in.</strong> Sign in once with your company identity
@@ -68,7 +68,7 @@ const plans = await dataTable({
     </section>
 
     <section class="summary" aria-labelledby="trust">
-      <h2 id="trust">what stays with you</h2>
+      <h2 id="trust">What stays with you</h2>
       <p>
         phux runs identity, policy, audit metadata and a blind relay. Your
         machines keep the terminals, the agents and the bytes.
@@ -80,12 +80,12 @@ const plans = await dataTable({
     </section>
 
     <section aria-labelledby="plans">
-      <h2 id="plans">plans</h2>
+      <h2 id="plans">Plans</h2>
       <Fragment set:html={plans} />
     </section>
 
     <section aria-labelledby="pilot">
-      <h2 id="pilot">book a pilot</h2>
+      <h2 id="pilot">Book a pilot</h2>
       <p>
         We are working with a small group of design partners. Email{" "}
         <a href={PILOT}>{CONTACT}</a>{" "}with subject "phux pilot" and tell
@@ -114,7 +114,7 @@ const plans = await dataTable({
     margin: 0 0 12px;
   }
   h1 {
-    font-size: clamp(28px, 4vw, 40px);
+    font-size: clamp(var(--phux-type-display-size), 4vw, 2.5rem);
     margin: 0 0 12px;
   }
   .lede {

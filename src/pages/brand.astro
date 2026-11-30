@@ -5,6 +5,7 @@ import lock from "../../brand.lock.json";
 import releases from "../../public/brand/index.json";
 import { wordmarkHtml } from "../ui/wordmark";
 import { monoWordmarkUrl } from "../lib/brand";
+import { pageTitle } from "../lib/site";
 
 const version = lock.version;
 const wordmark = await wordmarkHtml();
@@ -17,7 +18,7 @@ const history = Object.keys(releases.releases).sort((a, b) =>
 );
 ---
 
-<BaseLayout title="PHUX — Brand assets" description="Approved PHUX artwork, platform icons, and brand asset downloads.">
+<BaseLayout title={pageTitle("Brand assets")} description="Approved phux artwork, platform icons, and brand asset downloads.">
   <article class="wrap brand-kit">
     <header>
       <p class="eyebrow">PHUX brand kit · {version}</p>
@@ -85,7 +86,7 @@ const history = Object.keys(releases.releases).sort((a, b) =>
   .wordmark { padding: 1rem; }
   .dark-surface figcaption, .light-surface figcaption { color: var(--phux-text-text); }
   .mono-preview { padding: 1.25rem; }
-  .mono-preview :global(.phux-wordmark) { font-size: clamp(24px, 6vw, 48px); }
+  .mono-preview :global(.phux-wordmark) { font-size: clamp(1.5rem, 6vw, 3rem); }
   figcaption { margin-top: .75rem; color: var(--phux-text-dim); }
   .checksum { display: block; overflow-wrap: anywhere; }
   details { margin-top: 1.5rem; }

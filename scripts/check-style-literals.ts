@@ -36,7 +36,8 @@ export const RULES: Rule[] = [
   { name: "pixel radius", pattern: /border-radius:\s*[0-9]+px/g },
   { name: "cubic-bezier", pattern: /cubic-bezier\(/g },
   { name: "box-shadow literal", pattern: /box-shadow:\s*[0-9]/g },
-  { name: "pixel font size", pattern: /font-size:\s*[0-9.]+px/g },
+  // Any px in a font-size value or the font shorthand: `16px`, `clamp(28px, …)`, `600 10px var(…)`.
+  { name: "pixel font size", pattern: /(?<![-\w])font(?:-size)?:[^;{}\n]*?\b[0-9.]+px/g },
   { name: "physical inline property", pattern: /(?<![-\w])(?:padding|margin|border)-(?:left|right)\b/g, css: true },
   { name: "physical inline offset", pattern: /(?<![-\w])(?:left|right)\s*:(?!:)/g, css: true },
 ];

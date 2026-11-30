@@ -7,9 +7,10 @@
   <img class="fox-poster" src="/fox/mascot.webp" width="1100" height="767" alt="The phux silver fox" decoding="async" />
   <canvas class="fox-canvas" aria-hidden="true"></canvas>
 </div>
-<!-- Before first paint: visitors who will get the 3D fox wait for it, not the still.
+<!-- Before first paint: visitors who will get the 3D fox wait briefly for it, not the
+     still; past 800 ms the still shows until the 3D fox crossfades in.
      Phones and data savers keep the still: three.js and the model cost ~800 KB. -->
-<script is:inline>matchMedia("(prefers-reduced-motion: reduce), (max-width: 700px)").matches || navigator.connection?.saveData || document.currentScript.previousElementSibling.setAttribute("data-pending", "")</script>
+<script is:inline>matchMedia("(prefers-reduced-motion: reduce), (max-width: 700px)").matches || navigator.connection?.saveData || ((stage) => { stage.setAttribute("data-pending", ""); setTimeout(() => stage.removeAttribute("data-pending"), 800); })(document.currentScript.previousElementSibling)</script>
 <script>
   import { trackFox } from "./tracking";
   const stage = document.querySelector<HTMLElement>("[data-fox]");

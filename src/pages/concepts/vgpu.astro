@@ -1,5 +1,7 @@
 ---
 import { renderVgpuLab } from "../../ui/vgpu/render-lab";
+import { docsHref, pageTitle } from "../../lib/site";
+import { variants } from "../../ui/vgpu/location";
 import { brandToken } from "../../lib/brand-tokens";
 // In the order the lab's modules always loaded them; later sheets win ties.
 import "../../styles/mobile-access.css";
@@ -20,13 +22,31 @@ const lab = renderVgpuLab();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <meta name="theme-color" content={brandToken("houseDark", "--phux-layer-ground")} />
-    <meta name="description" content="Five interactive PHUX concepts. Explore light, work and a common language." />
+    <meta name="description" content="Five interactive phux concepts. Explore light, work and a common language." />
     <link rel="canonical" href="https://phux.sh/concepts/vgpu" />
-    <title>phux / concepts in light</title>
+    <title>{pageTitle("Light lab")}</title>
   </head>
   <body>
     <Fragment set:html={lab} />
+    <!-- The lab draws with WebGPU in the browser; without JavaScript, say what is here and where to go. -->
+    <noscript>
+      <main class="lab-noscript">
+        <h1>The phux light lab</h1>
+        <p>Five interactive concepts, drawn with WebGPU. They need JavaScript.</p>
+        <ul>
+          {variants.map((item) => <li><a href={`/concepts/vgpu?variant=${item.id}`}>{item.number} · {item.name}</a>: {item.description}</li>)}
+        </ul>
+        <p><a href={docsHref("/overview")}>Read the phux documentation</a></p>
+      </main>
+    </noscript>
     <!-- The lab's island only: this page (and the homepage frame that shows it) adds no site analytics. -->
     <script>import { scheduleIslands } from "../../ui/island-loader.ts"; scheduleIslands();</script>
   </body>
 </html>
+
+<style>
+  .lab-noscript { max-width: 40rem; margin: 0 auto; padding: 3rem var(--page-gutter, 1.25rem); color: var(--phux-text-text); font: var(--phux-type-body-size)/1.6 var(--font-reading, system-ui); }
+  .lab-noscript h1 { font-size: var(--phux-type-display-size); line-height: 1.2; }
+  .lab-noscript a { color: inherit; }
+  .lab-noscript li + li { margin-top: 0.5rem; }
+</style>
