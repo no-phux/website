@@ -1,6 +1,11 @@
 /* Shared by the landing, /more, and the hosted workspace. */
 .mobile-access { min-width: 0; }
-.mobile-access .testflight-link {
+/* The live hero's React install hook keeps its own TestFlight control. The
+   site's is Fluid's primary button, rendered in two places that share the
+   #beta-form / #beta-email / .install-trap contract (scripts/check-publish.sh
+   pins both): the landing's install dock island (src/ui/islands/install-dock.ts)
+   and the static /more form (src/components/MobileAccessForm.astro). */
+.install-hook-mobile .testflight-link {
   display: flex; align-items: center; justify-content: space-between; gap: var(--phux-space-s6);
   min-height: 48px; padding: var(--phux-space-s2) var(--phux-space-s4); box-sizing: border-box;
   border: var(--phux-space-hairline) solid var(--phux-border-strong); border-radius: var(--phux-radius-sm);
@@ -9,8 +14,12 @@
   font-weight: var(--phux-weight-semibold); text-decoration: none;
   transition: background-color var(--phux-motion-control-duration) var(--phux-motion-control-easing);
 }
-.mobile-access .testflight-link:hover { background: var(--phux-accent-hi); color: var(--phux-accent-on-accent); }
+.install-hook-mobile .testflight-link:hover { background: var(--phux-accent-hi); color: var(--phux-accent-on-accent); }
+.mobile-access a.testflight-link { height: auto; min-height: 3rem; justify-content: space-between; }
 .mobile-access details { width: 100%; }
+.mobile-access .install-email-form { display: flex; flex-wrap: wrap; gap: var(--phux-space-s2); align-items: center; }
+.mobile-access .install-email-form input[type="email"] { flex: 1; min-width: 7.5rem; width: auto; }
+.mobile-access .install-trap { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; opacity: 0; }
 .mobile-access summary {
   display: flex; align-items: center; justify-content: space-between; min-height: var(--phux-space-touch-min);
   gap: var(--phux-space-s4); color: var(--phux-text-dim); font-size: var(--phux-type-caption-size); cursor: pointer; list-style: none;

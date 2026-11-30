@@ -66,6 +66,25 @@ export function requestedNote(status: string | undefined, email: string): string
     : "Request received. The TestFlight invite will go to " + email + ".";
 }
 
+/**
+ * Posts one beta request and returns the note to show. Never throws: a
+ * network or parse failure is a note too. `ok` says whether to clear the form.
+ */
+export async function requestBeta(email: string, website: string): Promise<{ ok: boolean; note: string }> {
+  try {
+    const response = await fetch("/api/beta", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, website, platform: "ios" }),
+    });
+    const result = (await response.json()) as BetaResponse;
+    if (!result.ok) return { ok: false, note: "Could not request access: " + (result.error ?? "try again.") };
+    return { ok: true, note: requestedNote(result.status, email) };
+  } catch {
+    return { ok: false, note: "Could not connect. Try again." };
+  }
+}
+
 async function submit(
   form: HTMLFormElement,
   email: HTMLInputElement | null,
@@ -77,25 +96,10 @@ async function submit(
   email?.blur();
   if (button) button.disabled = true;
   try {
-    const response = await fetch("/api/beta", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: value, website: trap?.value ?? "", platform: "ios" }),
-    });
-    const result = (await response.json()) as BetaResponse;
-    finishRequest(result, form, note, value);
-  } catch {
-    if (note) note.textContent = "Could not connect. Try again.";
+    const result = await requestBeta(value, trap?.value ?? "");
+    if (note) note.textContent = result.note;
+    if (result.ok) form.reset();
   } finally {
     if (button) button.disabled = false;
   }
-}
-
-function finishRequest(result: BetaResponse, form: HTMLFormElement, note: HTMLElement | null, value: string) {
-  if (!result.ok) {
-    if (note) note.textContent = "Could not request access: " + (result.error ?? "try again.");
-    return;
-  }
-  if (note) note.textContent = requestedNote(result.status, value);
-  form.reset();
 }

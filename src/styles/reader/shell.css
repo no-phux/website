@@ -49,7 +49,6 @@
   color: var(--color-fg);
   font-size: var(--phux-type-lead-size);
   font-weight: 600;
-  letter-spacing: -0.01em;
 }
 .reader-brand::before {
   content: "";
@@ -152,7 +151,6 @@
   color: var(--color-nav);
   font-size: var(--phux-type-body-size);
   line-height: 1.4;
-  letter-spacing: -0.005em;
   border-radius: var(--radius-sm);
 }
 .reader-nav-link:hover {
@@ -285,7 +283,6 @@
   font-size: var(--phux-type-display-size);
   font-weight: 500;
   line-height: 1.18;
-  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 .reader-lead {
@@ -357,7 +354,4 @@
 }
 .reader-meta a:hover {
   color: var(--color-fg);
-}
-.reader-meta span:first-child::first-letter {
-  text-transform: uppercase;
 }

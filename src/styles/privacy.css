@@ -12,7 +12,6 @@
 }
 :where(.policy) h1 {
   font-size: clamp(var(--phux-type-display-size), 4vw, 2.5rem);
-  letter-spacing: -0.02em;
   margin: 0 0 8px;
 }
 :where(.policy) .updated {
@@ -34,7 +33,6 @@
 }
 :where(.policy) h2 {
   font-size: var(--phux-type-title-size);
-  letter-spacing: -0.01em;
   margin: 0 0 12px;
 }
 :where(.policy) p,
@@ -71,10 +69,13 @@
   font-size: 0.9em;
 }
 :where(.policy) .table-region {
+  /* Fluid's table on its third surface: the policy keeps its tables in the
+     source (scripts/privacy-page.test.ts reads them) and takes Fluid's look. */
   max-width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--color-rule);
-  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  background: var(--surface-3);
+  box-shadow: var(--shadow-3);
   margin: 0 0 12px;
 }
 :where(.policy) .table-region:focus-visible {
@@ -83,20 +84,25 @@
 }
 :where(.policy) table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: var(--phux-type-body-size);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
 }
 :where(.policy) th,
 :where(.policy) td {
   text-align: start;
   vertical-align: top;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--color-rule);
+  padding: var(--phux-space-s2) var(--phux-space-s3);
+  border-bottom: 1px solid var(--border);
+}
+:where(.policy) td {
+  color: var(--muted-foreground);
 }
 :where(.policy) tbody tr:last-child td {
   border-bottom: 0;
 }
 :where(.policy) th {
-  background: var(--color-surface-raised);
-  font-weight: 600;
+  color: var(--foreground);
+  font-weight: 550;
 }

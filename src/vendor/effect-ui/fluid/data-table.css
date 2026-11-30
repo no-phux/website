@@ -1,0 +1,48 @@
+/* Import alongside Fluid styles for the controlled Effect UI DataTable. */
+.fluid-data-table .fluid-data-table-cell-layers {
+  bottom: -1px;
+}
+.fluid-data-table .fluid-data-table-selection,
+.fluid-data-table .fluid-data-table-hover {
+  opacity: 0;
+  transition: opacity 80ms;
+}
+.fluid-data-table tr[data-selected] .fluid-data-table-selection {
+  opacity: 1;
+}
+.fluid-data-table tr.is-active .fluid-data-table-hover,
+.fluid-data-table:not([data-grid-no-hover]) tr:hover .fluid-data-table-hover {
+  opacity: 1;
+}
+.fluid-data-table [data-grid-row]:focus-visible {
+  outline: 1px solid var(--focus-ring, #6b97ff);
+  outline-offset: -1px;
+}
+.fluid-data-table[data-reduced-motion='always'] .fluid-data-table-cell-layers > div {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fluid-data-table:not([data-reduced-motion='never']) .fluid-data-table-cell-layers > div {
+    transition: none;
+  }
+}
+/* Source column headers are text controls, with a 24px interaction surface. */
+.fluid-data-table th button {
+  min-width: 0;
+  height: 24px;
+  /* Keep the hit area without increasing the row's line box. */
+  margin-block: calc((1lh - 24px) / 2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  justify-content: flex-start;
+}
+.fluid-data-table th button:focus-visible {
+  text-decoration: underline;
+}
+
+.fluid-data-table th[aria-sort='none'] {
+  color: var(--muted-foreground);
+}

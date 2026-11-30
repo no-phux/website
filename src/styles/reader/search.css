@@ -19,7 +19,6 @@
 }
 [data-design="reader"] .reader-search-head input {
   font-size: var(--phux-type-title-size);
-  letter-spacing: -0.015em;
   color: var(--color-fg);
 }
 [data-design="reader"] .reader-search-head input::placeholder {

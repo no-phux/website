@@ -1,6 +1,7 @@
 import { detectPhone, type Phone } from "./beta";
 import { iosDownload, linuxArches, runeDownload, runeInstall, runeLinuxRequirements, type LinuxArch } from "./install";
 import { docsHref } from "./site";
+import { requestInstallTarget } from "../ui/islands/install-events";
 
 export type InstallPlatform = "iphone" | "ipad" | "android" | "mac" | "linux" | "windows" | "unknown";
 type Visitor = Parameters<typeof detectPhone>[0];
@@ -80,11 +81,12 @@ export function wireDeviceInstall() {
 
 /** Linux leads with Rune: its one-line installer, then the tarball for this CPU. */
 async function wireLinuxRune() {
-  document.querySelector<HTMLElement>(".closing-command code")!.textContent = runeInstall;
+  // The closing command carries both installers (Fluid copy controls); Linux shows Rune's.
+  for (const variant of document.querySelectorAll<HTMLElement>("[data-closing-variant]")) {
+    variant.hidden = variant.dataset.closingVariant !== "rune";
+  }
   const panel = document.querySelector<HTMLElement>("[data-linux-rune]")!;
   panel.hidden = false;
-  const copy = panel.querySelector<HTMLButtonElement>("[data-linux-copy]")!;
-  copy.addEventListener("click", () => void copyCommand(runeInstall, copy));
   const arch = await detectLinuxArch(navigator as LinuxVisitor);
   panel.dataset.linuxArch = arch ?? "unknown";
   for (const candidate of linuxArches) {
@@ -106,15 +108,38 @@ async function copyCommand(command: string, label: Element | null) {
   }
 }
 
-function openInstall(action: InstallAction) {
-  const details = document.querySelector<HTMLDetailsElement>("#install-options")!;
-  details.open = true;
-  details.querySelector<HTMLButtonElement>(`[data-install-target="${action.target}"]`)!.click();
-  if (action.target === "mobile") {
-    // Opening access is not consent to summon the keyboard. Let the visitor choose email.
-    details.querySelector<HTMLElement>("[data-email-invite] > summary")!.focus({ preventScroll: true });
-    details.scrollIntoView({ block: "center", behavior: "instant" });
+/**
+ * Runs `then` on the frame after the install dock island shows `target`.
+ * The dock may still be hydrating; it marks its target on `#install`.
+ */
+function afterInstallShows(target: string, then: () => void) {
+  const dock = document.getElementById("install");
+  const shown = () => dock?.dataset.installCurrent === target;
+  if (!dock || shown()) {
+    requestAnimationFrame(then);
     return;
   }
-  details.querySelector<HTMLElement>(".install-copy")!.focus();
+  const observer = new MutationObserver(() => {
+    if (!shown()) return;
+    observer.disconnect();
+    clearTimeout(giveUp);
+    requestAnimationFrame(then);
+  });
+  observer.observe(dock, { attributes: true, attributeFilter: ["data-install-current"] });
+  const giveUp = setTimeout(() => observer.disconnect(), 10_000);
+}
+
+function openInstall(action: InstallAction) {
+  const details = document.querySelector<HTMLDetailsElement>("#install-options")!;
+  const target = action.target ?? "cli";
+  details.open = true;
+  requestInstallTarget(target);
+  if (target === "mobile") {
+    // Opening access is not consent to summon the keyboard. Let the visitor choose email.
+    details.scrollIntoView({ block: "center", behavior: "instant" });
+    afterInstallShows(target, () => details.querySelector<HTMLElement>("[data-email-invite] > summary")?.focus({ preventScroll: true }));
+    return;
+  }
+  // Once the island shows the target's panel, its copy control takes focus.
+  afterInstallShows(target, () => details.querySelector<HTMLElement>(`#install-${target}-copy-button`)?.focus());
 }

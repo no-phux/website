@@ -1,0 +1,13 @@
+/* Generated from Fluid Functionalism 200b4534. MIT, copyright 2026 Micka Touillaud. */
+:root,
+.light {
+  --info: light-dark(#3b82f6, #93c5fd);
+  --success: light-dark(#22c55e, #86efac);
+  --warning: light-dark(#f59e0b, #fcd34d);
+}
+
+.dark {
+  --info: #93c5fd;
+  --success: #86efac;
+  --warning: #fcd34d;
+}

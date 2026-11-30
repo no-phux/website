@@ -3,9 +3,14 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import DemoCard from "../../components/DemoCard.astro";
 import { getDemos } from "../../lib/demos";
 import { SITE, docsHref } from "../../lib/site";
+import { linkButtons } from "../../ui/fluid";
 
 const [latest, ...earlier] = await getDemos();
 const title = `${SITE.name} — Demos`;
+const emptyActions = await linkButtons([
+  { href: "/embed", label: "Try phux" },
+  { href: docsHref("/getting-started"), label: "Read the quickstart", variant: "tertiary" },
+]);
 const description = "See phux in action. Short recordings of real terminal workflows, with written walkthroughs you can follow at your own pace.";
 ---
 
@@ -34,10 +39,7 @@ const description = "See phux in action. Short recordings of real terminal workf
       <section class="empty" aria-labelledby="no-demos">
         <h2 id="no-demos">No recordings published yet.</h2>
         <p>While the library is empty, you can try phux in your browser or follow the quickstart in your own terminal.</p>
-        <div class="empty-links">
-          <a class="cta" href="/embed">Try phux</a>
-          <a class="cta ghost" href={docsHref("/getting-started")}>Read the quickstart</a>
-        </div>
+        <div class="empty-links"><Fragment set:html={emptyActions} /></div>
       </section>
     )}
     <p class="follow"><a href="https://x.com/phall249" target="_blank" rel="me noopener">@phall249 on X</a></p>
@@ -63,7 +65,6 @@ const description = "See phux in action. Short recordings of real terminal workf
     font-size: clamp(36px, 5vw, 52px);
     font-weight: 600;
     line-height: 1.15;
-    letter-spacing: -0.04em;
   }
   .lede {
     margin: 0;
@@ -88,7 +89,6 @@ const description = "See phux in action. Short recordings of real terminal workf
     margin: 0 0 20px;
     font-size: var(--phux-type-title-size);
     font-weight: 600;
-    letter-spacing: -0.02em;
   }
   .demo-grid {
     display: grid;

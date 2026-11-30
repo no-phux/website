@@ -1,11 +1,11 @@
 ---
 import "../styles/global.css";
 import Head from "../components/Head.astro";
-import GitHubBadge from "../components/GitHubBadge.astro";
 import Consent from "../components/Consent.astro";
 import { SITE, NAV, docsHref } from "../lib/site";
 import brand from "../../brand.lock.json";
 import { Wordmark } from "../components/Wordmark";
+import { renderSiteNav } from "../ui/server";
 
 interface Props {
   title?: string;
@@ -25,6 +25,19 @@ const path = Astro.url.pathname;
 const navigation = minimal ? [
   { href: docsHref("/overview"), label: "Docs" },
 ] : NAV;
+const isExternal = (item: (typeof navigation)[number]) => "external" in item && item.external;
+// The links are an Effect UI island (src/ui/islands/site-nav.ts): Fluid's
+// gliding hover over real anchors. The landing adds the GitHub source link.
+const navLinks = [
+  ...navigation.map((item) => ({
+    href: item.href,
+    label: item.label,
+    external: isExternal(item),
+    current: !isExternal(item) && path.startsWith(item.href),
+  })),
+  ...(minimal ? [{ href: SITE.github, label: "GitHub", ariaLabel: "GitHub — phux source code", external: true, current: false, github: true }] : []),
+];
+const nav = await renderSiteNav({ links: navLinks });
 ---
 
 <!doctype html>
@@ -39,26 +52,7 @@ const navigation = minimal ? [
     <header class="site-frame">
       <nav class="nav" aria-label="Primary navigation">
         <a class="brand" href="/" aria-label={SITE.name}>{minimal ? <span class="home-wordmark"><picture><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img src={`/brand/images/mark.svg?v=${brand.version}`} width="42" height="42" alt="" /></picture><Wordmark decorative /></span> : <><img class="brand-fox" src={`/favicon.svg?v=${brand.version}`} alt="" width="32" height="32" /><Wordmark decorative /></>}</a>
-        <div class="links">
-          {
-            navigation.map((item) => (
-              <a
-                href={item.href}
-                aria-current={
-                  !("external" in item && item.external) && path.startsWith(item.href)
-                    ? "page"
-                    : undefined
-                }
-                {...("external" in item && item.external
-                  ? { target: "_blank", rel: "noopener" }
-                  : {})}
-              >
-                {item.label}
-              </a>
-            ))
-          }
-          {minimal && <GitHubBadge quiet />}
-        </div>
+        <div class="links"><Fragment set:html={nav} /></div>
       </nav>
     </header>
 
@@ -119,6 +113,7 @@ const navigation = minimal ? [
       <p class="foot-end">© 2026 no-phux</p></>}
     </footer>
     <Consent />
+    <script>import "../ui/client.ts";</script>
   </body>
 </html>
 
@@ -133,8 +128,6 @@ const navigation = minimal ? [
   }
   :global(html[data-home]) body { background: radial-gradient(ellipse 1000px 600px at 85% 0%, var(--phux-wash-hover), transparent 70%), var(--color-bg); }
   :global(html[data-home]) .nav { height: 82px; border-bottom: var(--phux-space-hairline) solid var(--phux-border-muted); }
-  :global(html[data-home]) .nav .links { gap: 30px; }
-  :global(html[data-home]) .nav .links a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--phux-space-touch-min); min-height: var(--phux-space-touch-min); }
   .home-wordmark { display: inline-flex; align-items: center; gap: var(--phux-space-s2); color: var(--color-fg); font-size: var(--phux-type-display-size); font-weight: var(--phux-weight-semibold); letter-spacing: -.05em; }
   .home-wordmark picture, .home-wordmark img { display: block; width: 42px; height: 42px; }
   .quiet-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--phux-space-s3) var(--phux-space-s6); border-top: var(--phux-space-hairline) solid var(--color-rule); padding-block: var(--phux-space-s5) var(--phux-space-s8); color: var(--color-dim); font-size: var(--phux-type-caption-size); }
@@ -142,7 +135,7 @@ const navigation = minimal ? [
   .quiet-foot a, .quiet-foot .privacy-choices { display: inline-flex; align-items: center; min-height: var(--phux-space-touch-min); }
   @media (max-width: 560px) {
     :global(html[data-home]) .nav { flex-wrap: nowrap; gap: var(--phux-space-s4); }
-    :global(html[data-home]) .nav .links { flex-basis: auto; flex-wrap: nowrap; margin-inline-start: auto; gap: var(--phux-space-s3); }
+    :global(html[data-home]) .nav .links { flex-basis: auto; margin-inline-start: auto; }
   }
   /* Keep the full primary navigation readable and reachable on small screens. */
   @media (max-width: 560px) {
@@ -154,19 +147,13 @@ const navigation = minimal ? [
     }
     .nav .links {
       flex-basis: 100%;
-      flex-wrap: wrap;
-      gap: 0 14px;
-      margin-inline-start: 0;
+      margin-inline-start: calc(-1 * var(--phux-space-s3));
+      overflow-x: auto;
     }
-    .nav .brand,
-    .nav .links a {
+    .nav .brand {
       display: inline-flex;
       align-items: center;
       min-height: var(--phux-space-touch-min);
-      padding-inline: 0;
-    }
-    .nav .links a {
-      font-size: var(--phux-type-body-size);
     }
   }
 </style>

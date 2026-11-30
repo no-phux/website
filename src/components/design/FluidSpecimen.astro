@@ -1,0 +1,33 @@
+---
+// /_design: Fluid Effect UI on the phux tokens (src/styles/fluid-theme.css),
+// server-rendered by Effect UI; the copy control is an island.
+import { badges, dataTable, fieldInput, linkButtons, submitButton } from "../../ui/fluid";
+import { renderCopyCommand } from "../../ui/server";
+
+const fluidButtons = await linkButtons([
+  { href: "#fluid", label: "Primary" },
+  { href: "#fluid", label: "Secondary", variant: "secondary" },
+  { href: "#fluid", label: "Tertiary", variant: "tertiary" },
+  { href: "#fluid", label: "Ghost", variant: "ghost" },
+]);
+const fluidBadges = await badges(["Claude Code", "Codex", "any CLI agent"]);
+const fluidField = await fieldInput({ id: "design-field", name: "specimen", type: "text", placeholder: "Fluid field", ariaLabel: "Fluid field specimen" });
+const fluidSubmit = await submitButton({ label: "Submit", variant: "secondary" });
+const fluidCopy = await renderCopyCommand({ id: "design-copy", value: "curl -fsSL https://phux.sh/install | sh", accessibleLabel: "Copy install command" });
+const fluidTable = await dataTable({ label: "Fluid table specimen", columns: ["Role", "Fluid", "phux token"], rows: [["Display", "28/34", "type.display"], ["Title", "16/22", "type.lead size"], ["Body", "13/20", "type.label size"], ["Caption", "12/16", "type.caption"]], rowHeaders: true });
+
+---
+
+<section aria-labelledby="fluid">
+      <h2 id="fluid">Fluid Effect UI</h2>
+      <p class="note">Fluid's components, server-rendered by Effect UI, on the phux tokens: buttons, badges, a field, the copy control (an island) and a table on the third surface.</p>
+      <Fragment set:html={fluidButtons} />
+      <p><Fragment set:html={fluidBadges} /></p>
+      <form class="fluid-form" onsubmit="return false"><Fragment set:html={fluidField} /><Fragment set:html={fluidSubmit} /></form>
+      <Fragment set:html={fluidCopy} />
+      <Fragment set:html={fluidTable} />
+</section>
+
+<style>
+  .fluid-form { display: flex; gap: var(--phux-space-s2); max-width: 28rem; margin-block: var(--phux-space-s4); }
+</style>

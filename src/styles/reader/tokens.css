@@ -5,6 +5,9 @@
    src/styles/brand-tokens.css; radius, space, motion and status are shared.
    This file only names them for the reader stylesheets and maps Fumadocs'
    --color-fd-* onto them. The .dark/.light class on <html> picks the mode.
+   Surfaces, shadows, hover and the Fumadocs palette read Fluid's variables
+   (src/styles/fluid-theme.css), which the reader's phux tokens feed, so the
+   docs share Fluid's surface ladder with the rest of the site.
    Specs: DESIGN_SYSTEM.md, "Documentation reader".
    ────────────────────────────────────────────────────────────────────────── */
 
@@ -23,16 +26,16 @@ html[data-design="reader"] {
   --color-faint: var(--phux-border-strong); /* outline branches */
   --color-rule: var(--phux-border-base);
   --color-rule-faint: var(--phux-border-muted);
-  --color-wash: var(--phux-wash-hover);
+  --color-wash: var(--hover); /* Fluid hover */
   --color-bg-soft: var(--phux-layer-sidebar);
-  --color-surface: var(--phux-layer-raised); /* code, tables, dialogs */
-  --color-surface-raised: var(--phux-layer-overlay);
+  --color-surface: var(--surface-3); /* Fluid surface 3: code, tables, dialogs */
+  --color-surface-raised: var(--surface-4);
   --color-accent: var(--phux-accent-accent);
   --color-accent-text: var(--phux-accent-accent-text);
   --color-accent-soft: var(--phux-selection-bg);
   --color-cyan: var(--color-accent);
-  --shadow-surface: var(--phux-elevation-raised);
-  --shadow-dialog: var(--phux-elevation-overlay);
+  --shadow-surface: var(--shadow-3); /* Fluid shadow ladder */
+  --shadow-dialog: var(--shadow-8);
 
   --radius-sm: var(--phux-radius-xs);
   --radius-md: var(--phux-radius-sm);
@@ -42,23 +45,23 @@ html[data-design="reader"] {
   --reading-width: 38rem;
   --sidebar-width: 16.5rem;
 
-  --color-fd-background: var(--color-bg);
-  --color-fd-foreground: var(--color-fg);
-  --color-fd-muted: var(--color-bg-soft);
-  --color-fd-muted-foreground: var(--color-subtle);
+  --color-fd-background: var(--background);
+  --color-fd-foreground: var(--foreground);
+  --color-fd-muted: var(--muted);
+  --color-fd-muted-foreground: var(--muted-foreground);
   --color-fd-popover: var(--color-surface);
   --color-fd-popover-foreground: var(--color-fg);
   --color-fd-card: var(--color-surface);
   --color-fd-card-foreground: var(--color-fg);
-  --color-fd-border: var(--color-rule);
+  --color-fd-border: var(--border);
   --color-fd-input: var(--phux-border-control);
   --color-fd-primary: var(--color-accent);
   --color-fd-primary-foreground: var(--phux-accent-on-accent);
-  --color-fd-accent: var(--color-wash);
+  --color-fd-accent: var(--hover);
   --color-fd-accent-foreground: var(--color-fg);
   --color-fd-secondary: var(--color-bg-soft);
   --color-fd-secondary-foreground: var(--color-fg);
-  --color-fd-ring: var(--phux-border-focus);
+  --color-fd-ring: var(--focus-ring);
   --color-fd-overlay: var(--phux-layer-scrim);
 }
 

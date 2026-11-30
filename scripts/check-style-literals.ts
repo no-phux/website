@@ -22,6 +22,11 @@ export const OWNER_PATHS = new Set(["src/styles/brand-tokens.css", "src/styles/r
 export const ART_HEADER = "style-literals: illustration";
 export const ART_ROOTS = ["src/components/motion/", "src/components/prototype/vgpu/", "src/components/fox/"];
 
+/** Third-party sources copied verbatim from their registries (the Fluid Effect UI
+ *  components in src/vendor/effect-ui/). Their values are the upstream contract;
+ *  the site recolours them through src/styles/fluid-theme.css, never by editing them. */
+export const VENDOR_ROOTS = ["src/vendor/"];
+
 type Rule = { name: string; pattern: RegExp; css?: true };
 
 /** Physical inline properties only make sense in stylesheets and Astro styles. Custom
@@ -42,6 +47,10 @@ const DURATION = /(?<![\w.-])[0-9]*\.?[0-9]+m?s\b/g;
 
 export function isOwner(path: string): boolean {
   return OWNER_PATHS.has(path);
+}
+
+export function isVendored(path: string): boolean {
+  return VENDOR_ROOTS.some((root) => path.startsWith(root));
 }
 
 export function isArt(path: string, source: string): boolean {
@@ -82,11 +91,11 @@ function* walk(root: string, dir: string): Generator<string> {
   }
 }
 
-/** Per-file literal counts under `src/`, skipping owner and illustration files. */
+/** Per-file literal counts under `src/`, skipping owner, vendored and illustration files. */
 export function scan(root: string): Counts {
   const counts: Counts = {};
   for (const path of walk(root, "src")) {
-    if (isOwner(path)) continue;
+    if (isOwner(path) || isVendored(path)) continue;
     const source = readFileSync(join(root, path), "utf8");
     if (isArt(path, source)) continue;
     const count = countLiterals(path, source);

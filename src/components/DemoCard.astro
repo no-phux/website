@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { demoDate, demoDuration } from "../lib/demos";
+import { badge } from "../ui/fluid";
 
 interface Props {
   demo: CollectionEntry<"demos">;
@@ -9,6 +10,8 @@ interface Props {
 
 const { demo, featured = false } = Astro.props;
 const Heading = featured ? "h2" : "h3";
+const duration = demoDuration(demo.data.duration);
+const durationBadge = await badge(duration, { ariaLabel: `Duration ${duration}`, className: "tabular-nums" });
 ---
 
 <a class:list={["demo-card", { featured }]} href={`/demos/${demo.id}`}>
@@ -21,9 +24,7 @@ const Heading = featured ? "h2" : "h3";
       loading={featured ? "eager" : "lazy"}
       decoding="async"
     />
-    <span class="duration" aria-label={`Duration ${demoDuration(demo.data.duration)}`}>
-      {demoDuration(demo.data.duration)}
-    </span>
+    <span class="duration"><Fragment set:html={durationBadge} /></span>
   </div>
   <div class="copy">
     {featured && <p class="label">Latest demo</p>}
@@ -43,12 +44,16 @@ const Heading = featured ? "h2" : "h3";
     flex-direction: column;
     height: 100%;
     min-width: 0;
-    border: 1px solid var(--color-rule);
-    background: var(--color-surface);
+    /* A Fluid card: the third surface, lifted one shadow step on hover. */
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--surface-3);
+    box-shadow: var(--shadow-3);
     color: var(--color-fg);
+    transition: box-shadow var(--phux-motion-control-duration) var(--phux-motion-control-easing);
   }
   .demo-card:hover {
-    border-color: var(--color-accent-soft);
+    box-shadow: var(--shadow-5);
   }
   .poster {
     position: relative;
@@ -66,11 +71,6 @@ const Heading = featured ? "h2" : "h3";
     position: absolute;
     bottom: 10px;
     inset-inline-end: 10px;
-    border: 1px solid var(--color-rule);
-    background: var(--color-bg);
-    padding: 2px 8px;
-    font-family: var(--font-code);
-    font-size: var(--phux-type-caption-size);
   }
   .copy {
     display: flex;
@@ -91,7 +91,6 @@ const Heading = featured ? "h2" : "h3";
     font-weight: 600;
     font-size: var(--phux-type-title-size);
     line-height: 1.3;
-    letter-spacing: -0.025em;
   }
   h2 {
     font-size: clamp(24px, 3vw, 32px);
