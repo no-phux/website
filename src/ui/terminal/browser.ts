@@ -1,13 +1,20 @@
 /**
  * The hosted terminal's browser side outside the session itself: sign-in and
  * sign-out over `/auth/*`, warming the client, telling an embedding parent
- * what changed, and watching the page's OAuth return.
+ * what changed, handing it the keyboard back or taking it on engage, and
+ * watching the page's OAuth return.
  */
 import { Command } from "@effect/ui";
 import { Effect, Layer, Schema } from "effect";
 import { nativeAuthStartUrl } from "../../components/terminal/auth-start.ts";
 import { warmPhuxTerminal } from "../../components/terminal/core.ts";
-import { postEmbedClose, postEmbedSession, postEmbedStatus } from "../../components/terminal/embed-status.ts";
+import {
+  isEmbedReleaseChord,
+  postEmbedClose,
+  postEmbedRelease,
+  postEmbedSession,
+  postEmbedStatus,
+} from "../../components/terminal/embed-status.ts";
 import { engineMount } from "../engine.ts";
 import { Identity, PhuxTerminalMessage, Provider, SessionView } from "./schema.ts";
 
@@ -149,3 +156,59 @@ export const WatchAuth = engineMount("WatchAuth", { args: {} }, {
   release: (listen) => window.removeEventListener("message", listen),
 });
 
+
+type EmbedWatch = { readonly abort: AbortController; live: boolean };
+
+/** Nothing in the embed holds focus: the parent just focused the iframe. */
+function focusIsIdle(): boolean {
+  const active = document.activeElement;
+  return !active || active === document.body || active === document.documentElement;
+}
+
+/**
+ * The embed's side of its allowed parent's focus handling
+ * (src/components/terminal/embed-status.ts): the release chord posts
+ * `phux:release` instead of reaching the shell, and the parent focusing the
+ * iframe (its "engage") focuses the live terminal when nothing in the embed
+ * holds focus already. Inert outside an iframe or without a parent origin.
+ */
+export const WatchEmbedParent = engineMount(
+  "WatchEmbedParent",
+  { args: { origin: Schema.String, live: Schema.Boolean } },
+  {
+    acquire: (node: HTMLElement, { origin, live }): EmbedWatch => {
+      const watch: EmbedWatch = { abort: new AbortController(), live };
+      if (!origin || window.parent === window) return watch;
+      const signal = watch.abort.signal;
+      // Capture on the window runs before phux-web's keydown on its input.
+      window.addEventListener(
+        "keydown",
+        (event) => {
+          if (!isEmbedReleaseChord(event)) return;
+          if (!postEmbedRelease(window.parent, document.referrer, origin)) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        },
+        { capture: true, signal },
+      );
+      window.addEventListener(
+        "focus",
+        (event) => {
+          if (event.target !== window || !watch.live) return;
+          // A click inside the frame focuses its own target in this same
+          // task; only a bare frame focus (the parent's engage) leaves none.
+          setTimeout(() => {
+            if (signal.aborted || !watch.live || !focusIsIdle()) return;
+            node.querySelector<HTMLCanvasElement>("canvas.pterm-canvas")?.focus({ preventScroll: true });
+          }, 0);
+        },
+        { signal },
+      );
+      return watch;
+    },
+    update: (watch, { live }) => {
+      watch.live = live;
+    },
+    release: (watch) => watch.abort.abort(),
+  },
+);
