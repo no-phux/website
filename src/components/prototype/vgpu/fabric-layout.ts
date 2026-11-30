@@ -2,8 +2,8 @@
 export type Point = { x: number; y: number };
 export type Rect = Point & { w: number; h: number };
 export type Place = Rect;
-export type LayoutHost = { id: string; parentHostId?: string | null };
-export type LayoutSession = { id: string; hostId: string; parentSessionId?: string | null };
+export type LayoutHost = { id: string; parentHostId?: string | null | undefined };
+export type LayoutSession = { id: string; hostId: string; parentSessionId?: string | null | undefined };
 export type WireRoute = { points: Point[]; path: string; start: Point; end: Point };
 export type FabricLayout = {
   width: number; height: number; stacked: boolean; surface: Rect;
@@ -161,7 +161,7 @@ export function fabricGeometryMoved(previous: FabricLayout, next: FabricLayout):
 }
 
 /** Keep fading views in their painted slots; live telemetry always wins over cached objects. */
-export function reserveFabricOrder<T extends { id: string }>(painted: T[], current: T[], departing: T[]): T[] {
+export function reserveFabricOrder<T extends { id: string }>(painted: readonly T[], current: readonly T[], departing: readonly T[]): T[] {
   const values = new Map([...departing, ...current].map(item => [item.id, item]));
   const order = [...new Set([...painted, ...current, ...departing].map(item => item.id))];
   return order.flatMap(id => values.has(id) ? [values.get(id)!] : []);

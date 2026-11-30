@@ -1,7 +1,17 @@
 ---
-import VgpuPrototype from "../../components/prototype/vgpu/VgpuPrototype";
+import { renderVgpuLab } from "../../ui/vgpu/render-lab";
 import { brandToken } from "../../lib/brand-tokens";
+// In the order the lab's modules always loaded them; later sheets win ties.
+import "../../styles/mobile-access.css";
+import "../../components/prototype/vgpu/live/live.css";
+import "../../styles/terminal-surface.css";
+import "../../components/prototype/vgpu/vibe.css";
+// Shared surfaces (live shell, TestFlight link) read the brand tokens.
+import "../../styles/standalone-tokens.css";
+import "../../components/prototype/vgpu/prototype.css";
+import "../../components/prototype/vgpu/lab-states.css";
 // The light lab is a concept with its own art direction and stays dark.
+const lab = renderVgpuLab();
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -14,5 +24,9 @@ import { brandToken } from "../../lib/brand-tokens";
     <link rel="canonical" href="https://phux.sh/concepts/vgpu" />
     <title>phux / concepts in light</title>
   </head>
-  <body><VgpuPrototype client:only="react" /></body>
+  <body>
+    <Fragment set:html={lab} />
+    <!-- The lab's island only: this page (and the homepage frame that shows it) adds no site analytics. -->
+    <script>import { scheduleIslands } from "../../ui/island-loader.ts"; scheduleIslands();</script>
+  </body>
 </html>

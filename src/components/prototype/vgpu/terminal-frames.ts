@@ -1,4 +1,4 @@
-import type { FabricSession } from "./LiveFabric";
+import type { FabricSession } from "./fabric";
 import type { RuntimeState } from "./runtime";
 const dim = '\x1b[38;2;132;163;182m', light = '\x1b[38;2;206;228;239m', blue = '\x1b[38;2;159;204;226m', reset = '\x1b[0m';
 const integer = new Intl.NumberFormat('en', { maximumFractionDigits: 0 });
@@ -30,6 +30,6 @@ export function sceneFrame(state: RuntimeState): string {
   const phase = typeof state.sceneTime === 'number' ? `${state.sceneTime.toFixed(1)}s` : `tick ${numeric(state.ticks)}`;
   return `${light}${terminalText(state.lastCommand || 'scene start')}\r\n${dim}${terminalText(state.color)} / ${numeric(state.speed,true)}× / ${phase}${state.paused?' / paused':''}${reset}`;
 }
-export function snapshotFrame(lines: string[]): string {
+export function snapshotFrame(lines: readonly string[]): string {
   return `${light}${lines.slice(-48).map(terminalText).join('\r\n')}${reset}`;
 }
