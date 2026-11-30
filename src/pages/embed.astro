@@ -2,9 +2,10 @@
 import "../styles/global.css";
 import AuthReturn from "../components/AuthReturn.astro";
 import { renderTerminal } from "../ui/terminal/server";
+import "../ui/terminal/PhuxTerminal.css";
 import GitHubBadge from "../components/GitHubBadge.astro";
 import { wordmarkHtml } from "../ui/wordmark";
-import { SITE } from "../lib/site";
+import { SITE, pageTitle } from "../lib/site";
 import { brandToken } from "../lib/brand-tokens";
 const wordmark = await wordmarkHtml({ decorative: true });
 const terminal = await renderTerminal({
@@ -25,7 +26,8 @@ const terminal = await renderTerminal({
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content={brandToken("houseLight", "--phux-layer-ground")} media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content={brandToken("houseDark", "--phux-layer-ground")} media="(prefers-color-scheme: dark)" />
-    <title>{SITE.name} — hosted terminal</title>
+    <title>{pageTitle("Hosted terminal")}</title>
+    <meta name="description" content="A disposable phux shell in your browser: split panes, try the prefix keys, and see how phux feels before you install it." />
     <AuthReturn />
     <script is:inline>document.documentElement.dataset.embedded = String(window.self !== window.top);</script>
   </head>
@@ -33,7 +35,7 @@ const terminal = await renderTerminal({
     <main>
       <div class="embed-frame" data-configured={String(Boolean(SITE.demoWsUrl))}>
         <nav class="embed-nav" aria-label="Terminal navigation">
-          <a class="embed-brand" href="/" aria-label="PHUX home">← <Fragment set:html={wordmark} /></a>
+          <a class="embed-brand" href="/" aria-label="phux home"><span aria-hidden="true">←</span><Fragment set:html={wordmark} /></a>
           <GitHubBadge />
         </nav>
         <div class="embed-intro"><p>Browser client / disposable workspace</p><h1>Your phux shell.</h1></div>
@@ -59,13 +61,14 @@ const terminal = await renderTerminal({
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     place-items: center;
-    padding: clamp(12px, 3vw, 36px);
+    /* The site's gutter, so a phone's content lines up with every other page. */
+    padding: var(--page-gutter);
     box-sizing: border-box;
   }
-  h1 { margin: 0; font-size: clamp(25px, 4vw, 34px); font-weight: 500; line-height: 1.2; }
+  h1 { margin: 0; font-size: clamp(1.5625rem, 4vw, 2.125rem); font-weight: 500; line-height: 1.2; }
   .embed-frame { width: min(1080px, 100%); min-width: 0; }
   .embed-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; color: var(--phux-text-dim); font-size: var(--phux-type-caption-size); }
-  .embed-brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--phux-text-text); font-size: var(--phux-type-lead-size); font-weight: 600; letter-spacing: -.04em; }
+  .embed-brand { display: inline-flex; align-items: center; gap: var(--phux-space-s2); min-height: 44px; color: var(--phux-text-text); font-size: var(--phux-type-lead-size); font-weight: 600; }
   .embed-brand:hover { color: var(--phux-accent-accent-text); }
   .embed-intro { margin-bottom: 24px; }
   .embed-intro > p { margin: 0 0 10px; color: var(--phux-text-dim); font: var(--phux-type-micro-size) var(--font-code); }

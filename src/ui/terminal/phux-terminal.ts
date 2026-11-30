@@ -47,7 +47,6 @@ import {
   type ErrorCategory,
   type Mode,
 } from "./schema.ts";
-import "./PhuxTerminal.css";
 
 export { phuxTerminalProps, PhuxTerminalProps } from "./schema.ts";
 export { phuxTerminalBrowserLayer } from "./browser.ts";
@@ -248,6 +247,7 @@ export const PhuxTerminalNoDeps = PhuxTerminalDef.make({
           backend: model.session?.backend,
           timeLeft: model.secondsLeft === null ? null : formatTime(model.secondsLeft),
           hasActions: h.props.hasActions,
+          configured: h.props.wsUrl !== "",
           children: [
             TerminalInfo(h, {
               native,

@@ -68,7 +68,7 @@
   animation: terminal-enter var(--phux-motion-pop-duration) var(--phux-motion-pop-easing) both;
 }
 .pterm-unlock, .pterm-retry { width: min(440px, 100%); text-align: center; }
-.pterm-unlock h2 { margin: 0 0 12px; font-size: clamp(20px, 3vw, 28px); font-weight: 600; letter-spacing: -0.035em; color: var(--terminal-fg); }
+.pterm-unlock h2 { margin: 0 0 12px; font-size: clamp(var(--phux-type-title-size), 3vw, var(--phux-type-display-size)); font-weight: 600; letter-spacing: -0.035em; color: var(--terminal-fg); }
 .pterm-unlock p, .pterm-retry p { margin: 0; color: var(--terminal-muted); line-height: 1.65; }
 .pterm-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 24px; }
 .pterm-overlay > .pterm-actions { margin: 0; grid-template-columns: 1fr; }

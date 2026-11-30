@@ -98,6 +98,13 @@ describe("terminal presentation", () => {
     expect(html).toContain("Live demo is not configured.");
     expect(html).not.toContain("<button");
   });
+  test("an unconfigured demo's status reads Unavailable, never Ready", async () => {
+    const header = (configured: boolean) =>
+      renderStatic("Header", (h) => TerminalHeader(h, { phase: "idle", timeLeft: null, configured }));
+    expect(await header(false)).toContain(">Unavailable<");
+    expect(await header(false)).not.toContain(">Ready<");
+    expect(await header(true)).toContain(">Ready<");
+  });
   test("native sign-in keeps both providers, edge escape and limitations", async () => {
     const html = await overlayHtml({ phase: "unlock", native: true, authMessage: "Sign-in failed safely." });
     for (const text of ["Continue with GitHub", "Continue with Google", "Use instant edge shell", "five minutes", "network is blocked", 'role="alert"'])

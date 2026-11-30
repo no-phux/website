@@ -8,6 +8,7 @@
 import type { View } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
 import type { SessionBackend } from "../../components/terminal/core.ts";
+import { engineMount } from "../engine.ts";
 import { Wordmark } from "../wordmark.ts";
 
 export type TerminalPhase = "idle" | "checking" | "unlock" | "connecting" | "live" | "closed" | "error";
@@ -35,6 +36,8 @@ export function TerminalHeader<M, C extends View.Children<M> = []>(
     readonly timeLeft: string | null;
     /** Host actions (the hero's runtime switch) replace the backend label. */
     readonly hasActions?: boolean | undefined;
+    /** False when the site has no demo endpoint: idle then reads "Unavailable", not "Ready". */
+    readonly configured?: boolean | undefined;
     readonly children?: C | undefined;
   },
 ) {
@@ -42,7 +45,10 @@ export function TerminalHeader<M, C extends View.Children<M> = []>(
     .class("pterm-head")
     .children(
       h.span.class("pterm-mark").children(Wordmark(h)),
-      h.span.class("pterm-state").attr("aria-live", "polite").children(phaseLabels[options.phase]),
+      h.span
+        .class("pterm-state")
+        .attr("aria-live", "polite")
+        .children(options.configured === false && options.phase === "idle" ? "Unavailable" : phaseLabels[options.phase]),
       h.span.class("pterm-head-spacer"),
       !options.hasActions && options.backend && h.span.children(options.backend === "native" ? "Linux" : "Demo"),
       options.timeLeft !== null && h.span.class("pterm-timer").attr("title", "Session time remaining").children(options.timeLeft),
@@ -220,6 +226,35 @@ export function SessionControls<M>(
     );
 }
 
+/**
+ * The Info disclosure behaves like the popover it looks like: Escape closes it
+ * and returns focus to its summary, and a press outside it closes it.
+ */
+export const DismissDisclosure = engineMount(
+  "DismissDisclosure",
+  { args: {} },
+  {
+    acquire: (details: HTMLDetailsElement) => {
+      const onKey = (event: KeyboardEvent) => {
+        if (event.key !== "Escape" || !details.open) return;
+        event.preventDefault();
+        details.open = false;
+        details.querySelector("summary")?.focus();
+      };
+      const onPointer = (event: PointerEvent) => {
+        if (details.open && !details.contains(event.target as Node | null)) details.open = false;
+      };
+      details.addEventListener("keydown", onKey);
+      document.addEventListener("pointerdown", onPointer);
+      return () => {
+        details.removeEventListener("keydown", onKey);
+        document.removeEventListener("pointerdown", onPointer);
+      };
+    },
+    release: (stop) => stop(),
+  },
+);
+
 const shortcut = <M>(h: Html.H<M>, key: string, label: string) =>
   h.span.children(h.kbd.children("Ctrl+a"), " ", h.kbd.children(key), ` ${label}`);
 
@@ -238,6 +273,7 @@ export function TerminalInfo<M, C extends View.Children<M> = []>(
   const runtime = o.backend ?? (o.native ? "native" : "edge");
   return h.details
     .class("pterm-info")
+    .onMount(DismissDisclosure({}))
     .children(
       h.summary.attr("aria-label", "Info & shortcuts").children("Info"),
       h.div

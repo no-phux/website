@@ -34,7 +34,7 @@
 .tour-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .tour-edges.is-narrow { display: none; }
 .tour-edge path { fill: none; stroke: var(--terminal-dim); stroke-width: 1.25; transition: stroke var(--tour-response) ease, opacity var(--tour-response) ease; }
-.tour-edge text { fill: var(--terminal-muted); font: 9px var(--font-reading); text-anchor: middle; transition: opacity var(--tour-response) ease; }
+.tour-edge text { fill: var(--terminal-muted); font: 0.5625rem var(--font-reading); text-anchor: middle; transition: opacity var(--tour-response) ease; }
 .tour-edge[data-view="attached"] path { stroke: var(--tour-accent); stroke-opacity: 0.55; }
 .tour-edge[data-view="detached"] path { stroke-dasharray: 3 4; opacity: 0.6; }
 .tour-edge[data-view="off"] path { stroke-dasharray: 2 5; opacity: 0.25; }
@@ -42,7 +42,7 @@
 .tour-edge[data-edge="devbox"][data-view="off"] { opacity: 0; }
 .tour-signal circle { fill: var(--tour-accent); }
 .tour-signal .tour-signal-halo { fill: var(--tour-accent); opacity: 0.25; }
-.tour-signal text { fill: var(--terminal-fg); font: 600 10px var(--font-code); text-anchor: middle; paint-order: stroke; stroke: var(--terminal-bg); stroke-width: 3px; }
+.tour-signal text { fill: var(--terminal-fg); font: 600 0.625rem var(--font-code); text-anchor: middle; paint-order: stroke; stroke: var(--terminal-bg); stroke-width: 3px; }
 
 .tour-node {
   position: absolute;
@@ -184,7 +184,7 @@
 .tour-chapters { display: flex; gap: 2px; padding: 2px; border: 0; border-radius: var(--phux-radius-sm); }
 .tour-chapters button, .tour-play {
   position: relative;
-  min-height: 40px;
+  min-height: var(--phux-space-touch-min);
   border: 1px solid transparent;
   border-radius: var(--phux-radius-sm);
   background: transparent;
@@ -207,7 +207,7 @@
 .tour-chapters button:hover, .tour-play:hover { color: var(--terminal-fg); background: transparent; }
 .tour-chapters button[aria-pressed="true"] { color: var(--terminal-fg); background: transparent; border-color: transparent; }
 .tour-chapters button:focus-visible, .tour-play:focus-visible { outline: var(--phux-focus-ring-width) solid var(--terminal-focus); outline-offset: calc(-1 * var(--phux-focus-ring-width)); }
-.tour-play { display: grid; place-items: center; width: 40px; padding: 0; border-color: transparent; }
+.tour-play { display: grid; place-items: center; width: var(--phux-space-touch-min); min-width: var(--phux-space-touch-min); padding: 0; border-color: transparent; }
 .tour-play svg { width: 14px; height: 14px; fill: currentColor; }
 
 .tour-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
