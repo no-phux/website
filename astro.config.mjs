@@ -89,8 +89,9 @@ export default defineConfig({
   // worker's `<path>.md` aliases (host/docs-redirects.ts).
   redirects: docsRedirects(compare !== null),
   // The hero is a React island (<HeroDemo client:load />); it loads
-  // the terminal on demand. Docs chrome is <Docs client:load />. Host
-  // split (phux.sh vs docs.phux.sh) is the site worker in host/index.ts.
+  // the terminal on demand. The docs chrome is Effect UI
+  // (src/components/docs/Reader.astro). Host split (phux.sh vs
+  // docs.phux.sh) is the site worker in host/index.ts.
   integrations: [
     react(),
     mdx({ extendMarkdownConfig: true, syntaxHighlight: false }),

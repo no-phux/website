@@ -1,57 +1,57 @@
 /* ── Narrow screens: top bar plus a navigation drawer ───────────────────── */
 
+/* ui-kit's Dialog puts the drawer in the top layer, locks the page's scroll
+   and keeps focus inside; the backdrop and the panel are fixed layers. The
+   <dialog> itself spans the viewport (the kit draws it with no box), so the
+   labelled dialog is what is on screen; a press on it outside the panel
+   still closes the drawer. */
 .reader-drawer {
+  width: 100% !important;
+  height: 100% !important;
+}
+.reader-drawer-backdrop {
   position: fixed;
   inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-fg);
-  font: inherit;
-}
-.reader-drawer::backdrop {
-  background: var(--color-fd-overlay);
-}
-html:has(.reader-drawer[open]) {
-  overflow: hidden;
+  background: var(--color-scrim);
 }
 .reader-drawer-panel {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
   width: min(20rem, 86vw);
-  height: 100%;
+  height: 100dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.5rem 1rem 2.5rem 1.25rem;
   border-inline-end: 1px solid var(--color-rule);
   background: var(--color-bg);
   box-shadow: var(--shadow-dialog);
+  color: var(--color-fg);
+  font: inherit;
+  outline: none;
 }
 .reader-drawer-head {
   display: flex;
   justify-content: flex-end;
   margin-inline-end: -0.5rem;
 }
-.reader-drawer :where(.reader-nav-link, .reader-outline-link, .reader-icon-button, .reader-sidebar-foot a, .reader-theme select) {
+.reader-drawer-panel :where(.reader-nav-link, .reader-outline-link, .reader-icon-button, .reader-sidebar-foot a, .reader-theme select) {
   display: flex;
   align-items: center;
   min-height: 44px;
   padding-block: 0;
 }
-.reader-drawer .reader-icon-button {
+.reader-drawer-panel .reader-icon-button {
   justify-content: center;
   width: 44px;
 }
-.reader-drawer .reader-outline li::before {
+.reader-drawer-panel .reader-outline li::before {
   top: 0;
 }
-.reader-drawer .reader-outline li:last-child::before {
+.reader-drawer-panel .reader-outline li:last-child::before {
   height: 22px;
 }
-.reader-drawer .reader-outline li::after {
+.reader-drawer-panel .reader-outline li::after {
   top: 22px;
 }
 

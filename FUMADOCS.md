@@ -108,6 +108,40 @@ Navigation `meta.json` is one flat root list generated from the catalog by
 `scripts/docs-output.ts` (separators per group, `...reference` extracted in
 place), so there are no virtual folders and every URL is unchanged.
 
+### 5b. Effect UI reader, no React (2026-11-30)
+
+The reader no longer uses `fumadocs-ui` or React. Fumadocs' `loader` (in
+`fumadocs-core/source`) imports React, so it went too; what stays of Fumadocs
+is React-free: the markdown plugins (`rehypeCode`, `remarkHeading`,
+`structure`), the page-tree helpers (`findNeighbour`, `flattenTree`,
+`findPath`), the search server's `initAdvancedSearch` export, and the static
+search client (`orama-static`).
+
+- **Page tree.** `src/lib/docs-tree.ts` builds the tree from the pages and
+  their `meta.json` with the rules the docs use (separators, `...folder`,
+  `...`, `!name`, folder indexes), in Fumadocs' `Root` shape. It matches the
+  old loader's tree exactly; `src/lib/source.ts` feeds it from the content
+  collections and `scripts/build-search.mjs` from the synced files, so
+  `api/search.json` is byte-identical to the loader's.
+- **Chrome.** `src/components/docs/Reader.astro` renders the article, header
+  and footer as static HTML around three Effect UI islands
+  (`src/ui/islands/docs/`, rendered by `src/ui/docs/render.ts`):
+  `DocsReader` (top bar, sidebar with the scroll-spied outline, Light/Dark/
+  System theme, the navigation drawer as ui-kit's `Dialog`, and search in
+  Fluid's `CommandMenuDialog`), `DocsPageActions` (copy as Markdown, view
+  Markdown, view source) and `DocsCodeCopy` (copy controls on the static code
+  blocks). The overview's agent handoff is `DocsAgentStart`; the rest of the
+  overview is static (`src/ui/docs/views.ts`).
+- **Loading.** `DocsPageActions` starts at once (a press must never land
+  before it listens); the reader, code copy and agent handoff start when the
+  browser is idle. `src/components/docs/reader-keys.ts` (no Effect code) hears
+  `/`, ⌘K/Ctrl-K and the search and menu buttons from first paint, and starts
+  the reader at once for them; a request made while it loads is kept
+  (`reader-events.ts`) and opens search or the drawer exactly once.
+- **Focus.** The search and menu buttons are ui-kit `DialogTrigger`s, so
+  closing a dialog returns focus to the button that opened it in every
+  browser (WebKit included, which never focuses a clicked button).
+
 ### 6. Housekeeping
 
 `src/lib/docs.ts` and `src/layouts/DocsLayout.astro` are deleted (their job is

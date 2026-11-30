@@ -9,9 +9,6 @@
 @import "./terminal-surface.css";
 @import "./mobile-access.css";
 
-/* Fumadocs primitives. Reader-only tokens below leave marketing unchanged. */
-@import "fumadocs-ui/css/neutral.css";
-@import "fumadocs-ui/css/preset.css";
 /* The documentation reader: tokens, shell, prose and search, scoped to data-design="reader". */
 @import "./reader.css";
 

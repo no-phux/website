@@ -3,7 +3,7 @@
 // engines already cite. The source of the numbers is docs/compare.md.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Docs } from "../components/docs/Docs";
+import Reader from "../components/docs/Reader.astro";
 import Layout from "../components/docs/layout.astro";
 import { source } from "../lib/source";
 import { SITE, pageTitle } from "../lib/site";
@@ -27,21 +27,19 @@ const title = pageTitle("Performance");
 ---
 
 <Layout title={title} description={PERFORMANCE_DESCRIPTION} origin={SITE.docsUrl} markdown="/performance.md">
-  <Docs
+  <Reader
     tree={source.getPageTree()}
     pathname="/performance"
-    params={Astro.params}
     sourceUrl={performanceSource(revision)}
     title="Performance"
     summary={PERFORMANCE_DESCRIPTION}
     description={PERFORMANCE_DESCRIPTION}
     stability="stable"
     protocolVersion=""
-    client:load
   >
     {paragraphs.length
       ? paragraphs.map((paragraph) => <p set:html={inlineMarkdown(paragraph)} />)
       : <p>Measurements are published with the comparison.</p>}
     <p><a href="/compare">phux vs tmux, Herdr, and cmux</a></p>
-  </Docs>
+  </Reader>
 </Layout>

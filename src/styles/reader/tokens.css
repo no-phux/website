@@ -3,11 +3,10 @@
    tokens: paper and ink with one warm accent, verified by phux
    (variants.reader). Its colours and the 15/1.6 lead come from
    src/styles/brand-tokens.css; radius, space, motion and status are shared.
-   This file only names them for the reader stylesheets and maps Fumadocs'
-   --color-fd-* onto them. The .dark/.light class on <html> picks the mode.
-   Surfaces, shadows, hover and the Fumadocs palette read Fluid's variables
-   (src/styles/fluid-theme.css), which the reader's phux tokens feed, so the
-   docs share Fluid's surface ladder with the rest of the site.
+   This file only names them for the reader stylesheets. The .dark/.light
+   class on <html> picks the mode. Surfaces, shadows and hover read Fluid's
+   variables (src/styles/fluid-theme.css), which the reader's phux tokens
+   feed, so the docs share Fluid's surface ladder with the rest of the site.
    Specs: DESIGN_SYSTEM.md, "Documentation reader".
    ────────────────────────────────────────────────────────────────────────── */
 
@@ -45,24 +44,7 @@ html[data-design="reader"] {
   --reading-width: 38rem;
   --sidebar-width: 16.5rem;
 
-  --color-fd-background: var(--background);
-  --color-fd-foreground: var(--foreground);
-  --color-fd-muted: var(--muted);
-  --color-fd-muted-foreground: var(--muted-foreground);
-  --color-fd-popover: var(--color-surface);
-  --color-fd-popover-foreground: var(--color-fg);
-  --color-fd-card: var(--color-surface);
-  --color-fd-card-foreground: var(--color-fg);
-  --color-fd-border: var(--border);
-  --color-fd-input: var(--phux-border-control);
-  --color-fd-primary: var(--color-accent);
-  --color-fd-primary-foreground: var(--phux-accent-on-accent);
-  --color-fd-accent: var(--hover);
-  --color-fd-accent-foreground: var(--color-fg);
-  --color-fd-secondary: var(--color-bg-soft);
-  --color-fd-secondary-foreground: var(--color-fg);
-  --color-fd-ring: var(--focus-ring);
-  --color-fd-overlay: var(--phux-layer-scrim);
+  --color-scrim: var(--phux-layer-scrim);
 }
 
 html[data-design="reader"] body {
