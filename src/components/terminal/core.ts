@@ -2,8 +2,8 @@
 //
 // Wraps the real phux-web wasm client (src/lib/phux-web, built from phux's
 // clients/phux-web — the real wire codec + embedded libghostty-vt engine). No
-// React in here, so a web component or any framework can drive it too. The
-// React wrapper lives in ../PhuxTerminal.tsx.
+// UI framework in here: the Effect UI terminal (src/ui/terminal/phux-terminal.ts)
+// drives it from an engine mount, and the vgpu prototype drives it directly.
 
 import type * as TerminalModule from "../../lib/phux-web/phux_web.js";
 import {

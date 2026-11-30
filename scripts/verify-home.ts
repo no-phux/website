@@ -77,7 +77,7 @@ try {
   await page.locator("#connection-details > summary").click();
   const entry = page.getByRole("link", { name: "Open demo", exact: true });
   await page.locator(".tour").scrollIntoViewIfNeeded();
-  await page.locator("astro-island:not([ssr]) .tour-entry").waitFor();
+  await page.locator(".tour[data-started] .tour-entry").waitFor();
   assert.equal(await page.locator(".tour").getAttribute("data-pace"), "quick", "opens with the quick lap");
   await page.getByRole("button", { name: "Pause tour" }).click();
   const pausedProgress = await page.locator('.tour-chapters button[aria-pressed="true"]').getAttribute("style");

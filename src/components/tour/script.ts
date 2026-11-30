@@ -11,7 +11,7 @@ export type PaneId = "shell" | "build" | "claude" | "train";
 export type Status = "needs_you" | "failed" | "done" | "working" | "idle";
 export type View = "off" | "attached" | "detached";
 export type Tone = "cmd" | "dim" | "ok" | "fail" | "ask" | "agent";
-export type Line = { text: string; tone?: Tone; typing?: boolean };
+export type Line = { text: string; tone?: Tone | undefined; typing?: boolean };
 export type Pane = { lines: Line[]; status: Status };
 export type Signal = { from: NodeId; to: NodeId; label: string; progress: number };
 

@@ -17,7 +17,7 @@ export async function verifyStaticHome(browser: Browser, base: string) {
   assert.deepEqual(models, [], "reduced motion never downloads the 3D fox");
   await stillPage.locator("#connection-details > summary").click();
   await stillPage.locator(".tour").scrollIntoViewIfNeeded();
-  await stillPage.locator("astro-island:not([ssr]) .tour").waitFor();
+  await stillPage.locator(".tour[data-started]").waitFor();
   assert.equal(await stillPage.locator(".tour-play").count(), 0, "reduced motion does not autoplay");
   assert.equal(await stillPage.locator(".tour").getAttribute("data-playing"), "false");
   assert.ok(await stillPage.locator(".tour-summary").textContent(), "the illustration has a readable explanation");

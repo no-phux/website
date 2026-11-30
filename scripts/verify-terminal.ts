@@ -41,17 +41,22 @@ async function context(scenario = "live", authenticated = false, mobile = false)
   ctx.on("page", (page) => page.on("pageerror", (error) => errors.push(error.message)));
   return ctx;
 }
+/** The landing's tour entry, in the "How your workspace stays connected" disclosure. */
+const entry = (page: Page) => page.getByRole("link", { name: "Open demo", exact: true });
 async function open(page: Page) {
   await page.goto(base);
   assert.equal(await page.evaluate(() => window.__terminalFixture?.starts ?? 0), 0, "idle page allocates nothing");
-  await page.getByRole("link", { name: "Open terminal demo", exact: true }).focus();
+  await page.locator("#connection-details > summary").click();
+  // The tour's island starts once it is on screen; until then the entry is a plain link to /embed.
+  await page.locator(".tour[data-started]").waitFor();
+  await entry(page).focus();
   await page.keyboard.press("Enter");
   await page.locator("dialog[open]").waitFor();
 }
 async function live(page: Page, expectFocus = true) {
   await page.locator('.pterm[data-status="live"]').waitFor();
-  if (expectFocus) assert.ok(await page.locator("canvas").evaluate((canvas) => canvas === document.activeElement), "live terminal receives keyboard focus");
-  assert.ok(await page.locator("canvas").evaluate((canvas) => canvas.getBoundingClientRect().width <= canvas.parentElement!.clientWidth), "measured 9px geometry fits before the first live paint");
+  if (expectFocus) assert.ok(await page.locator(".pterm-canvas").evaluate((canvas) => canvas === document.activeElement), "live terminal receives keyboard focus");
+  assert.ok(await page.locator(".pterm-canvas").evaluate((canvas) => canvas.getBoundingClientRect().width <= canvas.parentElement!.clientWidth), "measured 9px geometry fits before the first live paint");
   assert.equal(await page.locator(".pterm-head").count(), 1, "one terminal header");
 }
 async function widths(page: Page, name: string) {
@@ -60,7 +65,7 @@ async function widths(page: Page, name: string) {
     await page.waitForTimeout(100);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: no page overflow at ${width}`);
     assert.ok(await page.locator(".pterm").evaluate((term) => term.scrollWidth <= term.clientWidth), `${name}: no frame overflow at ${width}`);
-    assert.ok(await page.locator("canvas").evaluate((canvas: HTMLCanvasElement) => Math.abs(canvas.width - canvas.getBoundingClientRect().width) < 1), "canvas stays native-sized, not CSS-scaled");
+    assert.ok(await page.locator(".pterm-canvas").evaluate((canvas: HTMLCanvasElement) => Math.abs(canvas.width - canvas.getBoundingClientRect().width) < 1), "canvas stays native-sized, not CSS-scaled");
     assert.ok(await page.locator(".pterm-head").evaluate((node) => node.getBoundingClientRect().height <= 54), `${name}: single compact header at ${width}`);
     assert.ok(await page.locator(".pterm-pane-controls").evaluate((node) => node.getBoundingClientRect().height <= 54), `${name}: single-row pane toolbar at ${width}`);
     const targets = await page.locator(".pterm-pane-controls button").evaluateAll((nodes) => nodes.map((node) => {
@@ -79,12 +84,13 @@ async function paneControls(page: Page) {
   await page.getByRole("button", { name: "Next pane", exact: true }).click();
   await page.getByRole("button", { name: "Split pane left/right", exact: true }).click();
   await page.locator('canvas[data-phux-pane-count="4"]').waitFor();
-  assert.ok(await page.getByRole("button", { name: "Split pane left/right", exact: true }).isDisabled());
-  assert.ok(await page.getByRole("button", { name: "Split top/bottom", exact: true }).isDisabled());
+  // The toolbar follows the client's pane report on the next render; wait for it rather than racing it.
+  await page.getByRole("button", { name: "Split pane left/right", exact: true }).and(page.locator(":disabled")).waitFor({ timeout: 2_000 });
+  await page.getByRole("button", { name: "Split top/bottom", exact: true }).and(page.locator(":disabled")).waitFor({ timeout: 2_000 });
   await page.getByRole("button", { name: "Close view", exact: true }).click();
   await page.locator('canvas[data-phux-pane-count="3"]').waitFor();
   assert.deepEqual(await page.evaluate(() => window.__terminalFixture?.actions), ["split:vertical", "split:horizontal", "next", "split:vertical", "close-pane"]);
-  assert.ok(await page.locator("canvas").evaluate((canvas) => canvas === document.activeElement), "pane actions return input focus");
+  assert.ok(await page.locator(".pterm-canvas").evaluate((canvas) => canvas === document.activeElement), "pane actions return input focus");
 }
 async function info(page: Page) {
   assert.ok(!(await page.getByRole("complementary", { name: "Session details" }).isVisible()), "details start quiet");
@@ -105,7 +111,7 @@ async function info(page: Page) {
 async function close(page: Page) {
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("dialog[open]").count(), 0);
-  assert.ok(await page.getByRole("link", { name: "Open terminal demo", exact: true }).evaluate((link) => link === document.activeElement), "Escape returns focus to the tour entry");
+  assert.ok(await entry(page).evaluate((link) => link === document.activeElement), "Escape returns focus to the tour entry");
 }
 async function dispose(ctx: BrowserContext) { await ctx.close(); }
 
@@ -115,13 +121,15 @@ try {
   const page = await demo.newPage();
   await open(page);
   await live(page);
-  const colors = await page.locator(".terminal-surface").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
-  assert.ok(colors.every((color) => color === "rgb(11, 11, 13)"), "preview, dialog and shell share one surface");
+  // One surface token (src/styles/terminal-surface.css): the tour preview, the
+  // dialog and the shell resolve the same terminal background.
+  const surfaces = await page.locator(".terminal-surface").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).getPropertyValue("--terminal-bg").trim()));
+  assert.ok(surfaces.length >= 3 && surfaces.every((value) => value !== "" && value === surfaces[0]), `preview, dialog and shell share one surface: ${surfaces.join(" / ")}`);
   await info(page);
   await paneControls(page);
   await widths(page, "terminal");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  assert.equal(await page.locator("dialog").evaluate((node) => getComputedStyle(node).animationName), "none");
+  assert.equal(await page.locator(".mux-dialog").evaluate((node) => getComputedStyle(node).animationName), "none");
   await close(page);
   assert.equal(await page.evaluate(() => window.__terminalFixture?.closes), 1, "close releases the session once");
   await dispose(demo);
@@ -142,6 +150,8 @@ try {
     assert.ok(targets.every((target) => target.width >= 44 && target.height >= 44 && target.inside), `all touch keys visible with real 44px targets at ${width}px`);
   }
   await mobile.getByRole("button", { name: "Ctrl", exact: true }).click();
+  // The latch shows what the client reports, on the render after its event.
+  await mobile.locator('.pterm-keys button[aria-pressed="true"]', { hasText: "Ctrl" }).waitFor({ timeout: 2_000 });
   assert.equal(await mobile.getByRole("button", { name: "Ctrl", exact: true }).getAttribute("aria-pressed"), "true");
   await mobile.screenshot({ path: `${artifacts}/terminal-touch.png`, fullPage: true });
   await dispose(phone);
