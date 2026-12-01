@@ -64,6 +64,7 @@ export const DOCS_PREFIXES = [
   "/tailscale",
   "/clients",
   "/chat",
+  "/share",
   "/embedding",
   "/public-api",
   "/building",

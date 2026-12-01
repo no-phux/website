@@ -13,14 +13,16 @@
  * Sign-in (native mode) is Commands over `/auth/session` and `/auth/logout`;
  * the page's OAuth return and a popup's completion message arrive through the
  * root's `WatchAuth` mount. A page in an iframe (src/pages/embed.astro) tells
- * its allowed parent the status, the session and why it closed.
+ * its allowed parent the status, the session and why it closed, hands it the
+ * keyboard back on the release chord, and focuses the live terminal when the
+ * parent engages the frame (the screen's `WatchEmbedParent` mount).
  */
 import { Component, Mount, Subscription } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Stream } from "effect";
 import { THUMB_KEYS } from "../../components/terminal/core.ts";
 import type { EmbedStatus } from "../../components/terminal/embed-status.ts";
-import { BeginSignIn, NotifyEmbedParent, phuxTerminalBrowserLayer, ReadIdentity, SignOut, WarmTerminal, WatchAuth, type AuthWatchEvent, type EmbedNotice } from "./browser.ts";
+import { BeginSignIn, NotifyEmbedParent, phuxTerminalBrowserLayer, ReadIdentity, SignOut, WarmTerminal, WatchAuth, WatchEmbedParent, type AuthWatchEvent, type EmbedNotice } from "./browser.ts";
 import {
   formatTime,
   PaneControls,
@@ -270,6 +272,7 @@ export const PhuxTerminalNoDeps = PhuxTerminalDef.make({
         }),
         h.div
           .class("pterm-screen")
+          .onMount(WatchEmbedParent({ origin: h.props.statusParentOrigin, live }))
           .style({ minHeight: `calc(clamp(160px, 55svh, ${Math.max(10, h.props.rows) * 16}px) + 16px)` })
           .children(
             h.props.poster !== "" &&
