@@ -134,7 +134,7 @@ const REFERENCE: ReadonlyArray<readonly [string, string]> = [
   ["/protocol", "Wire protocol"],
   ["/architecture", "Architecture"],
   ["/clients", "Clients and embedding"],
-  [`${SITE.url}/mcp`, "Docs MCP (read-only)"],
+  ["/terminal-mcp#docs-mcp-server", "Docs MCP (read-only)"],
   ["/troubleshooting", "Troubleshooting"],
   ["/docs", "All documentation"],
 ];

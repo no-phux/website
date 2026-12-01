@@ -201,7 +201,7 @@ ${AGENT_START.search.text} [${AGENT_START.search.example}](${AGENT_START.search.
 
 ## Reference
 
-[Concepts](/concepts) · [CLI and configuration](/reference) · [Protocol](/protocol) · [Architecture](/architecture) · [Troubleshooting](/troubleshooting) · [All documentation](/docs) · [Docs MCP (read-only)](${SITE.url}/mcp)
+[Concepts](/concepts) · [CLI and configuration](/reference) · [Protocol](/protocol) · [Architecture](/architecture) · [Troubleshooting](/troubleshooting) · [All documentation](/docs) · [Docs MCP (read-only)](/terminal-mcp#docs-mcp-server)
 `;
   const fm = [
     "---",
