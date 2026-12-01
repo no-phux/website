@@ -1,6 +1,6 @@
 ---
 import { renderVgpuLab } from "../../ui/vgpu/render-lab";
-import { brandToken } from "../../lib/brand-tokens";
+import Head from "../../components/Head.astro";
 // In the order the lab's modules always loaded them; later sheets win ties.
 import "../../styles/mobile-access.css";
 import "../../components/prototype/vgpu/live/live.css";
@@ -16,13 +16,12 @@ const lab = renderVgpuLab();
 <!doctype html>
 <html lang="en" data-theme="dark">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Head
+      title="phux — live browser demo"
+      description="Interactive phux concepts that run in your browser: live GPU views, browser workers, and a disposable workspace."
+      dark
+    />
     <meta name="robots" content="noindex,nofollow" />
-    <meta name="theme-color" content={brandToken("houseDark", "--phux-layer-ground")} />
-    <meta name="description" content="Five interactive PHUX concepts. Explore light, work and a common language." />
-    <link rel="canonical" href="https://phux.sh/concepts/vgpu" />
-    <title>phux / concepts in light</title>
   </head>
   <body>
     <Fragment set:html={lab} />

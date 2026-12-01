@@ -23,7 +23,7 @@ export function Gallery(h: H, env: Env) {
     h.div.class("collection-grid").children(variants.map((item) => GalleryCard(h, item, env))),
     h.footer.class("collection-footer").children(
       h.span.children("One shared runtime. Five points of view."),
-      h.span.children(isBrowserConcept ? "Interactive concepts / browser compute / live vgpu" : "Natural-language intent / native PHUX / live vgpu"),
+      h.span.children(isBrowserConcept ? "Interactive concepts / browser compute / live vgpu" : "Natural-language intent / native phux / live vgpu"),
     ),
   );
 }
@@ -96,7 +96,7 @@ export function IntentInstrument(h: H, model: Model, runtime: RuntimeView, env: 
         h.span.children(`${state.color} / ${state.speed}×`),
       ),
       h.div.class("intent-stage-foot").children(
-        LiveStatus(h, state, "Real PHUX process · live optical field"),
+        LiveStatus(h, state, "Real phux process · live optical field"),
         h.a.attrs({ href: `${labPath()}?variant=instrument&controller=phone`, target: "_blank", rel: "noreferrer" }).children("Send it from a second screen ", h.span.children("↗")),
       ),
       h.div.class("intent-dock").children(IntentComposer(h, model, runtime, { source: "browser", compact: false })),
@@ -108,7 +108,7 @@ export function IntentInstrument(h: H, model: Model, runtime: RuntimeView, env: 
         h.h2.children("The language is yours.", h.br, h.em.children("The connection is phux.")),
         h.p.children(
           ...(isBrowserConcept
-            ? ["Refractive worlds. Gravitational light. Live controls.", h.br, "Browser workers compute. GPU views follow.", h.br, "Explore native PHUX and Jev in the connected lab."]
+            ? ["Refractive worlds. Gravitational light. Live controls.", h.br, "Browser workers compute. GPU views follow.", h.br, "Explore native phux and Jev in the connected lab."]
             : ["Refractive worlds. Gravitational light. Your words.", h.br, "Jev interprets your intent. A persistent process applies it.", h.br, "Every attached browser follows the same scene state."]),
         ),
       ),

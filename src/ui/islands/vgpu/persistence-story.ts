@@ -95,7 +95,7 @@ export const PersistenceStory = PersistenceStoryDef.make({
                         ? "No scene action in that request. The current world keeps running."
                         : isBrowserConcept
                           ? "Your light instrument is running in this page’s browser worker."
-                          : "Your light instrument is running in a persistent PHUX session.",
+                          : "Your light instrument is running in a persistent phux session.",
                   ),
                   h.span.children(decision ? "Typed intent delivered through phux." : "The window below is a view of its current state."),
                 ),

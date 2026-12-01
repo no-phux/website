@@ -5,7 +5,7 @@ import { renderTerminal } from "../ui/terminal/server";
 import GitHubBadge from "../components/GitHubBadge.astro";
 import { wordmarkHtml } from "../ui/wordmark";
 import { SITE } from "../lib/site";
-import { brandToken } from "../lib/brand-tokens";
+import Head from "../components/Head.astro";
 const wordmark = await wordmarkHtml({ decorative: true });
 const terminal = await renderTerminal({
   wsUrl: SITE.demoWsUrl,
@@ -20,12 +20,11 @@ const terminal = await renderTerminal({
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <Head
+      title={`${SITE.name} — hosted terminal`}
+      description="A disposable phux shell in your browser: an instant edge demo, or five minutes of Linux with sign-in. Install phux to keep your work."
+    />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content={brandToken("houseLight", "--phux-layer-ground")} media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content={brandToken("houseDark", "--phux-layer-ground")} media="(prefers-color-scheme: dark)" />
-    <title>{SITE.name} — hosted terminal</title>
     <AuthReturn />
     <script is:inline>document.documentElement.dataset.embedded = String(window.self !== window.top);</script>
   </head>
@@ -33,7 +32,7 @@ const terminal = await renderTerminal({
     <main>
       <div class="embed-frame" data-configured={String(Boolean(SITE.demoWsUrl))}>
         <nav class="embed-nav" aria-label="Terminal navigation">
-          <a class="embed-brand" href="/" aria-label="PHUX home">← <Fragment set:html={wordmark} /></a>
+          <a class="embed-brand" href="/" aria-label="phux home">← <Fragment set:html={wordmark} /></a>
           <GitHubBadge />
         </nav>
         <div class="embed-intro"><p>Browser client / disposable workspace</p><h1>Your phux shell.</h1></div>
