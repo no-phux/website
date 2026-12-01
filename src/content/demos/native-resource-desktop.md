@@ -1,6 +1,6 @@
 ---
 title: "A browser page in native Desktop panes"
-summary: "Real Chrome pixels and its accessibility tree, rendered as read-only resources in the native GPUI app—not an HTML viewer or terminal graphics."
+summary: "Real Chrome pixels and its accessibility tree, rendered as read-only resources in the former native Desktop app—not an HTML viewer or terminal graphics."
 publishedAt: "2026-11-05"
 duration: 14.37
 video: "/demos/native-resource-desktop/video.mp4"
@@ -9,15 +9,15 @@ captions: "/demos/native-resource-desktop/captions.vtt"
 version: "Development preview"
 ---
 
-This is the **native Phux Desktop app**, built from the
-[resource-host development branch](https://github.com/no-phux/phux/tree/feat/finish-resource-host).
-It is a development preview, not a promise that the current download contains
-these changes.
+This is the **native Phux Desktop app**, recorded from a development build in
+November 2026. That app has since been retired; [Phux Rune](/demos/native-resource-rune)
+is the desktop app now, and the resource kinds shown here are documented in
+[Resource kinds beyond terminals](https://docs.phux.sh/resource-kinds).
 
 The source is a real, isolated Chrome page. A producer reads its pixels and
 accessibility tree over Chrome DevTools Protocol and publishes two resources to
 an isolated phux server. Desktop renders the PNG natively and the JSON as inert
-text. The recording captures the actual GPUI window, including its sidebar and
+text. The recording captures the actual native window, including its sidebar and
 read-only labels. It is not the browser-based phux client.
 
 ## What to watch

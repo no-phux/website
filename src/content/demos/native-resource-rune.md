@@ -9,10 +9,10 @@ captions: "/demos/native-resource-rune/captions.vtt"
 version: "Development preview"
 ---
 
-This is the **native Rune client**, built from the
-[resource-host development branch](https://github.com/no-phux/phux/tree/feat/finish-resource-host).
-It is a development preview, not an embedded web view and not the browser-based
-phux client. The current release download may not include these changes.
+This is **Phux Rune**, the native desktop app, recorded from a development
+build. It is not an embedded web view and not the browser-based phux client.
+[Resource kinds beyond terminals](https://docs.phux.sh/resource-kinds) documents
+the resources shown here.
 
 A real Chrome page publishes pixels and an accessibility tree through a
 dedicated producer connected to an isolated phux server. Rune's own recording
@@ -42,5 +42,5 @@ Native source-startup actions use a dedicated supervised producer with explicit
 argv, never commands typed into a person's focused shell. Browser mirroring
 requires an existing Chrome DevTools endpoint.
 
-Compare the [GPUI Desktop recording](/demos/native-resource-desktop), using the
+Compare the [recording from the former Desktop app](/demos/native-resource-desktop), using the
 same resource kinds and producer path.

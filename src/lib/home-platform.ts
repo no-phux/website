@@ -44,7 +44,7 @@ export async function detectLinuxArch(visitor: LinuxVisitor | undefined): Promis
 }
 
 const ios = { href: iosDownload, note: "iOS beta · Join in TestFlight", icon: "→", phone: "ios" } as const;
-const choosePlatform = { label: "Choose your platform", href: docsHref("/installation"), note: "Mac, Linux & Windows · iPhone beta on TestFlight", icon: "↗" } as const;
+const choosePlatform = { label: "Choose your platform", href: docsHref("/installation"), note: "Mac, Linux & Windows (WSL 2) · iPhone beta on TestFlight", icon: "↗" } as const;
 export const installActions: Record<InstallPlatform, InstallAction> = {
   iphone: { ...ios, label: "Get for iPhone" },
   ipad: { ...ios, label: "Get for iPad", note: "iPadOS beta · Join in TestFlight" },
@@ -52,7 +52,7 @@ export const installActions: Record<InstallPlatform, InstallAction> = {
   android: { ...choosePlatform, phone: "android" },
   mac: { label: "Download for Mac", href: runeDownload, note: "Phux Rune · Apple silicon · macOS 14 or later · Apache-2.0 · No account", icon: "↓" },
   linux: { label: "Copy install for Linux", href: "#linux-rune", note: `Phux Rune desktop app · x86_64 or arm64 · ${runeLinuxRequirements} · Installs the CLI too · Apache-2.0`, icon: "⧉", copy: runeInstall },
-  windows: { label: "Install for Windows", href: docsHref("/installation"), note: "Native desktop · WSL 2 server required · CLI in WSL 2", icon: "↗" },
+  windows: { label: "Install for Windows", href: docsHref("/installation"), note: "Through WSL 2 · CLI, TUI, and server run in WSL 2", icon: "↗" },
   unknown: { ...choosePlatform },
 };
 
