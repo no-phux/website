@@ -53,6 +53,11 @@ const PHUX_ROOT = phuxRoot(ROOT);
 const DOCS_DIR = process.env.PHUX_DOCS_DIR ? resolve(process.env.PHUX_DOCS_DIR) : join(PHUX_ROOT, "docs");
 const OUT_DIR = join(ROOT, "src/content/docs/_synced");
 const MANIFEST_PATH = join(ROOT, "public/docs-manifest.json");
+// Top-level routes of the synced phux pages. host/routes.ts reads this so a
+// page phux adds is served from docs.phux.sh and listed in the docs sitemap
+// without a hand-edited prefix. Committed so tests and typecheck run before a
+// sync; every build rewrites it before the Worker is bundled.
+const SYNCED_ROUTES_PATH = join(ROOT, "host/synced-docs.json");
 
 // The curl installers are published from this same repo, the same way the docs
 // are: each `scripts/install*.sh` is the only copy, and the site serves its
@@ -157,6 +162,8 @@ async function run() {
   const { entries, excluded, unpublished } = await discover(DOCS_DIR);
   const { written, failed } = await writeDocumentation(OUT_DIR, entries, SOURCE_REVISION, versions, siteRevision(), unpublished);
   await syncInstaller();
+  const routes = [...new Set(entries.map(({ slug }) => `/${slug.split("/")[0]}`))].sort();
+  await writeFile(SYNCED_ROUTES_PATH, `${JSON.stringify(routes, null, 2)}\n`);
   await writeFile(
     MANIFEST_PATH,
     `${JSON.stringify(

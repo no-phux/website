@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import {
   DOCS_HOST,
   SITE_HOST,
@@ -11,6 +11,7 @@ import {
   routeRequest,
 } from "./routes";
 import { WORKER_DOC_ALIASES, docAliasCandidates, docsRedirects } from "./docs-redirects";
+import SYNCED_DOCS from "./synced-docs.json";
 
 function urlOn(host: string, path: string): URL {
   return new URL(path, `https://${host}`);
@@ -41,6 +42,27 @@ describe("path classification", () => {
     expect(isDocsPath("/search.json")).toBe(true);
     expect(isDocsPath("/api/sections.json")).toBe(true);
     expect(isDocsPath("/consumers/cockpit")).toBe(true);
+  });
+
+  test("every synced phux page is served from the docs host without a hand-kept prefix", () => {
+    // sync-docs rewrites synced-docs.json, so a page phux adds (e.g. /share,
+    // which once failed the deploy's sitemap check) needs no edit here.
+    expect(SYNCED_DOCS).toContain("/share");
+    const marketing = new Set(
+      readdirSync(new URL("../src/pages", import.meta.url))
+        .filter((name) => !name.startsWith("["))
+        .map((name) => `/${name.replace(/\.(astro|ts)$/, "")}`),
+    );
+    for (const path of SYNCED_DOCS) {
+      expect(isDocsPath(path)).toBe(true);
+      expect(isMarketingOnlyPath(path)).toBe(false);
+      if (path !== "/concepts") expect(marketing.has(path)).toBe(false);
+      expect(routeRequest(SITE_HOST, urlOn(SITE_HOST, path))).toEqual({
+        kind: "redirect",
+        location: `https://${DOCS_HOST}${path}`,
+        status: 301,
+      });
+    }
   });
 
   test("the agent search API keeps its query across the docs bounce", () => {
