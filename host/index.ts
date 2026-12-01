@@ -43,8 +43,20 @@ export interface Env extends TestFlightEnv {
   MEMBER_CLAIM_KEY_PREVIOUS?: string;
 }
 
+/** Two years, subdomains included; every phux.sh host is HTTPS-only. */
+export const HSTS = "max-age=63072000; includeSubDomains";
+
 export default {
   async fetch(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
+    const response = await handle(request, env, ctx);
+    if (new URL(request.url).protocol !== "https:" || response.status === 101) return response;
+    const secured = new Response(response.body, response);
+    secured.headers.set("Strict-Transport-Security", HSTS);
+    return secured;
+  },
+};
+
+async function handle(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
     const url = new URL(request.url);
 
     const routed = routeRequest(url.hostname, url);
@@ -219,8 +231,7 @@ export default {
     recordEvents(env.TELEMETRY, ctx, classifyRequest(request, html));
     observe(env, ctx, request, html);
     return html;
-  },
-};
+}
 
 /** Redirect a docs-host alias `<path>.md` to its canonical twin, or to that HTML page when the twin is missing. */
 async function missingMarkdownRedirect(request: Request, asset: Response, env: Env): Promise<Response | undefined> {

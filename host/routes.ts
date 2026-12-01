@@ -185,6 +185,14 @@ export function routeRequest(host: string, url: URL): HostRoute {
     return { kind: "redirect", location: destination.href, status: 301 };
   }
 
+  // The site serves `curl | sh` installers: plain HTTP only ever redirects.
+  if (url.protocol === "http:" && (isSiteHost(host) || isDocsHost(host))) {
+    const destination = new URL(url);
+    destination.protocol = "https:";
+    destination.port = "";
+    return { kind: "redirect", location: destination.href, status: 301 };
+  }
+
   // /sitemap.xml was a 404; the generated file is /sitemap-index.xml.
   if (path === "/sitemap.xml") {
     const destinationHost = isDocsHost(host) ? DOCS_HOST : isSiteHost(host) ? SITE_HOST : hostnameOf(host);

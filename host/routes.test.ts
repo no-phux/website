@@ -98,6 +98,21 @@ describe("host routing", () => {
     expect(routeRequest("other.phux.computer", new URL("https://other.phux.computer/"))).toEqual({ kind: "asset" });
   });
 
+  test("plain HTTP on phux.sh and docs.phux.sh redirects to HTTPS on the same host", () => {
+    for (const host of [SITE_HOST, DOCS_HOST]) {
+      expect(routeRequest(host, new URL(`http://${host}/install?channel=lts`))).toEqual({
+        kind: "redirect", location: `https://${host}/install?channel=lts`, status: 301,
+      });
+    }
+    expect(routeRequest(SITE_HOST, new URL("https://phux.sh/install"))).toEqual({ kind: "asset" });
+  });
+
+  test("plain HTTP on www.phux.sh redirects to HTTPS", () => {
+    expect(routeRequest("www.phux.sh", new URL("http://www.phux.sh/install"))).toEqual({
+      kind: "redirect", location: "https://www.phux.sh/install", status: 301,
+    });
+  });
+
   test("direct Markdown pages follow the same host split as HTML", () => {
     for (const path of ["/overview.md", "/quickstart.md", "/consumers/getting-started.md", "/wire/l1.md"]) {
       expect(routeRequest(SITE_HOST, urlOn(SITE_HOST, `${path}?from=agent`))).toEqual({
