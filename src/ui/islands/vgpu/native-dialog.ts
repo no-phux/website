@@ -95,8 +95,8 @@ export const NativeDialog = NativeDialogDef.make({
           "Try ", h.code.children("color cyan"), ", ", h.code.children("shape wave"), ", or ", h.code.children("speed 2"),
           ". Close this view; the process stays. ",
           isBrowserConcept
-            ? "This concept runs computation in a browser worker. PHUX hosts and client frames illustrate the connection model."
-            : "This server is isolated from your usual PHUX sessions.",
+            ? "This concept runs computation in a browser worker. phux hosts and client frames illustrate the connection model."
+            : "This server is isolated from your usual phux sessions.",
         ),
         h.div.class("native-screen-label").children(
           h.span.children(isBrowserConcept ? "vgpu / browser worker" : "vgpu / native PTY"),
@@ -105,7 +105,7 @@ export const NativeDialog = NativeDialogDef.make({
         GhosttySurface(h, {
           props: surfaceProps({
             className: "native-screen ghostty-native-screen",
-            label: isBrowserConcept ? "Browser workload output" : "Native PHUX snapshot output",
+            label: isBrowserConcept ? "Browser workload output" : "Native phux snapshot output",
             vt: snapshotFrame(screen.length ? screen : [isBrowserConcept ? "Reading browser worker…" : "Reading native terminal…"]),
             fontSize: 12,
             active: open,
@@ -117,7 +117,7 @@ export const NativeDialog = NativeDialogDef.make({
           h.input
             .id("native-scene-command")
             .attrs({
-              "aria-label": isBrowserConcept ? "Browser scene command" : "Command in native PHUX session",
+              "aria-label": isBrowserConcept ? "Browser scene command" : "Command in native phux session",
               placeholder: "shape sphere",
               autocomplete: "off",
               spellcheck: "false",

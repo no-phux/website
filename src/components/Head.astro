@@ -15,12 +15,14 @@ interface Props {
   origin?: string;
   /** Site-relative social card for this page; defaults to the product card. */
   image?: string;
+  /** A page pinned to the dark house theme gets one dark browser-chrome colour. */
+  dark?: boolean;
 }
 
-const { title, description, type = "website", origin = SITE.url, image } = Astro.props;
+const { title, description, type = "website", origin = SITE.url, image, dark = false } = Astro.props;
 // Browser chrome matches the page ground; marketing and the reader both follow the system.
 const ground = "--phux-layer-ground";
-const [light, dark] = origin === SITE.docsUrl ? ["readerLight", "readerDark"] as const : ["houseLight", "houseDark"] as const;
+const [lightTheme, darkTheme] = origin === SITE.docsUrl ? ["readerLight", "readerDark"] as const : ["houseLight", "houseDark"] as const;
 
 // build.format "file" leaves ".html" on build-time pathnames; the served
 // routes are extensionless (trailingSlash "never"), so canonicals must be too.
@@ -58,8 +60,14 @@ const jsonLd = softwareApplicationJson();
 <meta name="twitter:image" content={ogImage} />
 <meta name="twitter:image:alt" content={ogAlt} />
 <meta property="og:image:alt" content={ogAlt} />
-<meta name="theme-color" content={brandToken(light, ground)} media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content={brandToken(dark, ground)} media="(prefers-color-scheme: dark)" />
+{dark ? (
+  <meta name="theme-color" content={brandToken(darkTheme, ground)} />
+) : (
+  <>
+    <meta name="theme-color" content={brandToken(lightTheme, ground)} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={brandToken(darkTheme, ground)} media="(prefers-color-scheme: dark)" />
+  </>
+)}
 <link rel="icon" href={`/favicon.svg?v=${brand.version}`} type="image/svg+xml" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <script is:inline type="application/ld+json" set:html={jsonLd} />

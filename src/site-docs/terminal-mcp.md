@@ -17,11 +17,20 @@ Each tool mirrors one `phux` command and is marked read-only or destructive the 
 
 The line above is how Claude Code registers a stdio server. Plugins for Claude Code, pi, Oh My Pi, OpenCode, and Grok register it for you. The install commands are on [Coding agents](/agents#mcp).
 
-This server can type into your panes. The hosted server at [phux.sh/mcp](https://phux.sh/mcp) only searches documentation. It cannot see or control a local terminal. Connect that one with `claude mcp add --transport http phux-docs https://phux.sh/mcp`.
+This server can type into your panes. The hosted [docs MCP server](#docs-mcp-server) only searches documentation.
 
 ## Tool names
 
 Start with: `phux_snapshot`, `phux_send_keys`, `phux_run`, `phux_wait`, `phux_agent_list`, `phux_agent_wait`. [CLI and MCP parity](/reference/parity) lists every tool, and `phux mcp --schema` prints each input schema.
+
+## Docs MCP server
+
+`https://phux.sh/mcp` is a hosted, read-only MCP server over streamable HTTP. It searches this documentation and cannot see or control a local terminal. Its tools are `search_docs`, `get_page`, `get_install_command`, and `latest_release`. The endpoint answers MCP clients, not browsers.
+
+```sh
+claude mcp add --transport http phux-docs https://phux.sh/mcp
+codex mcp add phux-docs --url https://phux.sh/mcp
+```
 
 ## Next
 

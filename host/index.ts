@@ -43,8 +43,20 @@ export interface Env extends TestFlightEnv {
   MEMBER_CLAIM_KEY_PREVIOUS?: string;
 }
 
+/** Two years, subdomains included; every phux.sh host is HTTPS-only. */
+export const HSTS = "max-age=63072000; includeSubDomains";
+
 export default {
   async fetch(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
+    const response = await handle(request, env, ctx);
+    if (new URL(request.url).protocol !== "https:" || response.status === 101) return response;
+    const secured = new Response(response.body, response);
+    secured.headers.set("Strict-Transport-Security", HSTS);
+    return secured;
+  },
+};
+
+async function handle(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
     const url = new URL(request.url);
 
     const routed = routeRequest(url.hostname, url);
@@ -182,6 +194,7 @@ export default {
       observe(env, ctx, request, markdownFallback);
       return markdownFallback;
     }
+    if (asset.status === 404) asset = await notFoundPage(request, asset, env);
     const contentType = asset.headers.get("content-type") ?? "";
     if (!asset.ok || !contentType.includes("text/html")) {
       recordEvents(env.TELEMETRY, ctx, classifyRequest(request, asset));
@@ -218,8 +231,7 @@ export default {
     recordEvents(env.TELEMETRY, ctx, classifyRequest(request, html));
     observe(env, ctx, request, html);
     return html;
-  },
-};
+}
 
 /** Redirect a docs-host alias `<path>.md` to its canonical twin, or to that HTML page when the twin is missing. */
 async function missingMarkdownRedirect(request: Request, asset: Response, env: Env): Promise<Response | undefined> {
@@ -259,6 +271,25 @@ async function missingMarkdownRedirect(request: Request, asset: Response, env: E
     return redirectTo(url, path, 301);
   }
   return undefined;
+}
+
+/**
+ * The branded not-found page (src/pages/404.astro) for a missing GET or HEAD
+ * on either host, still with status 404. Assets run with notFoundHandling
+ * "none", so without this a miss is an empty body. Falls back to the original
+ * response if the page itself is missing.
+ */
+async function notFoundPage(request: Request, asset: Response, env: Env): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") return asset;
+  const page = await env.ASSETS.fetch(new Request(new URL("/404", request.url), { method: request.method }));
+  if (!page.ok || !(page.headers.get("content-type") ?? "").includes("text/html")) {
+    await page.body?.cancel();
+    return asset;
+  }
+  await asset.body?.cancel();
+  const headers = new Headers(page.headers);
+  headers.set("cache-control", "no-store");
+  return new Response(page.body, { status: 404, statusText: "Not Found", headers });
 }
 
 /** True when `<pathname>` is an HTML document. Cancels the body either way. */

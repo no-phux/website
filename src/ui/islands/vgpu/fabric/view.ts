@@ -27,7 +27,7 @@ export function View(h: H & { readonly props: typeof LegacySuperDemoDef.props.Ty
   const exploring = !controls;
   return h.section
     .class("vibe-stage", exploring && "exploration-mode", model.engaged && "is-exploring", (runtime.pending || model.pulse) && "signal-moving", !attached && "view-away", sessionCount > 0 && "fabric-active", `tint-${model.tint}`)
-    .attrs({ tabindex: "0", "aria-label": isBrowserConcept ? "PHUX concept, live browser compute" : "Live PHUX fabric" })
+    .attrs({ tabindex: "0", "aria-label": isBrowserConcept ? "phux concept, live browser compute" : "Live phux fabric" })
     .style({ "--glass-frost": `${model.frost}px`, "--glass-ink": `${model.ink}%`, height: px(layout.height) })
     .onMount(
       ExploreStage({

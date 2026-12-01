@@ -8,12 +8,17 @@
  */
 
 import { WORKER_DOC_ALIASES, docsRedirects } from "./docs-redirects";
+import SYNCED_DOCS from "./synced-docs.json";
 
 export const SITE_HOST = "phux.sh";
 export const DOCS_HOST = "docs.phux.sh";
 export const SITE_ALIASES = ["phux.computer", "www.phux.computer"] as const;
 
-/** Paths that belong on docs.phux.sh. Prefix match, including the exact path. */
+/**
+ * Paths that belong on docs.phux.sh beyond the synced phux pages. Prefix match,
+ * including the exact path. A page phux adds needs no entry here: sync-docs
+ * writes its route into ./synced-docs.json, which `DOCS_PATHS` includes.
+ */
 export const DOCS_PREFIXES = [
   "/overview",
   "/brand-assets",
@@ -115,6 +120,9 @@ export const DOCS_PREFIXES = [
   "/search.json",
 ] as const;
 
+/** Every docs-host prefix: this repo's list plus each synced phux page. */
+export const DOCS_PATHS: readonly string[] = [...new Set<string>([...DOCS_PREFIXES, ...SYNCED_DOCS])];
+
 export type HostRoute =
   | { kind: "asset" }
   | { kind: "redirect"; location: string; status: 301 };
@@ -142,7 +150,7 @@ export function sitemapIndexAsset(host: string, pathname: string): string | unde
 export function isDocsPath(pathname: string): boolean {
   const path = stripPageSuffix(pathname);
   if (isVgpuConceptPath(path)) return false;
-  return DOCS_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+  return DOCS_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
 /** One lowercase `.md` suffix on a single-slash docs path. Encoded or doubled suffixes are not aliases. */
@@ -173,6 +181,14 @@ export function routeRequest(host: string, url: URL): HostRoute {
     const destination = new URL(url);
     destination.protocol = "https:";
     destination.host = SITE_HOST;
+    destination.port = "";
+    return { kind: "redirect", location: destination.href, status: 301 };
+  }
+
+  // The site serves `curl | sh` installers: plain HTTP only ever redirects.
+  if (url.protocol === "http:" && (isSiteHost(host) || isDocsHost(host))) {
+    const destination = new URL(url);
+    destination.protocol = "https:";
     destination.port = "";
     return { kind: "redirect", location: destination.href, status: 301 };
   }

@@ -256,7 +256,7 @@ function Terminal<M>(h: Html.H<M>, frame: Frame) {
 function Desktop<M>(h: Html.H<M>, frame: Frame) {
   const view = frame.views.desktop;
   return Node(h, "desktop", "tour-window tour-desktop", view).children(
-    Chrome(h, "Phux.app — api", [
+    Chrome(h, "Phux Rune — api", [
       h.span
         .class(`tour-bell${frame.notice ? " is-ringing" : ""}`)
         .attr("aria-hidden", "true")
@@ -285,7 +285,7 @@ function Desktop<M>(h: Html.H<M>, frame: Frame) {
       h.div
         .class("tour-veil")
         .children(
-          view === "off" ? "Opening Phux.app…" : ["Window closed", h.small.children("the terminals keep running")],
+          view === "off" ? "Opening Phux Rune…" : ["Window closed", h.small.children("the terminals keep running")],
         ),
   );
 }

@@ -31,12 +31,12 @@ const stages = [
 export function FlowRail<M>(h: Html.H<M>, runtime: RuntimeView) {
   const { pending, state } = runtime;
   if (isBrowserConcept)
-    return h.div.class("receipt-idle").children("Concept: browser controls → worker state → live GPU views. Native PHUX and Jev run in the connected lab.");
+    return h.div.class("receipt-idle").children("Concept: browser controls → worker state → live GPU views. Native phux and Jev run in the connected lab.");
   // A new decision draws the rail again, so its delivery plays from the start.
   return h.div
     .key(state.lastIntent?.id || "idle")
     .class("flow-rail", pending && "is-thinking", state.lastIntent && state.lastIntent.action !== "no_match" && "has-delivery")
-    .attr("aria-label", "Intent flows from a client through Jev and PHUX to the renderer and every view")
+    .attr("aria-label", "Intent flows from a client through Jev and phux to the renderer and every view")
     .children(
       stages.map((stage, i) =>
         h.div
@@ -53,7 +53,7 @@ export function FlowRail<M>(h: Html.H<M>, runtime: RuntimeView) {
 
 export function IntentReceipt<M>(h: Html.H<M>, runtime: RuntimeView) {
   const decision = runtime.state.lastIntent;
-  if (isBrowserConcept) return h.div.class("receipt-idle").children("A shared scene across tabs on this browser. No remote PHUX connection is required.");
+  if (isBrowserConcept) return h.div.class("receipt-idle").children("A shared scene across tabs on this browser. No remote phux connection is required.");
   if (!decision) return h.div.class("receipt-idle").children("A sentence becomes a decision. A decision becomes an input. Every view gets the result.");
   if (decision.action === "no_match")
     return h.div.class("receipt-idle").children(`Jev found no scene action in “${decision.text}”. The running scene was left as it was.`);
