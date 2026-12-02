@@ -1,0 +1,428 @@
+/* style-literals: illustration. The vgpu light lab is a concept with its own art direction, pinned dark; it is not product chrome. */
+/* A sentence becomes a live transformation. */
+.variant-instrument {
+  --lab-bg: #0b090a;
+  --lab-accent: #e4ac8c;
+  --lab-line: #3a2822;
+}
+.intent-page {
+  padding-bottom: 130px;
+}
+.intent-hero {
+  position: relative;
+  min-height: 880px;
+  max-width: 1660px;
+  margin: auto;
+}
+.intent-stage {
+  position: absolute;
+  inset: -20px -40px 60px 22%;
+}
+.intent-stage>.gpu-scene {
+  inset: -30px -70px -20px;
+}
+.intent-stage:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#0b090a 0%,#0b090a00 25%,#0b090a00 80%,#0b090a88 100%);
+  pointer-events: none;
+}
+.intent-title {
+  position: relative;
+  z-index: 2;
+  padding: 58px 0 0 5vw;
+  pointer-events: none;
+  max-width: 850px;
+}
+.intent-title>.eyebrow {
+  color: #b29381;
+}
+.intent-title h1 {
+  font-size: clamp(62px,6.1vw,91px);
+  line-height: 1.035;
+  letter-spacing: -5.2px;
+  margin: 27px 0 26px;
+}
+.intent-title p {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #b49c8b;
+}
+.scene-axis {
+  position: absolute;
+  font: 8px var(--lab-mono);
+  color: #7a604d;
+  letter-spacing: 2px;
+}
+.axis-north {
+  top: 70px;
+  left: 40%;
+}
+.axis-east {
+  right: 12%;
+  top: 42%;
+}
+.stage-orbit {
+  position: absolute;
+  border: 1px solid #a97c4820;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.orbit-one {
+  inset: 14% 10%;
+  transform: rotate(-28deg);
+}
+.orbit-two {
+  inset: 22% 5%;
+  transform: rotate(20deg);
+}
+.live-scene-title {
+  position: absolute;
+  right: 6%;
+  top: 515px;
+  z-index: 2;
+  text-align: right;
+}
+.live-scene-title>.eyebrow {
+  font-size: 7px;
+  color: #9e7e65;
+}
+.live-scene-title h2 {
+  font-size: 24px;
+  font-weight: 400;
+  color: #ddb28e;
+  letter-spacing: -.8px;
+  margin: 9px 0;
+}
+.live-scene-title>span {
+  font: 9px var(--lab-mono);
+  color: #9d7d64;
+}
+.intent-stage-foot {
+  position: absolute;
+  bottom: 32px;
+  left: 5vw;
+  right: 5vw;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  z-index: 3;
+}
+.intent-stage-foot .live-status {
+  color: #aa9886;
+  font-size: 8px;
+}
+.intent-stage-foot>a {
+  font: 9px var(--lab-mono);
+  color: #c5a488;
+}
+.intent-stage-foot>a>span {
+  margin-left: 25px;
+}
+.intent-dock {
+  position: absolute;
+  bottom: 100px;
+  left: 5vw;
+  width: min(900px,calc(100% - 10vw));
+  z-index: 4;
+}
+.intent-composer {
+  border: 1px solid #7d5d414f;
+  background: #17110fe8;
+  border-radius: 7px;
+  box-shadow: 0 14px 70px #0005;
+  overflow: hidden;
+}
+.composer-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 18px;
+  border-bottom: 1px solid #7e57352c;
+  font: 8px var(--lab-mono);
+  letter-spacing: .9px;
+  color: #a88b74;
+}
+.composer-caption>span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.composer-caption>span:last-child {
+  font-size: 7px;
+  color: #9b8b74;
+}
+.intent-composer form {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 15px 18px;
+}
+.intent-composer form>label {
+  font-size: 23px;
+  color: #ddb690;
+}
+.intent-composer input {
+  min-width: 0;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 5px 0;
+  color: #e8d4be;
+  font-size: 16px;
+  letter-spacing: -.35px;
+  outline: none;
+}
+.intent-composer input:focus-visible {
+  outline: none;
+}
+.intent-composer input::placeholder {
+  color: #a18d79;
+}
+.intent-composer form>button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  border: 1px solid #9b71504f;
+  background: #a37b4820;
+  color: #e2c4a5;
+  font-size: 17px;
+  padding: 11px 12px;
+  min-width: 41px;
+  min-height: 41px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.intent-composer form>button>span {
+  font-size: 10px;
+  white-space: nowrap;
+}
+.intent-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 1px 18px 14px;
+}
+.intent-suggestions>button {
+  border: 1px solid #84604233;
+  border-radius: 3px;
+  padding: 7px 8px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 9px;
+  color: #b3987f;
+  background: #a37b4805;
+}
+.intent-suggestions>button:hover {
+  color: #e6c8a6;
+  border-color: #a37b4870;
+}
+.intent-suggestions>button>span {
+  font-size: 10px;
+  color: #8e6d4e;
+}
+.thinking-orbit {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #ab7b4b77;
+  border-top-color: #e2c4a5;
+  border-radius: 50%;
+  animation: orbit 1s linear infinite;
+}
+.intent-understanding {
+  max-width: 1370px;
+  margin: auto;
+  padding: 0 64px;
+}
+.flow-rail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff13;
+  border-bottom: 1px solid #ffffff13;
+  padding: 26px 0;
+  gap: 18px;
+  position: relative;
+}
+.flow-stop {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+  position: relative;
+}
+.flow-stop:last-child {
+  flex: 0 0 auto;
+}
+.flow-icon {
+  width: 29px;
+  height: 29px;
+  border: 1px solid #7263844d;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  font-size: 15px;
+  color: #bca0d6;
+  background: #21182677;
+}
+.flow-stop b {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #c7bacf;
+  white-space: nowrap;
+}
+.flow-stop small {
+  display: block;
+  font: 8px var(--lab-mono);
+  color: #7d6d89;
+  margin-top: 5px;
+  white-space: nowrap;
+}
+.flow-wire {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: #7d608636;
+  margin: 0 10px;
+  min-width: 15px;
+}
+.flow-wire:after {
+  content: '›';
+  position: absolute;
+  right: -2px;
+  top: -8px;
+  font-size: 12px;
+  color: #775b84;
+}
+.has-delivery .flow-wire i {
+  position: absolute;
+  inset: -1px auto -1px 0;
+  width: 30%;
+  background: linear-gradient(90deg,transparent,#d2a5f3,transparent);
+  animation: rail-pass 2s ease-in-out 1;
+}
+.flow-stop-1 .flow-wire i {
+  animation-delay: .2s;
+}
+.flow-stop-2 .flow-wire i {
+  animation-delay: .4s;
+}
+.flow-stop-3 .flow-wire i {
+  animation-delay: .6s;
+}
+.is-thinking .flow-stop-1 .flow-icon {
+  animation: signal-breathe 1.2s ease-in-out infinite;
+  border-color: #a78ad0;
+}
+.receipt-idle {
+  font: 10px/1.8 var(--lab-mono);
+  color: #907382;
+  padding: 24px 0;
+}
+.intent-receipt {
+  border-bottom: 1px solid #ffffff10;
+  color: #b6a1bd;
+}
+.intent-receipt summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 23px 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.intent-receipt summary::-webkit-details-marker {
+  display: none;
+}
+.receipt-check {
+  font-size: 13px;
+  color: #a7c48d;
+}
+.receipt-time {
+  font: 8px var(--lab-mono);
+  margin-left: auto;
+  white-space: nowrap;
+  color: #8e7396;
+}
+.receipt-time>b {
+  display: inline-block;
+  font-weight: 400;
+  color: #bda4c5;
+  margin-left: 23px;
+}
+.receipt-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 25px;
+  padding-bottom: 28px;
+}
+.receipt-content .eyebrow {
+  font-size: 7px;
+}
+.receipt-content code {
+  display: block;
+  white-space: pre-wrap;
+  font: 10px/1.8 var(--lab-mono);
+  color: #b598c7;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.receipt-content p {
+  font-size: 11px;
+  line-height: 1.9;
+  color: #9c87b1;
+  margin-top: 14px;
+}
+.intent-coda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 65px 0 0;
+}
+.intent-coda h2 {
+  font-size: 42px;
+  line-height: 1.12;
+  letter-spacing: -1.9px;
+}
+.intent-coda p {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #aa8d7c;
+}
+.phone-controller {
+  max-width: 500px;
+  padding: 38px 24px 60px;
+  margin: auto;
+}
+.phone-controller h1 {
+  font-size: 55px;
+  line-height: 1.05;
+  letter-spacing: -3px;
+  margin: 25px 0 10px;
+}
+.controller-art {
+  height: 230px;
+  position: relative;
+}
+.phone-controller>.live-status {
+  margin-bottom: 24px;
+}
+.phone-controller p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #a792a2;
+  margin: 22px 0;
+}
+.phone-controller>a {
+  font-size: 12px;
+  color: #d0b4e8;
+}

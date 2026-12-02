@@ -135,11 +135,10 @@ try {
 
   await seek(page, 9.6);
   await stage.getByRole("button", { name: "Play scenario" }).click();
-  await page.waitForTimeout(650);
-  assert.equal(await timeline(page), 10, "playback stops at the final frame");
-  assert.ok(
-    await stage.getByRole("button", { name: "Play scenario" }).isVisible(),
+  await page.waitForFunction(() =>
+    document.querySelector<HTMLInputElement>("#how-it-works input[type=range]")?.valueAsNumber === 10,
   );
+  await stage.getByRole("button", { name: "Play scenario" }).waitFor();
   const finalX = await stage
     .locator(".wide .signal-packet circle")
     .last()

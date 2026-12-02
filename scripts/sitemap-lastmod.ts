@@ -181,7 +181,7 @@ export function pageLastmods(siteRoot: string): Map<string, string> {
   const performance = [
     dates.get("/performance"),
     sourceLastmod(siteRoot, "src/pages/performance.md.ts"),
-    sourceLastmod(siteRoot, "src/lib/performance-page.ts"),
+    sourceLastmod(siteRoot, "src/features/docs/performance-page.ts"),
     docsRoot ? sourceLastmod(docsRoot, "docs/compare.md") : undefined,
   ].reduce(laterLastmod, undefined);
   if (performance) dates.set("/performance", performance);

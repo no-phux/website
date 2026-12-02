@@ -1,6 +1,6 @@
 /**
  * The browser half of an island (EFFECT_UI.md, "Patterns"). An island entry,
- * `src/ui/islands/<Name>.island.ts`, default-exports `defineIsland(Component,
+ * `<Name>.island.ts` beside its feature, default-exports `defineIsland(Component,
  * browserLayer)`. src/ui/client.ts loads the entry only when the island
  * starts, so this module and the Effect runtime stay off pages that never
  * start one.

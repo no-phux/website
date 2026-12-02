@@ -1,19 +1,8 @@
 ---
-import { renderVgpuLab } from "../../ui/vgpu/render-lab";
+import LightLab from "../../features/light-lab/LightLab.astro";
 import Head from "../../components/Head.astro";
 import { docsHref, pageTitle } from "../../lib/site";
-import { variants } from "../../ui/vgpu/location";
-// In the order the lab's modules always loaded them; later sheets win ties.
-import "../../styles/mobile-access.css";
-import "../../components/prototype/vgpu/live/live.css";
-import "../../styles/terminal-surface.css";
-import "../../components/prototype/vgpu/vibe.css";
-// Shared surfaces (live shell, TestFlight link) read the brand tokens.
-import "../../styles/standalone-tokens.css";
-import "../../components/prototype/vgpu/prototype.css";
-import "../../components/prototype/vgpu/lab-states.css";
-// The light lab is a concept with its own art direction and stays dark.
-const lab = renderVgpuLab();
+import { variants } from "../../features/light-lab/location";
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -26,7 +15,7 @@ const lab = renderVgpuLab();
     <meta name="robots" content="noindex,nofollow" />
   </head>
   <body>
-    <Fragment set:html={lab} />
+    <LightLab />
     <!-- The lab draws with WebGPU in the browser; without JavaScript, say what is here and where to go. -->
     <noscript>
       <main class="lab-noscript">
@@ -38,8 +27,6 @@ const lab = renderVgpuLab();
         <p><a href={docsHref("/overview")}>Read the phux documentation</a></p>
       </main>
     </noscript>
-    <!-- The lab's island only: this page (and the homepage frame that shows it) adds no site analytics. -->
-    <script>import { scheduleIslands } from "../../ui/island-loader.ts"; scheduleIslands();</script>
   </body>
 </html>
 

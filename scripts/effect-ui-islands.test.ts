@@ -1,13 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import { HtmlHydrate, HtmlServer } from "@effect/ui/html";
 import { Effect } from "effect";
-import { SiteNav } from "../src/ui/islands/site-nav";
+import { SiteNav } from "../src/features/navigation/site-nav";
 import { islandOptions, renderClientOnly, renderIsland } from "../src/ui/render";
 
 const root = resolve(import.meta.dir, "..");
-const islandsDir = join(root, "src/ui/islands");
 
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -20,8 +19,11 @@ function sources(dir: string): string[] {
 const props = { links: [{ href: "/", label: "Home", current: true, external: false }] };
 
 describe("island registry", () => {
-  test("every island a render names has its entry, src/ui/islands/<Name>.island.ts", () => {
-    const entries = new Set(readdirSync(islandsDir).flatMap((file) => /^([A-Za-z0-9]+)\.island\.ts$/.exec(file)?.[1] ?? []));
+  test("every rendered island has exactly one entry under its feature", () => {
+    const entries = sources(join(root, "src/features"))
+      .flatMap((file) => /^([A-Za-z0-9]+)\.island\.ts$/.exec(basename(file))?.[1] ?? []);
+    const uniqueEntries = new Set(entries);
+    expect(uniqueEntries.size).toBe(entries.length);
     const named = sources(join(root, "src")).flatMap((file) =>
       [...readFileSync(file, "utf8").matchAll(/render(?:Island|ClientOnly)\(\s*"([^"]+)"/g)].map((match) => ({
         file: relative(root, file),
@@ -29,7 +31,8 @@ describe("island registry", () => {
       })),
     );
     expect(named.length).toBeGreaterThan(0);
-    expect(named.filter(({ name }) => !entries.has(name))).toEqual([]);
+    expect(named.filter(({ name }) => !uniqueEntries.has(name))).toEqual([]);
+    expect(uniqueEntries).toEqual(new Set(named.map(({ name }) => name)));
   });
 
   test("an island entry is the only thing that loads its component in the browser", () => {

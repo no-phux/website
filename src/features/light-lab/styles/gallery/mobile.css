@@ -1,0 +1,1093 @@
+/* style-literals: illustration. The vgpu light lab is a concept with its own art direction, pinned dark; it is not product chrome. */
+@media(max-width:560px) {
+  .lab-nav {
+    height: 69px;
+    padding-inline: 20px;
+  }
+  .lab-brand {
+    font-size: 26px;
+    gap: 12px;
+  }
+  .lab-brand>span {
+    font-size: 20px;
+  }
+  .lab-brand>small {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .lab-nav nav>a {
+    display: none;
+  }
+  .nav-live {
+    font-size: 8px;
+    gap: 7px;
+    padding: 8px 10px;
+    min-height: 34px;
+  }
+  .nav-live>span {
+    margin-left: 9px;
+  }
+  .eyebrow {
+    font-size: 7px;
+    letter-spacing: 1.2px;
+  }
+  .prototype-switcher {
+    bottom: 13px;
+    width: calc(100% - 20px);
+    padding: 4px;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .prototype-switcher button {
+    padding: 10px 8px;
+    font-size: 8px;
+    gap: 4px;
+    min-height: 38px;
+  }
+  .prototype-switcher button>span {
+    font-size: 8px;
+  }
+  .prototype-switcher b {
+    display: none;
+  }
+  .prototype-switcher [aria-current] b {
+    display: inline;
+    font-size: 8px;
+  }
+  .prototype-switcher .switch-arrow {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .collection {
+    padding: 37px 21px 30px;
+  }
+  .collection-intro {
+    margin-bottom: 35px;
+  }
+  .collection-intro h1 {
+    font-size: 46px;
+    letter-spacing: -2.8px;
+    margin: 24px 0;
+  }
+  .collection-intro>div {
+    display: block;
+  }
+  .collection-intro p {
+    font-size: 12px;
+  }
+  .collection-edition {
+    display: block;
+    font-size: 6px;
+    margin-top: 20px;
+    letter-spacing: 1px;
+  }
+  .collection-edition br {
+    display: none;
+  }
+  .collection-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .world-visual {
+    height: 250px;
+  }
+  .world-caption {
+    padding: 24px;
+  }
+  .world-caption h2 {
+    font-size: 23px;
+  }
+  .world-caption p {
+    font-size: 11px;
+  }
+  .world-caption .eyebrow {
+    font-size: 6px;
+  }
+  .card-combo {
+    grid-column: auto;
+  }
+  .card-combo .world-visual {
+    height: 280px;
+  }
+  .card-combo .world-caption {
+    padding: 24px;
+  }
+  .card-combo h2 {
+    font-size: 25px;
+  }
+  .mini-combo b {
+    font-size: 62px;
+  }
+  .mini-combo span {
+    font-size: 7px;
+  }
+  .collection-footer {
+    display: block;
+    font-size: 7px;
+    line-height: 1.8;
+    margin-top: 30px;
+  }
+  .collection-footer>span {
+    display: block;
+    margin-top: 10px;
+  }
+  .mini-purposeful {
+    width: 210px;
+  }
+  .mini-purposeful p {
+    font-size: 8px;
+  }
+  .intent-hero {
+    min-height: 1100px;
+  }
+  .intent-title {
+    padding: 34px 22px 0;
+  }
+  .intent-title h1 {
+    font-size: 57px;
+    letter-spacing: -3.2px;
+    line-height: 1.04;
+    margin: 24px 0;
+  }
+  .intent-title h1 em {
+    font-size: 52px;
+  }
+  .intent-title p {
+    font-size: 12px;
+    line-height: 1.9;
+    max-width: 290px;
+  }
+  .intent-stage {
+    inset: 310px -100px 245px -30px;
+  }
+  .intent-stage>.gpu-scene {
+    inset: 0 -10px;
+  }
+  .scene-axis {
+    font-size: 6px;
+  }
+  .axis-north {
+    top: 38px;
+    left: 35%;
+  }
+  .axis-east {
+    top: 44%;
+    right: 20%;
+  }
+  .live-scene-title {
+    top: auto;
+    bottom: 300px;
+    right: 23px;
+    z-index: 2;
+  }
+  .live-scene-title>.eyebrow {
+    font-size: 5px;
+  }
+  .live-scene-title h2 {
+    font-size: 17px;
+    margin: 6px 0;
+  }
+  .live-scene-title>span {
+    font-size: 7px;
+  }
+  .intent-dock {
+    bottom: 104px;
+    left: 22px;
+    width: calc(100% - 44px);
+  }
+  .intent-stage-foot {
+    left: 22px;
+    right: 22px;
+    bottom: 27px;
+    display: block;
+  }
+  .intent-stage-foot .live-status {
+    font-size: 6px;
+  }
+  .intent-stage-foot>a {
+    display: block;
+    font-size: 8px;
+    margin-top: 18px;
+  }
+  .intent-composer form {
+    gap: 12px;
+    padding: 15px;
+  }
+  .intent-composer input {
+    font-size: 13px;
+    letter-spacing: -.2px;
+  }
+  .intent-composer form>label {
+    font-size: 19px;
+  }
+  .intent-composer form>button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 7px;
+    font-size: 15px;
+  }
+  .composer-caption {
+    padding: 11px 14px;
+    font-size: 6px;
+    letter-spacing: .6px;
+    gap: 8px;
+  }
+  .composer-caption>span:last-child {
+    font-size: 5px;
+    letter-spacing: .4px;
+  }
+  .intent-suggestions {
+    padding: 0 14px 12px;
+    gap: 6px;
+  }
+  .intent-suggestions>button {
+    font-size: 7px;
+    padding: 7px;
+    gap: 10px;
+    min-height: 30px;
+  }
+  .intent-error {
+    font-size: 9px;
+    margin: 10px 14px;
+  }
+  .intent-understanding {
+    padding-inline: 22px;
+  }
+  .flow-rail {
+    gap: 23px 12px;
+    padding: 24px 0;
+  }
+  .flow-stop {
+    min-width: 95px;
+    gap: 7px;
+  }
+  .flow-stop b {
+    font-size: 9px;
+  }
+  .flow-stop small {
+    font-size: 5px;
+    letter-spacing: 0;
+  }
+  .flow-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .flow-wire {
+    margin: 0;
+    min-width: 8px;
+  }
+  .flow-stop:last-child {
+    flex: 1 1 90px;
+  }
+  .receipt-idle {
+    font-size: 8px;
+    padding: 20px 0;
+  }
+  .intent-receipt summary {
+    font-size: 10px;
+    gap: 10px;
+    padding: 18px 0;
+    align-items: baseline;
+  }
+  .receipt-time {
+    font-size: 6px;
+  }
+  .receipt-content {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-bottom: 22px;
+  }
+  .receipt-content code {
+    font-size: 10px;
+    margin-top: 8px;
+  }
+  .receipt-content p {
+    font-size: 10px;
+    margin-top: 8px;
+  }
+  .receipt-content .eyebrow {
+    font-size: 6px;
+  }
+  .intent-coda {
+    padding-top: 36px;
+    gap: 23px;
+  }
+  .intent-coda h2 {
+    font-size: 31px;
+    letter-spacing: -1.4px;
+  }
+  .intent-coda p {
+    font-size: 11px;
+  }
+  .phone-controller {
+    padding-top: 32px;
+  }
+  .phone-controller h1 {
+    font-size: 51px;
+  }
+  .controller-art {
+    height: 230px;
+  }
+  .persistence-v2,.federation-page,.observatory-v2 {
+    padding: 34px 21px 120px;
+  }
+  .persistence-heading {
+    margin-bottom: 27px;
+  }
+  .persistence-heading h1 {
+    font-size: 51px;
+    letter-spacing: -2.9px;
+    margin-top: 24px;
+  }
+  .persistence-heading>p {
+    font-size: 11px;
+    margin-top: 23px;
+    max-width: 310px;
+  }
+  .continuity-stage {
+    min-height: 680px;
+    overflow: hidden;
+  }
+  .continuity-art {
+    inset: -20px -100px 160px;
+    opacity: .27;
+  }
+  .continuity-process {
+    margin: 23px 16px 0;
+    padding: 16px 13px;
+    gap: 11px;
+  }
+  .process-glyph {
+    width: 26px;
+    font-size: 23px;
+  }
+  .continuity-process>div>b {
+    font-size: 9px;
+  }
+  .continuity-process>div>span {
+    font-size: 5px;
+    letter-spacing: .5px;
+    gap: 5px;
+  }
+  .continuity-process .process-clock>b {
+    font-size: 14px;
+  }
+  .continuity-process .process-clock>span {
+    font-size: 5px;
+    letter-spacing: .2px;
+  }
+  .continuity-tether {
+    height: 48px;
+  }
+  .continuity-tether>span {
+    font-size: 5px;
+    left: calc(50% + 10px);
+  }
+  .purposeful-window {
+    width: calc(100% - 26px);
+    min-height: 365px;
+  }
+  .purposeful-title {
+    min-height: 45px;
+    padding: 0 11px;
+    gap: 10px;
+  }
+  .purposeful-tabs {
+    gap: 12px;
+  }
+  .purposeful-tabs button {
+    font-size: 7px;
+  }
+  .integrated-close {
+    font-size: 7px;
+    gap: 12px;
+    min-height: 42px;
+  }
+  .integrated-close>b {
+    font-size: 19px;
+  }
+  .purposeful-output {
+    padding: 24px 16px;
+  }
+  .intent-line {
+    gap: 13px;
+    padding-bottom: 23px;
+  }
+  .intent-line>span {
+    font-size: 8px;
+  }
+  .intent-line p {
+    font-size: 11px;
+    line-height: 1.9;
+  }
+  .terminal-response {
+    gap: 13px;
+  }
+  .response-source {
+    font-size: 8px;
+    min-width: 18px;
+  }
+  .terminal-response p {
+    font-size: 10px;
+    line-height: 1.9;
+  }
+  .terminal-response>div>span {
+    font-size: 8px;
+    line-height: 1.9;
+  }
+  .terminal-response>b {
+    font-size: 10px;
+  }
+  .work-line {
+    font-size: 5px;
+    gap: 9px;
+    margin-top: 24px;
+    padding-top: 16px;
+  }
+  .work-line .status-text {
+    font-size: 5px;
+  }
+  .closing-invitation {
+    gap: 10px;
+    margin-top: 27px;
+  }
+  .closing-invitation>span {
+    font-size: 20px;
+  }
+  .closing-invitation p {
+    font-size: 7px;
+  }
+  .continuity-stage-foot {
+    left: 16px;
+    right: 16px;
+    bottom: 22px;
+    gap: 15px;
+    align-items: flex-end;
+  }
+  .continuity-stage-foot .live-status {
+    font-size: 6px;
+    gap: 6px;
+    max-width: 175px;
+    line-height: 1.8;
+  }
+  .continuity-stage-foot>span:last-child {
+    font-size: 5px;
+    white-space: nowrap;
+  }
+  .closed-view-card {
+    top: 235px;
+    padding: 0 15px;
+  }
+  .closed-view-card h2 {
+    font-size: 26px;
+  }
+  .closed-view-card p {
+    font-size: 10px;
+    line-height: 1.8;
+  }
+  .closed-view-card .primary-button {
+    font-size: 11px;
+    margin-block: 24px 19px;
+  }
+  .closed-view-card>.eyebrow {
+    font-size: 6px;
+  }
+  .return-receipt {
+    gap: 11px;
+    margin-top: 22px;
+    align-items: flex-start;
+  }
+  .return-receipt b {
+    font-size: 11px;
+  }
+  .return-receipt p {
+    font-size: 8px;
+    line-height: 1.8;
+  }
+  .continuity-after {
+    display: block;
+    padding-top: 40px;
+  }
+  .continuity-after .eyebrow {
+    font-size: 6px;
+  }
+  .continuity-after h2 {
+    font-size: 34px;
+    margin: 17px 0 24px;
+  }
+  .continuity-after p {
+    font-size: 11px;
+  }
+  .continuity-after .inline-links {
+    margin-top: 16px;
+    gap: 7px 20px;
+  }
+  .continuity-after .inline-links>* {
+    font-size: 9px;
+  }
+  .continuity-after small {
+    font-size: 6px;
+  }
+  .section-heading {
+    margin-bottom: 28px;
+  }
+  .section-heading h1 {
+    font-size: 48px;
+    letter-spacing: -2.6px;
+    margin-top: 23px;
+  }
+  .section-heading>p {
+    font-size: 11px;
+    line-height: 1.9;
+    margin-top: 23px;
+  }
+  .federation-top {
+    padding: 13px;
+    font-size: 6px;
+    gap: 10px;
+  }
+  .federation-top>span:last-child {
+    font-size: 4px;
+    letter-spacing: .4px;
+    max-width: 95px;
+    text-align: right;
+  }
+  .federation-map {
+    height: 640px;
+  }
+  .client-row {
+    left: 15px;
+    right: 15px;
+    top: 36px;
+    gap: 7px;
+  }
+  .client-row>div {
+    padding: 10px 9px;
+    font-size: 8px;
+    gap: 7px;
+  }
+  .client-icon {
+    font-size: 15px;
+  }
+  .client-caption {
+    font-size: 4px;
+    top: -19px;
+    letter-spacing: .8px;
+  }
+  .fabric-hub {
+    top: 165px;
+    min-width: 175px;
+    padding: 14px 18px;
+    gap: 8px;
+  }
+  .fabric-hub>span {
+    font-size: 30px;
+  }
+  .fabric-hub>small {
+    font-size: 5px;
+  }
+  .fabric-stream-types {
+    font-size: 5px;
+  }
+  .federation-wires {
+    height: 520px;
+    top: 0;
+  }
+  .host-row {
+    top: 350px;
+    left: 14px;
+    right: 14px;
+    gap: 12px;
+  }
+  .host-heading {
+    padding: 13px 10px;
+    gap: 9px;
+  }
+  .host-heading>b {
+    font-size: 9px;
+  }
+  .host-heading small {
+    font-size: 4px;
+    letter-spacing: .3px;
+  }
+  .host-mark {
+    font-size: 19px;
+  }
+  .host-heading>span {
+    font-size: 6px;
+  }
+  .host-workloads button {
+    padding: 13px 9px;
+    gap: 8px;
+  }
+  .host-workloads button>div {
+    font-size: 8px;
+  }
+  .host-workloads button>span {
+    font-size: 16px;
+  }
+  .host-workloads button small {
+    font-size: 4px;
+    letter-spacing: .3px;
+  }
+  .host-workloads button>i {
+    font-size: 9px;
+  }
+  .map-caption {
+    font-size: 5px;
+    bottom: 18px;
+    left: 14px;
+    right: 14px;
+    line-height: 1.8;
+    max-width: 250px;
+  }
+  .federation-inspection {
+    grid-template-columns: 1fr;
+  }
+  .envelope-column {
+    padding: 23px 18px;
+    border-right: 0;
+    border-bottom: 1px solid #36525355;
+  }
+  .envelope-tabs {
+    gap: 22px;
+  }
+  .envelope-tabs button {
+    font-size: 8px;
+    min-height: 32px;
+  }
+  .envelope-column pre {
+    font-size: 10px;
+    margin-top: 18px;
+  }
+  .json-comment {
+    font-size: 6px;
+  }
+  .route-explanation {
+    padding: 25px 22px;
+  }
+  .route-explanation h2 {
+    font-size: 26px;
+  }
+  .route-explanation p {
+    font-size: 11px;
+  }
+  .route-progress {
+    font-size: 7px;
+    gap: 17px;
+  }
+  .federation-coda {
+    display: block;
+    padding-top: 40px;
+  }
+  .federation-coda h2 {
+    font-size: 34px;
+    margin-bottom: 27px;
+  }
+  .federation-coda p {
+    font-size: 11px;
+  }
+  .federation-coda .live-status {
+    font-size: 7px;
+  }
+  .observatory-bar {
+    padding: 13px 14px;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 6px;
+  }
+  .observatory-bar .live-status {
+    font-size: 6px;
+  }
+  .shared-pipe-map {
+    min-height: 455px;
+  }
+  .pipe-actors {
+    left: 13px;
+    right: 13px;
+    gap: 6px;
+  }
+  .pipe-actor {
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 11px 8px;
+    gap: 10px;
+    border-radius: 4px;
+  }
+  .pipe-actor>i {
+    font-size: 17px;
+  }
+  .pipe-actor>span {
+    font-size: 8px;
+    line-height: 1.4;
+  }
+  .pipe-actor small {
+    font-size: 4px;
+    letter-spacing: .2px;
+    margin-top: 5px;
+  }
+  .actors-top {
+    top: 47px;
+  }
+  .actors-bottom {
+    bottom: 58px;
+  }
+  .actors-top .pipe-actor:after {
+    height: 63px;
+  }
+  .actors-bottom .pipe-actor:after {
+    height: 68px;
+  }
+  .shared-pipe {
+    top: 42%;
+    height: 97px;
+  }
+  .shared-pipe-label {
+    padding: 10px 17px;
+  }
+  .shared-pipe-label>b {
+    font-size: 28px;
+  }
+  .shared-pipe-label>span {
+    font-size: 4px;
+    letter-spacing: .6px;
+  }
+  .pipe-map-foot {
+    left: 13px;
+    right: 13px;
+    bottom: 13px;
+    gap: 8px;
+  }
+  .pipe-map-foot>span {
+    font-size: 4px;
+    letter-spacing: .6px;
+    max-width: 190px;
+    line-height: 1.8;
+  }
+  .pipe-map-foot button {
+    font-size: 6px;
+    white-space: nowrap;
+  }
+  .flowing-message {
+    font-size: 5px;
+    padding: 4px 6px;
+  }
+  .observatory-render {
+    grid-template-columns: 1.15fr 1fr;
+  }
+  .render-card-heading {
+    padding: 12px 10px;
+    font-size: 5px;
+    letter-spacing: .5px;
+    gap: 9px;
+  }
+  .render-card-heading>span:last-child {
+    font-size: 4px;
+  }
+  .observatory-live-scene {
+    height: 210px;
+  }
+  .render-card-caption {
+    padding: 45px 15px 17px;
+  }
+  .render-card-caption h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    line-height: 1.15;
+  }
+  .render-card-caption>span {
+    font-size: 6px;
+  }
+  .mirrored-view {
+    padding: 0 13px 16px;
+    gap: 8px;
+  }
+  .mirrored-view>span {
+    font-size: 25px;
+  }
+  .mirrored-view b {
+    font-size: 8px;
+  }
+  .mirrored-view p {
+    font-size: 5px;
+    line-height: 1.8;
+  }
+  .mirrored-view>a {
+    font-size: 14px;
+    padding: 0;
+  }
+  .payload-inspector {
+    grid-template-columns: 1fr;
+  }
+  .payload-selection {
+    padding: 23px 19px;
+  }
+  .payload-selection>.eyebrow {
+    font-size: 5px;
+  }
+  .payload-selection>div {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 16px 0;
+  }
+  .payload-selection button {
+    font-size: 9px;
+    padding: 12px 9px;
+    gap: 8px;
+  }
+  .payload-selection button>span {
+    font-size: 5px;
+  }
+  .payload-selection p {
+    font-size: 9px;
+    max-width: none;
+    line-height: 1.85;
+  }
+  .payload-code {
+    border-left: 0;
+    border-top: 1px solid #36435d66;
+    padding: 23px 19px;
+  }
+  .payload-code>div {
+    font-size: 5px;
+    gap: 10px;
+  }
+  .payload-code pre {
+    font-size: 10px;
+    line-height: 1.8;
+  }
+  .approve-button {
+    font-size: 9px;
+    padding: 13px;
+  }
+  .observatory-command {
+    display: block;
+    padding: 40px 0;
+  }
+  .observatory-command h2 {
+    font-size: 35px;
+    margin: 17px 0;
+  }
+  .observatory-command p {
+    font-size: 11px;
+    margin-bottom: 25px;
+  }
+  .composer-compact form {
+    padding: 14px;
+    gap: 10px;
+  }
+  .composer-compact input {
+    font-size: 12px;
+  }
+  .composer-compact .composer-caption {
+    padding: 11px 14px;
+    font-size: 6px;
+  }
+  .composer-compact .composer-caption>span:last-child {
+    font-size: 5px;
+  }
+  .composer-compact .intent-suggestions {
+    padding-inline: 14px;
+  }
+  .composer-compact .intent-suggestions>button {
+    font-size: 7px;
+  }
+  .combo-intro {
+    padding: 34px 22px 24px;
+  }
+  .combo-intro h1 {
+    font-size: 54px;
+    letter-spacing: -3.2px;
+    margin: 24px 0;
+    line-height: 1.035;
+  }
+  .combo-intro p {
+    font-size: 11px;
+    line-height: 1.9;
+  }
+  .combo-actions {
+    gap: 23px;
+    margin-top: 24px;
+  }
+  .combo-actions>.primary-button {
+    font-size: 10px;
+    padding: 12px;
+    gap: 17px;
+    min-height: 42px;
+  }
+  .combo-actions>a {
+    font-size: 10px;
+  }
+  .combo-actions>a>span {
+    margin-left: 10px;
+  }
+  .combo-world {
+    padding: 35px 13px 34px;
+  }
+  .combo-world-art {
+    inset: -120px -80px 0;
+    opacity: .45;
+  }
+  .combo-world-caption {
+    margin: 0 8px 14px;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .combo-world-caption>span:first-child {
+    font-size: 5px;
+    letter-spacing: .8px;
+    max-width: 100px;
+    line-height: 1.8;
+  }
+  .combo-world-caption .live-status {
+    font-size: 5px;
+    max-width: 175px;
+    gap: 6px;
+    line-height: 1.8;
+  }
+  .combo-workspace-head {
+    padding: 12px 13px;
+    gap: 12px;
+  }
+  .workspace-wordmark {
+    font-size: 21px;
+    gap: 10px;
+  }
+  .workspace-wordmark>span {
+    font-size: 6px;
+  }
+  .workspace-resource-tabs {
+    gap: 12px;
+  }
+  .workspace-resource-tabs>button {
+    font-size: 8px;
+  }
+  .workspace-status {
+    display: none;
+  }
+  .combo-product-stage {
+    padding: 13px 7px 0;
+  }
+  .original-demo-label {
+    font-size: 5px;
+    letter-spacing: .8px;
+    padding-left: 7px;
+  }
+  .combo-workspace-foot {
+    padding: 13px 14px;
+    display: block;
+    font-size: 6px;
+  }
+  .combo-workspace-foot>button {
+    display: block;
+    font-size: 7px;
+    margin-top: 10px;
+    min-height: 27px;
+  }
+  .combo-world-floor {
+    margin-inline: 8px;
+    font-size: 4px;
+    letter-spacing: .7px;
+    gap: 10px;
+  }
+  .combo-scene-view {
+    height: 395px;
+  }
+  .combo-scene-window h2 {
+    font-size: 25px;
+  }
+  .combo-scene-window>div:last-child>.eyebrow {
+    font-size: 6px;
+  }
+  .combo-scene-window>div:last-child>span:last-child {
+    font-size: 6px;
+  }
+  .combo-intent {
+    display: block;
+    padding: 18px 22px 40px;
+  }
+  .combo-intent h2 {
+    font-size: 36px;
+    margin: 18px 0;
+  }
+  .combo-intent p {
+    font-size: 11px;
+  }
+  .combo-intent small {
+    font-size: 6px;
+    margin-top: 16px;
+    max-width: 310px;
+  }
+  .combo-intent .intent-composer {
+    margin-top: 28px;
+  }
+  .combo-page>.flow-rail,.combo-page>.intent-receipt {
+    margin-inline: 22px;
+  }
+  .combo-outro {
+    padding: 52px 22px 15px;
+  }
+  .combo-outro h2 {
+    font-size: 70px;
+    letter-spacing: -3.8px;
+    margin: 25px 0;
+  }
+  .combo-outro>a {
+    font-size: 11px;
+  }
+  .native-preview-dialog {
+    padding: 21px 16px;
+    width: 96vw;
+  }
+  .native-dialog-heading .eyebrow {
+    font-size: 6px;
+  }
+  .native-dialog-heading h2 {
+    font-size: 21px;
+    letter-spacing: -.6px;
+  }
+  .native-dialog-heading>button {
+    font-size: 24px;
+    min-width: 30px;
+  }
+  .native-preview-dialog>p {
+    font-size: 10px;
+    line-height: 1.9;
+    margin-bottom: 20px;
+  }
+  .native-preview-dialog code {
+    font-size: 10px;
+  }
+  .native-screen-label {
+    font-size: 6px;
+    padding: 11px 12px;
+    gap: 10px;
+    letter-spacing: .4px;
+  }
+  .native-screen-label>span:last-child {
+    font-size: 5px;
+  }
+  .native-screen {
+    font-size: 10px;
+    min-height: 280px;
+    padding: 17px 12px;
+  }
+  .native-screen-input {
+    padding: 10px 12px;
+  }
+  .native-screen-input input {
+    font-size: 11px;
+  }
+  .native-dialog-foot {
+    font-size: 5px;
+    gap: 12px;
+    line-height: 1.8;
+  }
+  .native-dialog-foot .live-status {
+    font-size: 6px;
+    gap: 6px;
+  }
+}

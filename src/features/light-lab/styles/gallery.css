@@ -1,0 +1,10 @@
+/* Gallery shell and scenes, then shared responsive and surface overrides. */
+@import "./gallery/shell.css";
+@import "./gallery/intent.css";
+@import "./gallery/persistence.css";
+@import "./gallery/federation.css";
+@import "./gallery/observatory.css";
+@import "./gallery/workspace.css";
+@import "./gallery/responsive.css";
+@import "./gallery/mobile.css";
+@import "./gallery/surfaces.css";

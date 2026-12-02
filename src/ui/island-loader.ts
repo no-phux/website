@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 /**
  * Starts and stops the Effect UI islands on a page. It holds no Effect code:
- * each island's entry (`src/ui/islands/<Name>.island.ts`, found by file name)
+ * each feature's `<Name>.island.ts` entry, found by file name,
  * and the Effect runtime it pulls in load only when the island starts, at the
  * time its `data-fluid-load` asks for (src/ui/islands.ts).
  */
@@ -12,8 +12,8 @@ type Entry = () => Promise<{ default: IslandStart }>;
 const ENTRY = /\/([A-Za-z0-9]+)\.island\.ts$/;
 
 /** Island entries by name. Each is its own chunk; nothing here imports them. */
-export const islandEntries: ReadonlyMap<string, Entry> = new Map(
-  Object.entries(import.meta.glob<{ default: IslandStart }>("./islands/*.island.ts")).map(([path, load]) => [
+const islandEntries: ReadonlyMap<string, Entry> = new Map(
+  Object.entries(import.meta.glob<{ default: IslandStart }>("../features/**/*.island.ts")).map(([path, load]) => [
     ENTRY.exec(path)?.[1] ?? path,
     load,
   ]),
@@ -32,7 +32,7 @@ export async function startIsland(container: HTMLElement): Promise<void> {
   if (!(script instanceof HTMLScriptElement) || !script.hasAttribute("data-fluid-state")) return;
   const entry = name === undefined ? undefined : islandEntries.get(name);
   if (!entry) {
-    console.error(`No island entry src/ui/islands/${name}.island.ts`);
+    console.error(`No feature island entry for ${name}`);
     return;
   }
   container.dataset.fluidHydrated = "";

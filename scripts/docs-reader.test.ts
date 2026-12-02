@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { HtmlServer } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
-import { docsSource } from "../src/lib/docs-tree";
-import { navGroups, outline, samePath, tocFromHeadings, type TocItem } from "../src/ui/docs/nav";
-import { DocsPageActions } from "../src/ui/islands/docs/page-actions";
-import { ApplyReadingTheme, DocsReader, FocusSearchInput, OpenSearchResult, ReadEnvironment, SearchDocs, searchEmptyText } from "../src/ui/islands/docs/reader";
-import { SECTIONS_PER_PAGE, rankPages, segments } from "../src/ui/islands/docs/search";
+import { docsSource } from "../src/features/docs/docs-tree";
+import { navGroups, outline, samePath, tocFromHeadings, type TocItem } from "../src/features/docs/reader/nav";
+import { DocsPageActions } from "../src/features/docs/reader/page-actions";
+import { ApplyReadingTheme, DocsReader, FocusSearchInput, OpenSearchResult, ReadEnvironment, SearchDocs, searchEmptyText } from "../src/features/docs/reader/reader";
+import { SECTIONS_PER_PAGE, rankPages, segments } from "../src/features/docs/reader/search";
 
 const root = resolve(import.meta.dir, "..");
 
@@ -186,7 +186,7 @@ describe("reader server render", () => {
   });
 
   test("no React or fumadocs-ui remains in the documentation reader", () => {
-    for (const file of ["src/components/docs/Reader.astro", "src/components/docs/layout.astro", "src/pages/[...slug].astro", "src/pages/overview.astro", "src/pages/performance.astro"]) {
+    for (const file of ["src/features/docs/reader/Reader.astro", "src/features/docs/reader/layout.astro", "src/pages/[...slug].astro", "src/pages/overview.astro", "src/pages/performance.astro"]) {
       const source = readFileSync(resolve(root, file), "utf8");
       expect(source).not.toMatch(/client:(load|visible|idle|only)|from "react|fumadocs-ui|\.tsx"/);
     }

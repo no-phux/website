@@ -1,0 +1,32 @@
+---
+// The opt-in analytics card: an Effect UI island (src/features/consent/card.ts)
+// on the consent rules in src/features/consent/consent.ts. Persisted across the docs'
+// document swaps, so a choice in progress survives navigation.
+import { HtmlServer } from "@effect/ui/html";
+import { Effect, Layer } from "effect";
+import { islandOptions, renderIsland } from "../../ui/render";
+import { Consent, ReadConsent, RecordConsent, ReturnConsentFocus } from "./card";
+
+const serverLayer = Layer.mergeAll(
+  ReadConsent.toLayer(() => Effect.never),
+  RecordConsent.toLayer(() => Effect.void),
+  ReturnConsentFocus.toLayer(() => Effect.void),
+);
+const html = await renderIsland(
+  "Consent",
+  HtmlServer.renderToHtml(Consent, { details: "https://phux.sh/privacy#website" }, islandOptions("Consent")).pipe(Effect.provide(serverLayer)),
+  // The browser starts it at idle for an undecided visitor or on Privacy choices.
+  { load: "manual" },
+);
+---
+<div class="consent-root" transition:persist="phux-consent"><Fragment set:html={html} /></div>
+
+<style is:global>
+  .consent-root { display: contents; }
+  .consent-card { animation: consent-in var(--phux-motion-drawer-duration) var(--phux-motion-drawer-easing) both; }
+  .privacy-choices { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+  footer .privacy-choices { color: inherit; }
+  .privacy-choices:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @keyframes consent-in { from { opacity: 0; transform: translateY(var(--phux-space-s2)); } }
+  @media (prefers-reduced-motion: reduce) { .consent-card { animation: none; } }
+</style>

@@ -3,8 +3,8 @@ import type { Browser, Page } from "playwright-core";
 import { capture, localContext } from "./acceptance-browser";
 import { platformVisitors } from "./home-platform-fixtures";
 import { declineAnalytics } from "./home-consent-checks";
-import { installActions, type InstallPlatform } from "../src/lib/home-platform";
-import type { Phone } from "../src/lib/beta";
+import { installActions, type InstallPlatform } from "../src/features/install/platform";
+import type { Phone } from "../src/features/install/beta";
 
 type Submission = { platform?: string; email?: string };
 type Action = (typeof installActions)[InstallPlatform];

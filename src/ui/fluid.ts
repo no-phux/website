@@ -1,6 +1,6 @@
 /**
  * Static Fluid components for Astro pages: each returns server-rendered HTML
- * that needs no JavaScript. Interactive pieces are islands (src/ui/islands).
+ * that needs no JavaScript. Interactive pieces are islands owned by features.
  */
 import type { Html } from "@effect/ui/html";
 import { Badge, type BadgeProps } from "../vendor/effect-ui/fluid/badge.ts";

@@ -2,9 +2,9 @@
 // The not-found page for phux.sh and docs.phux.sh. The worker serves it with
 // status 404 for a missing page. It wears the docs reader, so the
 // sidebar and search are one keystroke away from wherever the visitor meant.
-import Reader from "../components/docs/Reader.astro";
-import Layout from "../components/docs/layout.astro";
-import { source } from "../lib/source";
+import Reader from "../features/docs/reader/Reader.astro";
+import Layout from "../features/docs/reader/layout.astro";
+import { source } from "../features/docs/source";
 import { SITE, docsHref, pageTitle } from "../lib/site";
 
 const description = "That address has no page. Search the documentation or start from the overview.";

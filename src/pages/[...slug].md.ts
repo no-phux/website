@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { APIRoute } from "astro";
-import { pageMarkdown } from "../lib/page-markdown";
+import { pageMarkdown } from "../features/docs/page-markdown";
 
 // Publish the same collection as HTML, without converting rendered UI chrome.
 export async function getStaticPaths() {

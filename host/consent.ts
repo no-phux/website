@@ -1,11 +1,11 @@
 /**
- * Opt-in analytics identity on the server side (see src/lib/consent.ts).
+ * Opt-in analytics identity on the server side (see src/features/consent/consent.ts).
  * A visitor's random `phux_vid` is used only with an explicit
  * `phux_consent=granted` and no Global Privacy Control signal.
  */
 import { Schema } from "effect";
 
-/** Opt-in analytics cookies, set by src/lib/consent.ts after "Allow". */
+/** Opt-in analytics cookies, set by src/features/consent/consent.ts after "Allow". */
 export const CONSENT_COOKIE = "phux_consent";
 export const VISITOR_COOKIE = "phux_vid";
 

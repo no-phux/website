@@ -6,7 +6,7 @@ import type { Page } from "playwright-core";
 /**
  * Hold the reader island's entry: visible static content does not imply a
  * live reader. The search keys are heard from first paint
- * (src/components/docs/reader-keys.ts), so a key pressed while the reader is
+ * (src/features/docs/reader/reader-keys.ts), so a key pressed while the reader is
  * still loading opens search once it starts: exactly once, never lost and
  * never replayed twice.
  */

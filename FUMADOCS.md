@@ -22,7 +22,7 @@
   source of truth that pulls from the enclosing phux repository (`../docs`,
   including `../docs/adr`) into
   `src/content/docs/_synced/`; Fumadocs consumes that as an Astro content
-  collection through a small `src/lib/source.ts` adapter.
+  collection through a small `src/features/docs/source.ts` adapter.
 - The deploy stays **fully static** (Cloudflare Pages, `bun run build`, no
   adapter). Search runs client-side off a pre-built index emitted at build time.
 
@@ -43,7 +43,7 @@ the phux palette (see "Themeing" below).
 ## What stays untouched
 
 - `src/pages/index.astro` (landing), `src/pages/embed.astro`
-- `src/ui/terminal/*` + `src/components/terminal/*` + `src/lib/phux-web/*`
+- `src/features/terminal/` and `src/lib/phux-web/`
 - `worker/**`, `edge/**`, the `/embed` status handshake with phall.io
   (`PhuxDeck.astro`), and the `wss` demo URL config (`PUBLIC_PHUX_DEMO_WS`)
 - Pathnames: `/docs`, `/quickstart`, `/quickstart/install`, `/wire/l1`, ...,
@@ -61,7 +61,7 @@ section folder gets a `meta.json` (`title` + explicit `pages` order derived from
 the existing discovery/nav-order logic). The glob loader's `generateId`
 normalizes `prefix/index` → `prefix`, so slugs and URLs are **unchanged**.
 
-### 2. Source adapter (`src/lib/source.ts`)
+### 2. Source adapter (`src/features/docs/source.ts`)
 
 `loader({ source: { files } })` from `fumadocs-core/source`, fed from the `docs`
 + `meta` collections. Page paths come straight from the (normalized) entry ids,
@@ -85,7 +85,7 @@ static, no server endpoint, no adapter.
 
 ### 5. Themeing
 
-The reader is themed from the reader tokens in `src/styles/reader/tokens.css`
+The reader is themed from the reader tokens in `src/features/docs/reader/styles/tokens.css`
 (paper, ink, one warm accent; Light, Dark and System), the brand reader variant,
 through Fluid's theme variables. There is no `fumadocs-ui` theme any more (see 5b).
 See DESIGN_SYSTEM.md and EFFECT_UI.md for the mapping.
@@ -122,24 +122,24 @@ is React-free: the markdown plugins (`rehypeCode`, `remarkHeading`,
 `findPath`), the search server's `initAdvancedSearch` export, and the static
 search client (`orama-static`).
 
-- **Page tree.** `src/lib/docs-tree.ts` builds the tree from the pages and
+- **Page tree.** `src/features/docs/docs-tree.ts` builds the tree from the pages and
   their `meta.json` with the rules the docs use (separators, `...folder`,
   `...`, `!name`, folder indexes), in Fumadocs' `Root` shape. It matches the
-  old loader's tree exactly; `src/lib/source.ts` feeds it from the content
+  old loader's tree exactly; `src/features/docs/source.ts` feeds it from the content
   collections and `scripts/build-search.mjs` from the synced files, so
   `api/search.json` is byte-identical to the loader's.
-- **Chrome.** `src/components/docs/Reader.astro` renders the article, header
+- **Chrome.** `src/features/docs/reader/Reader.astro` renders the article, header
   and footer as static HTML around three Effect UI islands
-  (`src/ui/islands/docs/`, rendered by `src/ui/docs/render.ts`):
+  (rendered by `src/features/docs/reader/render.ts`):
   `DocsReader` (top bar, sidebar with the scroll-spied outline, Light/Dark/
   System theme, the navigation drawer as ui-kit's `Dialog`, and search in
   Fluid's `CommandMenuDialog`), `DocsPageActions` (copy as Markdown, view
   Markdown, view source) and `DocsCodeCopy` (copy controls on the static code
   blocks). The overview's agent handoff is `DocsAgentStart`; the rest of the
-  overview is static (`src/ui/docs/views.ts`).
+  overview is static (`src/features/docs/reader/views.ts`).
 - **Loading.** `DocsPageActions` and the overview's `DocsAgentStart` start at
   once (a press must never land before they listen); the reader and code copy
-  start when the browser is idle. `src/components/docs/reader-keys.ts` (no Effect code) hears
+  start when the browser is idle. `src/features/docs/reader/reader-keys.ts` (no Effect code) hears
   `/`, ⌘K/Ctrl-K and the search and menu buttons from first paint, and starts
   the reader at once for them; a request made while it loads is kept
   (`reader-events.ts`) and opens search or the drawer exactly once.

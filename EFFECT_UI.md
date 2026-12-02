@@ -19,8 +19,8 @@ phux tokens, so the components carry the phux identity.
   `src/vendor/effect-ui/fluid/` (MIT, `NOTICE` kept). Never edit it: recolour it
   through `src/styles/fluid-theme.css`, and replace it by re-adding the registry.
   Vendored files are outside the style-literal ratchet (`VENDOR_ROOTS`).
-  Effect UI's component types need `exactOptionalPropertyTypes`; `src/ui` and
-  everything it imports compile under `tsconfig.effect-ui.json` as well
+  Effect UI's component types need `exactOptionalPropertyTypes`; `src/ui`,
+  the feature island entries, and server renderers compile under `tsconfig.effect-ui.json` as well
   (`scripts/typecheck.ts` runs both projects).
 - **Rendering.** Astro owns the document; Effect UI renders the UI in it.
   `src/ui/render.ts` server-renders at build time: `renderStatic` (HTML, no
@@ -47,7 +47,7 @@ phux tokens, so the components carry the phux identity.
   every install command), and `InstallDock` (Fluid `Tabs` over CLI, Rune and
   Mobile, with the iPhone beta request as a Command; the device-aware hero picks
   a target with `phux:install-target`). A request sent to `Consent` or
-  `InstallDock` before it listens is kept (`src/ui/islands/*-events.ts`) and
+  `InstallDock` before it listens is kept in the feature's event module and
   read when it starts. The dock's panels and notes share one grid cell, so a
   target switch never moves the dock; targets switch on click, focus or arrow
   keys as Fluid's Tabs do (hover moves only the highlight, where the old dock
@@ -90,34 +90,32 @@ phux tokens, so the components carry the phux identity.
   `space.touch_min` tall; phux contrast, forced-colours and reduced-motion
   token maps apply unchanged. Element defaults in `global.css` (`a`, `pre`,
   `code`) sit in Tailwind's `base` layer so Fluid's utilities override them.
-- **Feature islands.** Each owns its folder and its server render:
-  - *Docs reader* (`src/ui/islands/docs/`, renders in `src/ui/docs/render.ts`,
-    page shell `src/components/docs/Reader.astro`): `DocsReader` (`idle`: top
+- **Feature islands.** Views, browser entries, server renders, and CSS live together:
+  - *Docs reader* (`src/features/docs/reader/`): `DocsReader` (`idle`: top
     bar, nav and scroll-spied outline, Light/Dark/System, the drawer, search in
     Fluid's `CommandMenuDialog`), `DocsPageActions` (`eager`, so a Copy click
     never lands before it listens), `DocsAgentStart` (`eager`, for the same
-    reason) and `DocsCodeCopy` (`idle`; its buttons exist only once it runs). `src/components/docs/reader-keys.ts` holds no
+    reason) and `DocsCodeCopy` (`idle`; its buttons exist only once it runs). `src/features/docs/reader/reader-keys.ts` holds no
     Effect code: it hears `/`, ⌘K/Ctrl-K and the search and menu buttons from
     first paint and starts `DocsReader` at once; a request made while it loads
     is kept (`phux:docs-reader`, `reader-events.ts`).
-  - *Terminal* (`src/ui/terminal/`, renders in `src/ui/terminal/server.ts`):
+  - *Terminal* (`src/features/terminal/`):
     `HeroDemo` (`visible`; the terminal itself is a `Component.lazy` chunk
     loaded on hover/focus intent or launch), `PhonePair` (client-only) and
     `StandaloneTerminal` (`/embed`, `eager`). `PhuxTerminal` takes slots, so it
     cannot be an island root (Effect UI fails the render); `StandaloneTerminal`
     wraps it for that reason. `/embed` imports only `island-loader.ts`, never
     `client.ts`, so the embedded page carries no consent card or measurement.
-    Their stylesheets (`HeroDemo.css`, `Tour.css`, `PhuxTerminal.css`,
+    Their stylesheets (`HeroDemo.css`, `tour/tour.css`, `PhuxTerminal.css`,
     `PhonePair.css`) are imported by the pages that render them (`/`,
     `/embed`, `/phone`), not by the island modules: `island-loader.ts` globs
     every island entry, so a CSS import there would link on every page.
-  - *Motion explainer* (`src/ui/islands/motion/`, render
-    `src/components/motion/render.ts`): `PhuxExplainer` (`visible`) over the
-    pure `Diagram(h, …)` view in `src/components/motion/diagram.ts`.
-  - *vgpu light lab* (`src/ui/islands/vgpu/`, `src/ui/vgpu/`): `VgpuLab`
-    (`eager`, client-only, no fallback, as the page was before). `/concepts/vgpu`
-    and `/prototype/vgpu` start islands with `scheduleIslands()` from
-    `island-loader.ts`, not `client.ts`, which keeps consent-gated analytics
+  - *Motion explainer* (`src/features/motion/`): `PhuxExplainer` (`visible`)
+    over the pure `Diagram(h, …)` view.
+  - *vgpu light lab* (`src/features/light-lab/`): `VgpuLab`
+    (`eager`, client-only). `/concepts/vgpu` and `/prototype/vgpu` both use
+    `LightLab.astro` for the markup, style order, and island startup. It calls
+    `scheduleIslands()` directly, which keeps consent-gated analytics
     off the concept page and out of the homepage's live-workspace iframe.
 
   Engines (ghostty-vt, three and vgpu, canvas loops, the demo WebSocket) are
@@ -166,16 +164,16 @@ no wrapper there.
 One island is three pieces, all in files the island owns; no shared file
 changes when an island is added.
 
-1. **The component**, `src/ui/islands/<kebab-name>.ts` (or under a folder of
-   its own): an `Html.component` with a `props` Schema. Browser-only work is
+1. **The view**, under `src/features/<feature>/`: an `Html.component` with a
+   `props` Schema. Browser-only work is
    a `Command.Service` (provided by a browser Layer) or a mount.
-2. **The entry**, `src/ui/islands/<Name>.island.ts`, named exactly as the
+2. **The entry**, `<Name>.island.ts` in the same feature, named exactly as the
    island (PascalCase). Its default export is
    `defineIsland(Component, browserLayer)` from `src/ui/island.ts`; the type
-   requires the Layer when the component needs services. client.ts finds
+   requires the Layer when the component needs services. The island loader finds
    entries by file name (`import.meta.glob`), and each loads as its own chunk.
-3. **The server render**, beside the page or component that uses it (only
-   the site-wide islands live in `src/ui/server.ts`):
+3. **The server render**, in the feature's Astro markup or a server module
+   shared by its callers:
 
    ```ts
    renderIsland("Name", HtmlServer.renderToHtml(Component, props, islandOptions("Name")).pipe(
@@ -194,8 +192,7 @@ page's own content above the fold, `visible` for anything below it,
 `interaction` for polish over markup that already works, `idle` for work
 nobody waits for, `manual` when code decides (`startIsland`). The render
 throws on a name that is not PascalCase or an unknown load, and
-`scripts/effect-ui-islands.test.ts` fails when a render names an island with
-no entry.
+`scripts/effect-ui-islands.test.ts` ensures rendered names match unique feature entries.
 
 ### An imperative engine
 

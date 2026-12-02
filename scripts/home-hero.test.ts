@@ -1,5 +1,5 @@
 import {expect,test} from "bun:test";
-import {homeHero,heroSearch} from "../src/lib/home-hero";
+import {homeHero,heroSearch} from "../src/features/home/home-hero";
 
 test("the classic terminal is the default and the live workspace stays one link away",()=>{
   expect(homeHero("")).toBe("classic");

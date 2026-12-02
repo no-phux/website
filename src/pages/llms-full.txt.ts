@@ -1,8 +1,8 @@
 import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 import { flattenTree } from "fumadocs-core/page-tree";
-import { pageBody, pageUrl } from "../lib/page-markdown";
-import { source } from "../lib/source";
+import { pageBody, pageUrl } from "../features/docs/page-markdown";
+import { source } from "../features/docs/source";
 import { SITE } from "../lib/site";
 
 /** Every documentation page as one Markdown file, in sidebar order. */

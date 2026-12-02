@@ -217,7 +217,7 @@ retry action the client cannot guarantee.
 | Area            | Owns                                                               |
 | --------------- | ------------------------------------------------------------------ |
 | Docs pipeline   | `scripts/sync-docs.ts`, `src/content/`, doc pages                  |
-| Terminal island | `src/ui/terminal/`, `src/lib/phux-web/` (generated)                 |
+| Terminal island | `src/features/terminal/`, `src/lib/phux-web/` (generated)           |
 | Edge server     | `edge/**` (Rust), `worker/edge/**` (built artifact)                |
 | Worker + DO     | `worker/**`, root `package.json`                                   |
 

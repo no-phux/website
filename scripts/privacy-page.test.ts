@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 // Keep the public policy in step with the optional mobile network paths.
 const shell = readFileSync(new URL("../src/pages/privacy.astro", import.meta.url), "utf8");
-const mobileDevice = readFileSync(new URL("../src/components/privacy/MobileDevicePrivacy.astro", import.meta.url), "utf8");
+const mobileDevice = readFileSync(new URL("../src/features/privacy/MobileDevicePrivacy.astro", import.meta.url), "utf8");
 const page = shell.replace("<MobileDevicePrivacy />", mobileDevice);
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 function section(id: string) {
@@ -16,7 +16,7 @@ function section(id: string) {
 
 describe("mobile privacy disclosures", () => {
   test("the policy mounts its mobile-device disclosures once", () => {
-    expect(shell).toContain('import MobileDevicePrivacy from "../components/privacy/MobileDevicePrivacy.astro";');
+    expect(shell).toContain('import MobileDevicePrivacy from "../features/privacy/MobileDevicePrivacy.astro";');
     expect(shell.match(/<MobileDevicePrivacy \/>/g)).toHaveLength(1);
   });
   test("optional Tailscale discovery discloses account-linked node identity and metadata", () => {

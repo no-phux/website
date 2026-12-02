@@ -1,4 +1,4 @@
-/** The landing's install dock: an Effect UI island of Fluid tabs (src/ui/islands/install-dock.ts). */
+/** The landing's install dock: an Effect UI island of Fluid tabs (src/features/install/install-dock.ts). */
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
 import { verifyRuneDock } from "./home-platform-checks";

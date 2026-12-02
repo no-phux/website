@@ -7,10 +7,10 @@
 // When any of those change what is collected, change this page in the same
 // release and bump LAST_UPDATED.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import MobileDevicePrivacy from "../components/privacy/MobileDevicePrivacy.astro";
-import WebsitePrivacy from "../components/privacy/WebsitePrivacy.astro";
+import MobileDevicePrivacy from "../features/privacy/MobileDevicePrivacy.astro";
+import WebsitePrivacy from "../features/privacy/WebsitePrivacy.astro";
 import { SITE, pageTitle } from "../lib/site";
-import "../styles/privacy.css";
+import "../features/privacy/privacy.css";
 
 const LAST_UPDATED = "2026-11-12";
 const CONTACT = "privacy@phall.io";

@@ -1,0 +1,21 @@
+---
+// Preserve the cascade: the lab's state rules override the shared surfaces.
+import "../install/mobile-access.css";
+import "./styles/live.css";
+import "../terminal/terminal-surface.css";
+import "./styles/fabric.css";
+import "../../styles/standalone-tokens.css";
+import "./styles/gallery.css";
+import "./styles/lab-states.css";
+import { renderClientOnly } from "../../ui/render";
+import { VgpuLab } from "./views/lab";
+
+const lab = renderClientOnly("VgpuLab", VgpuLab, {}, { load: "eager" });
+---
+
+<Fragment set:html={lab} />
+<script>
+  // The standalone lab and its homepage iframe have no site analytics.
+  import { scheduleIslands } from "../../ui/island-loader";
+  scheduleIslands();
+</script>

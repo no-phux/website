@@ -18,7 +18,7 @@ import { publishLlmsTxt } from "./scripts/publish-llms.ts";
 import { splitDocsSitemap } from "./scripts/split-sitemaps.ts";
 import { pageLastmods } from "./scripts/sitemap-lastmod.ts";
 import { wgslVitePlugin } from "@vgpu/wgsl/loader-vite";
-import { phuxSyntaxTheme } from "./src/lib/syntax-theme.ts";
+import { phuxSyntaxTheme } from "./src/features/docs/syntax-theme.ts";
 
 const siteRoot = fileURLToPath(new URL(".", import.meta.url));
 const lastmods = pageLastmods(siteRoot);
@@ -32,7 +32,7 @@ const compare = existsSync(fileURLToPath(new URL("./src/content/docs/_synced/com
   : null;
 
 const remarkPlugins = [remarkHeading, remarkCodeTab, remarkNpm];
-// Code colours are the brand syntax roles in both modes (src/lib/syntax-theme.ts).
+// Code colours are the brand syntax roles in both modes (src/features/docs/syntax-theme.ts).
 const rehypePlugins = [[rehypeCode, { themes: { light: phuxSyntaxTheme, dark: phuxSyntaxTheme } }]];
 
 // Tables keep their semantics, while the wrapper provides keyboard scrolling
@@ -87,7 +87,7 @@ export default defineConfig({
   // archive is the pre-reset tree on GitHub. The same map drives the
   // worker's `<path>.md` aliases (host/docs-redirects.ts).
   redirects: docsRedirects(compare !== null),
-  // Every interactive surface is an Effect UI island (src/ui/islands,
+  // Effect UI islands live beside their features (src/features,
   // EFFECT_UI.md); there is no React integration. Host split (phux.sh vs
   // docs.phux.sh) is the site worker in host/index.ts.
   integrations: [

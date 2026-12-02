@@ -1,11 +1,11 @@
 ---
 import "../styles/global.css";
 import Head from "../components/Head.astro";
-import Consent from "../components/Consent.astro";
+import Consent from "../features/consent/Consent.astro";
 import { SITE, NAV, docsHref } from "../lib/site";
 import brand from "../../brand.lock.json";
 import { wordmarkHtml } from "../ui/wordmark";
-import { renderSiteNav } from "../ui/server";
+import { renderSiteNav } from "../features/navigation/server";
 
 interface Props {
   title?: string;
@@ -26,7 +26,7 @@ const navigation = minimal ? [
   { href: docsHref("/overview"), label: "Docs" },
 ] : NAV;
 const isExternal = (item: (typeof navigation)[number]) => "external" in item && item.external;
-// The links are an Effect UI island (src/ui/islands/site-nav.ts): Fluid's
+// The links are an Effect UI island (src/features/navigation/site-nav.ts): Fluid's
 // gliding hover over real anchors. The landing adds the GitHub source link.
 const navLinks = [
   ...navigation.map((item) => ({

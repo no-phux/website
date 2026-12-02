@@ -11,8 +11,8 @@ keyboard-accessible SVG explainer. Neither connects to a running phux server.
 
 ## Interactive companion
 
-`../src/ui/islands/motion/phux-explainer.ts` (over the pure SVG view in
-`../src/components/motion/diagram.ts`) is an Effect UI island hydrated when
+`../src/features/motion/phux-explainer.ts` (over the pure SVG view in
+`../src/features/motion/diagram.ts`) is an Effect UI island hydrated when
 visible, without a browser animation dependency. Four stories cover
 persistence, human/agent coordination, federation, and input/output. A single
 clock drives minimum-jerk signal travel; seeking renders the same pose in any

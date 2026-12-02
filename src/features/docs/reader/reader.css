@@ -1,0 +1,9 @@
+/* The documentation reader, scoped to html[data-design="reader"].
+   Order matters: narrow-screen overrides follow the shell and prose they adjust.
+   Specs: DESIGN_SYSTEM.md, "Documentation reader" onward. */
+@import "./styles/tokens.css";
+@import "./styles/shell.css";
+@import "./styles/prose.css";
+@import "./styles/search.css";
+@import "./styles/narrow.css";
+@import "./styles/overview.css";

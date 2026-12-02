@@ -1,0 +1,510 @@
+/* style-literals: illustration. The vgpu light lab is a concept with its own art direction, pinned dark; it is not product chrome. */
+/* The existing product demo, elevated into a living workspace. */
+.variant-combo {
+  --lab-bg: #0a0a0e;
+  --lab-accent: #bda3dd;
+  --lab-line: #302539;
+}
+.combo-page {
+  padding-bottom: 135px;
+  max-width: 1600px;
+  margin: auto;
+}
+.combo-intro {
+  max-width: 1000px;
+  margin: auto;
+  text-align: center;
+  padding: 58px 30px 35px;
+  position: relative;
+  z-index: 3;
+}
+.combo-intro>.eyebrow {
+  font-size: 8px;
+  color: #8d759e;
+}
+.combo-intro h1 {
+  font-size: clamp(59px,6.3vw,94px);
+  letter-spacing: -5px;
+  line-height: 1.015;
+  margin: 26px 0;
+}
+.combo-intro p {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #a592b3;
+}
+.combo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 27px;
+}
+.combo-actions>.primary-button {
+  font-size: 11px;
+  min-height: 42px;
+  padding: 11px 16px;
+}
+.combo-actions>a {
+  font-size: 11px;
+  color: #b69cc8;
+}
+.combo-actions>a>span {
+  margin-left: 18px;
+}
+.combo-world {
+  position: relative;
+  padding: 64px 5vw 60px;
+  min-height: 760px;
+}
+.combo-world-art {
+  position: absolute;
+  inset: -150px -40px -40px;
+  opacity: .6;
+  pointer-events: none;
+}
+.combo-world-art>.gpu-scene {
+  inset: -60px 0;
+}
+.combo-world-art .render-label {
+  display: none;
+}
+.combo-world-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto 19px;
+}
+.combo-world-caption>span:first-child {
+  font: 7px var(--lab-mono);
+  letter-spacing: 1.3px;
+  color: #9274a6;
+}
+.combo-world-caption .live-status {
+  font-size: 7px;
+}
+.combo-workspace {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: auto;
+  border: 1px solid #9d77b24f;
+  border-radius: 9px;
+  background: #121016ed;
+  box-shadow: 0 40px 100px #0008,0 0 100px #9a68bd16;
+  overflow: hidden;
+}
+.combo-workspace-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 24px;
+  border-bottom: 1px solid #7d538d3a;
+  background: #1b1520c9;
+  gap: 20px;
+}
+.workspace-wordmark {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -1.4px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #d7c8e1;
+}
+.workspace-wordmark>span {
+  font: 9px var(--lab-mono);
+  color: #8d719f;
+  letter-spacing: 0;
+}
+.workspace-resource-tabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.workspace-resource-tabs>button {
+  font-size: 10px;
+  color: #846e93;
+  padding: 6px 0;
+}
+.workspace-resource-tabs>[aria-pressed=true] {
+  color: #dfcce9;
+}
+.workspace-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 6px var(--lab-mono);
+  letter-spacing: 1px;
+  color: #8f78a0;
+}
+.combo-product-stage {
+  position: relative;
+  padding: 18px 24px 0;
+}
+.combo-product-stage.workspace-hidden {
+  display: none;
+}
+.original-demo-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  font: 6px var(--lab-mono);
+  letter-spacing: 1px;
+  color: #705a82;
+  padding: 0 0 10px;
+}
+.combo-product-stage .tour {
+  max-width: none;
+}
+.combo-product-stage .tour-frame {
+  background: transparent!important;
+  border: none!important;
+  box-shadow: none!important;
+}
+.combo-product-stage .tour-canvas {
+  background: transparent!important;
+}
+.combo-product-stage .tour-window,.combo-product-stage .tour-phone,.combo-product-stage .tour-host {
+  border-color: #a47bbc44!important;
+}
+.combo-product-stage .tour-distance {
+  opacity: .2;
+}
+.combo-product-stage .tour-controls {
+  padding-bottom: 12px;
+}
+.combo-product-stage .tour-entry {
+  color: #c7a4e4!important;
+}
+.combo-workspace-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 13px 24px;
+  border-top: 1px solid #7d538d3a;
+  font: 8px var(--lab-mono);
+  color: #91749f;
+  background: #19111f55;
+}
+.combo-workspace-foot b {
+  font-weight: 400;
+  color: #b695c6;
+}
+.combo-workspace-foot>button {
+  font: 8px var(--lab-mono);
+  color: #c4a3d4;
+  padding: 6px 0;
+}
+.combo-workspace-foot>button>span {
+  margin-left: 17px;
+}
+.combo-world-floor {
+  display: flex;
+  justify-content: space-between;
+  max-width: 1120px;
+  margin: 24px auto 0;
+  position: relative;
+  z-index: 2;
+  font: 6px var(--lab-mono);
+  letter-spacing: 1.7px;
+  color: #765d88;
+}
+.combo-scene-view {
+  height: 520px;
+  position: relative;
+}
+.combo-scene-window {
+  position: absolute;
+  inset: 0;
+}
+.combo-scene-window>.gpu-scene {
+  inset: -20px;
+}
+.combo-scene-window>div:last-child {
+  position: absolute;
+  inset: auto 0 40px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+.combo-scene-window h2 {
+  font-size: 29px;
+  letter-spacing: -.8px;
+  color: #ddc8e9;
+}
+.combo-scene-window>div:last-child>span:last-child {
+  font: 8px var(--lab-mono);
+  color: #9b7cab;
+}
+.combo-intent {
+  max-width: 1260px;
+  margin: auto;
+  padding: 28px 30px 65px;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 70px;
+  align-items: center;
+}
+.combo-intent h2 {
+  font-size: 44px;
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin: 20px 0;
+}
+.combo-intent p {
+  font-size: 12px;
+  line-height: 1.85;
+  color: #a08aaa;
+}
+.combo-intent small {
+  font: 7px/1.8 var(--lab-mono);
+  color: #6d577c;
+  display: block;
+  margin-top: 17px;
+  max-width: 410px;
+}
+.combo-page>.flow-rail,.combo-page>.intent-receipt {
+  max-width: 1200px;
+  margin: auto;
+}
+.combo-page .intent-composer {
+  border-color: #79538d66;
+  background: #1a1222ed;
+}
+.combo-page .intent-composer input {
+  color: #d5bce8;
+}
+.combo-page .intent-composer input::placeholder {
+  color: #8e719e;
+}
+.combo-page .composer-caption {
+  color: #a07ab8;
+  border-color: #79538d33;
+}
+.combo-page .intent-suggestions>button {
+  border-color: #79538d55;
+  color: #aa89bd;
+}
+.combo-page .intent-composer form>button {
+  border-color: #79538d77;
+  background: #ad79c51a;
+  color: #d6b6eb;
+}
+.combo-outro {
+  text-align: center;
+  padding: 85px 30px 20px;
+}
+.combo-outro h2 {
+  font-size: clamp(65px,7vw,110px);
+  line-height: .97;
+  letter-spacing: -5px;
+  color: #cdb9df;
+  margin: 29px 0 30px;
+}
+.combo-outro>a {
+  font-size: 12px;
+  color: #a88dbe;
+}
+.composer-compact .intent-composer {
+  width: 100%;
+}
+.composer-compact form {
+  gap: 12px;
+  padding-inline: 15px;
+}
+.composer-compact input {
+  font-size: 13px;
+}
+.composer-compact form>button>span {
+  display: none;
+}
+.composer-compact .intent-suggestions {
+  padding-inline: 15px;
+}
+.composer-compact .intent-suggestions>button {
+  font-size: 8px;
+}
+.composer-compact .composer-caption {
+  font-size: 7px;
+  padding-inline: 15px;
+}
+.composer-compact .composer-caption>span:last-child {
+  font-size: 6px;
+}
+/* A real PTY, projected through PHUX's snapshot interface. */
+.native-preview-dialog {
+  width: min(1050px,94vw);
+  max-height: 92vh;
+  overflow: auto;
+  border: 1px solid #76588c;
+  border-radius: 8px;
+  background: #15101c;
+  color: #dfcee8;
+  padding: 27px;
+  box-shadow: 0 40px 160px #000a;
+}
+.native-preview-dialog::backdrop {
+  background: #030205d9;
+}
+.native-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.native-dialog-heading h2 {
+  font-size: 26px;
+  font-weight: 450;
+  letter-spacing: -.8px;
+  margin: 11px 0;
+}
+.native-dialog-heading>button {
+  align-self: flex-start;
+  font-size: 28px;
+  padding: 4px;
+  min-width: 38px;
+  min-height: 38px;
+  color: #b295c3;
+}
+.native-preview-dialog>p {
+  font-size: 12px;
+  line-height: 1.85;
+  color: #ac93bb;
+  margin: 10px 0 24px;
+  max-width: 800px;
+}
+.native-preview-dialog code {
+  font: 11px var(--lab-mono);
+  color: #ceb1e5;
+}
+.native-screen-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 16px;
+  border: 1px solid #51365f;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  font: 8px var(--lab-mono);
+  letter-spacing: .7px;
+  color: #8f7ca4;
+  background: #1c1424;
+}
+.native-screen {
+  margin: 0;
+  background: #0a070e;
+  border: 1px solid #51365f;
+  border-bottom: 0;
+  padding: 22px 20px 8px;
+  font: 12px/1.6 var(--lab-mono);
+  color: #bda4d7;
+  overflow: auto;
+  min-height: 300px;
+  max-height: 46vh;
+  white-space: pre;
+}
+.console-input {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 17px;
+}
+.native-screen-input {
+  background: #130c1b;
+  border: 1px solid #51365f;
+  border-top-color: #51365f66;
+  border-radius: 0 0 5px 5px;
+}
+.native-screen-input input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  border: 0;
+  font: 12px var(--lab-mono);
+  color: #cfb6e5;
+  outline: none;
+  min-height: 28px;
+}
+.native-screen-input input::placeholder {
+  color: #74617f;
+}
+.native-screen-input>label,.native-screen-input>button {
+  color: #bd92f0;
+  font-size: 17px;
+}
+.console-error {
+  font: 10px/1.8 var(--lab-mono);
+  color: #e8a791;
+  margin-top: 15px;
+}
+.native-dialog-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-top: 20px;
+  font: 7px var(--lab-mono);
+  letter-spacing: .6px;
+  color: #695c7b;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rail-pass {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    left: 75%;
+    opacity: 0;
+  }
+}
+@keyframes tether {
+  0% {
+    transform: translateY(-23px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(23px);
+    opacity: 0;
+  }
+}
+@keyframes signal-breathe {
+  50% {
+    box-shadow: 0 0 20px #c5a1e133;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes payload-pass {
+  from {
+    left: -90px;
+  }
+  to {
+    left: 100%;
+  }
+}

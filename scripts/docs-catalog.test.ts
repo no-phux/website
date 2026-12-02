@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NAV_LABEL_LIMIT, NAV_LABELS, discover } from "./docs-catalog";
 import { loadSitePages } from "./site-pages";
-import { docsSource } from "../src/lib/docs-tree";
+import { docsSource } from "../src/features/docs/docs-tree";
 import { writeDocumentation } from "./docs-output";
 import { guide, metadata, revision, siteRevision, source, state, useDocsSyncRoot, versions } from "./docs-sync.harness";
 

@@ -1,14 +1,14 @@
 ---
-// The phone half of the demo pairing link (see src/ui/islands/phone-pair.ts).
+// The phone half of the demo pairing link (see src/features/terminal/phone-pair.ts).
 //
 // Reached by scanning the QR printed by `phux pair` in the hosted terminal:
 // the code rides in the URL fragment, the page attaches this screen to the
 // same session, and the visitor is driving a shell on their phone in a second.
 // The app stays one tap away for the machines they actually own.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { renderPhonePair } from "../ui/terminal/server";
-import "../ui/terminal/PhuxTerminal.css";
-import "../ui/terminal/PhonePair.css";
+import { renderPhonePair } from "../features/terminal/server";
+import "../features/terminal/PhuxTerminal.css";
+import "../features/terminal/PhonePair.css";
 import { SITE } from "../lib/site";
 const phonePair = renderPhonePair(SITE.demoWsUrl);
 ---

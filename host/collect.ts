@@ -31,7 +31,7 @@ type CollectInput = typeof CollectInput.Type;
 const NO_CONTENT = () => new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
 
 /**
- * POST /api/collect — consented browser events (src/lib/consent.ts).
+ * POST /api/collect — consented browser events (src/features/consent/consent.ts).
  *
  * Only `consent` itself is accepted without a prior "Allow": a "denied"
  * choice is counted anonymously and carries the old id solely so its journey

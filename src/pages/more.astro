@@ -1,16 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import AuthReturn from "../components/AuthReturn.astro";
-import { renderPhuxExplainer } from "../components/motion/render";
+import AuthReturn from "../features/terminal/AuthReturn.astro";
+import { renderPhuxExplainer } from "../features/motion/render";
 import { SITE, docsHref } from "../lib/site";
 import release from "../lib/release.json";
-import { linuxArchLabels, linuxArches, runeDownload, runeInstall, runeLinuxDownload, runeLinuxRequirements } from "../lib/install";
-import MobileAccessForm from "../components/MobileAccessForm.astro";
-import { renderCopyCommand } from "../ui/server";
+import { cliInstall, desktopInstall, linuxArchLabels, linuxArches, runeDownload, runeInstall, runeLinuxDownload, runeLinuxRequirements } from "../features/install/install";
+import MobileAccessForm from "../features/install/MobileAccessForm.astro";
+import { renderCopyCommand } from "../features/install/server";
 import { fieldInput, submitButton } from "../ui/fluid";
-
-const cliInstall = "curl -fsSL https://phux.sh/install | sh";
-const desktopInstall = "curl -fsSL https://phux.sh/install-desktop | sh";
 
 // Effect UI: the installers are Fluid copy controls (islands); the join form
 // is Fluid's field and button on a native form.
@@ -204,7 +201,7 @@ const FEATURES = [
 ></div>
 <script>
   import { registerSiteTools, siteModelContext } from "../webmcp.ts";
-  import { wireBetaRequest } from "../lib/beta.ts";
+  import { wireBetaRequest } from "../features/install/beta.ts";
   const facts = document.querySelector("[data-webmcp]");
   const context = siteModelContext(globalThis);
   if (facts instanceof HTMLElement && context) {

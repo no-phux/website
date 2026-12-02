@@ -86,7 +86,7 @@ async function verifyReaderShell(page: Page, base: string) {
   assert.deepEqual(firstGroup.slice(0, 2), ["/overview", "/installation"], "the overview leads Get started, then install");
   assert.equal(firstGroup.at(-1), "/docs", "the all-docs map closes Get started");
   assert.ok(await sidebar.getByRole("list", { name: "On this page" }).locator("a").count() > 2, "active page shows its outline");
-  // The search keys are live from first paint (src/components/docs/reader-keys.ts).
+  // The search keys are live from first paint (src/features/docs/reader/reader-keys.ts).
   await page.locator('.reader[data-search-ready="true"]').waitFor();
   await page.keyboard.press("/");
   await page.getByRole("dialog").locator("input").waitFor();

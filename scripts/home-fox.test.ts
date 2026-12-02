@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { gazeBlend, gazeOffset } from "../src/components/fox/gaze";
+import { gazeBlend, gazeOffset } from "../src/features/home/fox/gaze";
 
 describe("fox gaze", () => {
   test("looks straight ahead at rest", () => {

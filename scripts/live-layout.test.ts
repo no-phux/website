@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-const css = readFileSync(new URL("../src/components/prototype/vgpu/live/live.css", import.meta.url), "utf8");
-const source = readFileSync(new URL("../src/ui/islands/vgpu/live-workspace.ts", import.meta.url), "utf8");
+const css = readFileSync(new URL("../src/features/light-lab/styles/live.css", import.meta.url), "utf8");
+const source = readFileSync(new URL("../src/features/light-lab/views/live-workspace.ts", import.meta.url), "utf8");
 
 test("the embedded demo fills its frame, so the page never reflows as the session connects", () => {
   expect(css).toContain(".embedded-home .vibe-stage.live-stage { min-height: 100svh; }");

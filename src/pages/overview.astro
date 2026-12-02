@@ -2,11 +2,11 @@
 // /overview — docs landing on docs.phux.sh (and locally at /overview).
 // Custom body; the Fumadocs tree still lists this slug from the synced stub
 // so search and the sidebar stay in sync. [...slug] skips this path.
-import Reader from "../components/docs/Reader.astro";
-import Layout from "../components/docs/layout.astro";
-import { source } from "../lib/source";
+import Reader from "../features/docs/reader/Reader.astro";
+import Layout from "../features/docs/reader/layout.astro";
+import { source } from "../features/docs/source";
 import { OVERVIEW, SITE, pageTitle } from "../lib/site";
-import { renderOverview } from "../ui/docs/render";
+import { renderOverview } from "../features/docs/reader/render";
 
 const title = pageTitle("Documentation overview");
 const description = OVERVIEW.summary;

@@ -10,7 +10,7 @@ import handler from "../host/index";
 import { DOCS_HOST, SITE_HOST } from "../host/routes";
 import { SITE } from "../src/lib/site";
 import { SHIPPED_OPERATING_SYSTEM } from "../src/lib/software-application";
-import { loadCompareMarkdown, measurementParagraphs, measurementsSection } from "../src/lib/performance-page";
+import { loadCompareMarkdown, measurementParagraphs, measurementsSection } from "../src/features/docs/performance-page";
 import { GATED_LLMS_PAGES, llmsTxtListsPage } from "./publish-llms";
 import { pageLastmods, urlsMismatchingSource, urlsMissingLastmod, validLastmod } from "./sitemap-lastmod";
 

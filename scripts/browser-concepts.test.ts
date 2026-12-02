@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { BrowserEngine, BROWSER_LIMITS, type EngineReply } from "../src/components/prototype/vgpu/browser-engine";
-import { createWorkload } from "../src/components/prototype/vgpu/workloads";
-import { isBrowserConceptPath } from "../src/components/prototype/vgpu/transport";
+import { BrowserEngine, BROWSER_LIMITS, type EngineReply } from "../src/features/light-lab/runtime/browser-engine";
+import { createWorkload } from "../src/features/light-lab/runtime/workloads";
+import { isBrowserConceptPath } from "../src/features/light-lab/runtime/transport";
 
 const data = (reply: EngineReply) => reply.body as any;
 describe("standalone browser concepts", () => {
@@ -110,7 +110,7 @@ describe("standalone browser concepts", () => {
     expect(second.restoreScene({ ...first.sharedScene(), speed: 500 }, 2000)).toBe(false);
   });
   test("the actual dedicated Worker computes and stops ticking while hidden", async () => {
-    const worker = new Worker(new URL("../src/components/prototype/vgpu/browser-worker.ts", import.meta.url).href);
+    const worker = new Worker(new URL("../src/features/light-lab/runtime/browser-worker.ts", import.meta.url).href);
     let counter = 0;
     const request = (path: string, method = "GET", body = {}) => new Promise<EngineReply>((resolve, reject) => {
       const id = String(++counter);

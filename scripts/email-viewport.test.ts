@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { emailScrollDelta } from "../src/lib/email-viewport";
+import { emailScrollDelta } from "../src/features/install/email-viewport";
 
 test("leaves a fully visible form still", () => {
   expect(emailScrollDelta(100, 260, 0, 400)).toBe(0);

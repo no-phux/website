@@ -1,5 +1,5 @@
 // WebMCP tool registration for the public site.
-import { runeInstall } from "./lib/install";
+import { runeInstall } from "./features/install/install";
 // The current report takes one ModelContextTool dictionary:
 // https://webmachinelearning.github.io/webmcp
 

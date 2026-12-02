@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createFabricLayout, fabricGeometryMoved, nearestFabricSlot, reserveFabricOrder, swapFabricOrder, type Point, type Rect } from "../src/components/prototype/vgpu/fabric-layout";
+import { createFabricLayout, fabricGeometryMoved, nearestFabricSlot, reserveFabricOrder, swapFabricOrder, type Point, type Rect } from "../src/features/light-lab/runtime/fabric-layout";
 const hosts = [{ id: "studio" }, { id: "render", parentHostId: "studio" }, { id: "edge", parentHostId: "render" }];
 const sessions = [
   { id: "scene", hostId: "studio" }, { id: "a", hostId: "studio" }, { id: "b", hostId: "studio" },

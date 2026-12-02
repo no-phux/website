@@ -6,7 +6,7 @@ import {
   measurementsSection,
   performanceMarkdown,
   performanceSource,
-} from "../lib/performance-page";
+} from "../features/docs/performance-page";
 
 export const GET: APIRoute = () => {
   const siteRoot = process.cwd();

@@ -1,21 +1,11 @@
 ---
 // Five disposable landing-page directions, sharing a URL-addressable switcher.
 // This route is excluded from production output.
-import { renderVgpuLab } from "../../ui/vgpu/render-lab";
+import LightLab from "../../features/light-lab/LightLab.astro";
 import { brandToken } from "../../lib/brand-tokens";
-// In the order the lab's modules always loaded them; later sheets win ties.
-import "../../styles/mobile-access.css";
-import "../../components/prototype/vgpu/live/live.css";
-import "../../styles/terminal-surface.css";
-import "../../components/prototype/vgpu/vibe.css";
-// Shared surfaces (live shell, TestFlight link) read the brand tokens.
-import "../../styles/standalone-tokens.css";
-import "../../components/prototype/vgpu/prototype.css";
-import "../../components/prototype/vgpu/lab-states.css";
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { prototype: "vgpu" } }] : [];
 }
-const lab = renderVgpuLab();
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">
@@ -27,7 +17,6 @@ const lab = renderVgpuLab();
     <title>phux / uncommon possibilities</title>
   </head>
   <body>
-    <Fragment set:html={lab} />
-    <script>import { scheduleIslands } from "../../ui/island-loader.ts"; scheduleIslands();</script>
+    <LightLab />
   </body>
 </html>

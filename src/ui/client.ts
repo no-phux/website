@@ -1,7 +1,7 @@
 /**
  * The browser entry for Effect UI islands. Every `[data-fluid-island]` that
  * src/ui/render.ts wrote starts with its own entry
- * (`src/ui/islands/<Name>.island.ts`), so a page downloads only the islands it
+ * in its feature folder, so a page downloads only the islands it
  * starts. Hydration adopts the server's nodes; links and native forms in them
  * already work before it finishes.
  *
@@ -15,20 +15,8 @@
  *   visitor who has chosen (or sends Global Privacy Control) never loads it.
  * - CopyCommand and InstallDock are the page's content and start at once.
  */
-import { scheduleIslands, startIsland, stopDetachedIslands } from "./island-loader.ts";
-import { requestConsentOpen } from "./islands/consent-events.ts";
-import { consentState, instrument } from "../lib/consent.ts";
-
-const consentIslands = () => document.querySelectorAll<HTMLElement>('[data-fluid-island="Consent"]');
-
-function startConsentIfUndecided() {
-  if (consentState() !== null) return;
-  const start = () => {
-    for (const container of consentIslands()) void startIsland(container);
-  };
-  if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 2000 });
-  else setTimeout(start, 200);
-}
+import { scheduleIslands, stopDetachedIslands } from "./island-loader.ts";
+import { wireConsent, startConsentIfUndecided } from "../features/consent/browser.ts";
 
 function onPage() {
   stopDetachedIslands();
@@ -36,19 +24,7 @@ function onPage() {
   startConsentIfUndecided();
 }
 
-// "Privacy choices" controls live outside the consent island; they reach it as
-// a document event (src/ui/islands/consent.ts), starting it first if it has
-// not started yet.
-document.addEventListener("click", (event) => {
-  const opener = (event.target as Element | null)?.closest?.<HTMLElement>("[data-consent-open]");
-  if (!opener) return;
-  event.preventDefault();
-  requestConsentOpen(opener);
-  for (const container of consentIslands()) void startIsland(container);
-});
-
-// Consent-gated measurement: a no-op until the visitor chooses "Allow".
-instrument();
+wireConsent();
 onPage();
 // Documentation pages swap documents in place (Astro's ClientRouter): islands
 // that left stop (their mounts release), and the new page's islands start.

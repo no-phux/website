@@ -3,9 +3,9 @@
 // engines already cite. The source of the numbers is docs/compare.md.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import Reader from "../components/docs/Reader.astro";
-import Layout from "../components/docs/layout.astro";
-import { source } from "../lib/source";
+import Reader from "../features/docs/reader/Reader.astro";
+import Layout from "../features/docs/reader/layout.astro";
+import { source } from "../features/docs/source";
 import { SITE, pageTitle } from "../lib/site";
 import {
   PERFORMANCE_DESCRIPTION,
@@ -13,7 +13,7 @@ import {
   loadCompareMarkdown,
   measurementParagraphs,
   performanceSource,
-} from "../lib/performance-page";
+} from "../features/docs/performance-page";
 
 const siteRoot = process.cwd();
 const paragraphs = measurementParagraphs(loadCompareMarkdown(siteRoot) ?? "");

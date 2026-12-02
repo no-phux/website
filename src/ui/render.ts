@@ -59,7 +59,7 @@ export type IslandOptions = {
 const ISLAND_NAME = /^[A-Z][A-Za-z0-9]*$/;
 
 function container(name: string, options: IslandOptions, extra: string, inner: string, state: string) {
-  if (!ISLAND_NAME.test(name)) throw new Error(`Island name "${name}" must be PascalCase (src/ui/islands/${name}.island.ts)`);
+  if (!ISLAND_NAME.test(name)) throw new Error(`Island name "${name}" must be PascalCase (${name}.island.ts)`);
   const load = options.load ?? "eager";
   if (!ISLAND_LOADS.includes(load)) throw new Error(`Island ${name}: unknown load "${load}"`);
   const tag = options.inline ? "span" : "div";
@@ -69,7 +69,7 @@ function container(name: string, options: IslandOptions, extra: string, inner: s
 
 /**
  * An island's server render, wrapped for `src/ui/client.ts`: the container
- * names the island (its entry is `src/ui/islands/<name>.island.ts`) and the
+ * names the island (its feature owns `<Name>.island.ts`) and the
  * state that follows it is what hydration adopts.
  */
 export async function renderIsland(

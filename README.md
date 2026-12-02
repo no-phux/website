@@ -16,6 +16,23 @@ bun run hooks:install   # pre-commit rejects staged files over 5,000 tokens
 bun run dev
 ```
 
+## Code layout
+
+| Path | Owns |
+| --- | --- |
+| `src/pages/` | Astro routes, metadata, and page composition |
+| `src/layouts/`, `src/components/` | Shared document shells and Astro markup |
+| `src/features/` | Feature views, browser entries, state, and styles. Start here for docs, the homepage, install and TestFlight, privacy and consent, the terminal and tour, motion, or the light lab. |
+| `src/ui/` | Shared Effect UI rendering and hydration, plus the site's Fluid primitives |
+| `src/styles/`, `src/vendor/effect-ui/` | Global tokens and defaults; vendored Fluid sources |
+| `host/`, `worker/`, `infra/` | Site Worker, demo Worker and native image, and deployment |
+
+Use Astro for route composition and static HTML. Give an interactive feature
+its `<Name>.island.ts` and server render beside the feature's implementation;
+the loader discovers the entry and starts it lazily. Import feature CSS from
+the Astro surface that uses it, so a new feature doesn't add styles to every
+page. See [Effect UI patterns](./EFFECT_UI.md#patterns).
+
 Deploy and the worker are in [DEPLOY.md](./DEPLOY.md). Cloudflare credentials
 are repository secrets on this repo (`CLOUDFLARE_API_TOKEN`,
 `CLOUDFLARE_ACCOUNT_ID`, `PHUX_SYNTHETIC_TOKEN`) plus the `PUBLIC_PHUX_DEMO_WS`

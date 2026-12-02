@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { inlineMarkdown, measurementParagraphs, measurementsSection, performanceMarkdown } from "../src/lib/performance-page";
+import { inlineMarkdown, measurementParagraphs, measurementsSection, performanceMarkdown } from "../src/features/docs/performance-page";
 
 const compare = `# phux vs tmux
 

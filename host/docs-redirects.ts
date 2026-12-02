@@ -12,13 +12,9 @@
  * `/concepts/when-to-use` is not in this map. Its markdown response is a
  * 302 chosen per request (`docAliasCandidates`).
  */
-export const WORKER_DOC_ALIASES = {
+export const DOC_REDIRECTS = {
   "/quickstart": "/getting-started",
   "/build-on": "/building",
-} as const;
-
-export const DOC_REDIRECTS = {
-  ...WORKER_DOC_ALIASES,
   "/quickstart/install": "/installation",
   "/quickstart/config": "/config",
   "/concepts/coming-from": "/getting-started",
@@ -116,6 +112,26 @@ export const DOC_REDIRECTS = {
 } as const;
 
 export type DocRedirectPath = keyof typeof DOC_REDIRECTS;
+
+const HTML_ALIAS_SECTION: Partial<Record<DocRedirectPath, string>> = {
+  "/migrate": "coming-from-another-multiplexer",
+  "/tmux-import": "coming-from-another-multiplexer",
+};
+
+// Enumerate the supported HTML forms once. Markdown uses docAliasCandidates
+// so it can find the right twin rather than redirecting to an HTML stub.
+const htmlAliases = new Map<string, string>();
+for (const alias of Object.keys(DOC_REDIRECTS) as DocRedirectPath[]) {
+  const section = HTML_ALIAS_SECTION[alias];
+  const target = section ? `${DOC_REDIRECTS[alias]}#${section}` : DOC_REDIRECTS[alias];
+  for (const path of [alias, `${alias}/`, `${alias}.html`, `${alias}/index.html`]) {
+    htmlAliases.set(path, target);
+  }
+}
+
+export function htmlAliasTarget(pathname: string): string | undefined {
+  return htmlAliases.get(pathname);
+}
 
 /**
  * Pages to try for a markdown alias, in order.

@@ -100,7 +100,7 @@ export function rootNavigation(entries: Entry[], prefixes: Set<string>): string[
 
 /**
  * Astro pages that read in the docs reader but are not collection pages, as
- * meta.json link entries (src/lib/docs-tree.ts), placed after a catalog page.
+ * meta.json link entries (src/features/docs/docs-tree.ts), placed after a catalog page.
  */
 export const ROUTES_AFTER: Readonly<Record<string, ReadonlyArray<string>>> = {
   compare: ["[Performance](/performance)"],

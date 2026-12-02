@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { advancePresence, emptyPresence, expirePresence, family, ingestFabric, revealFamily, type FabricSession } from "../src/components/prototype/vgpu/fabric";
-import { emptyRuntime, liveSettings, mergeRuntime, palettes } from "../src/components/prototype/vgpu/runtime";
+import { advancePresence, emptyPresence, expirePresence, family, ingestFabric, revealFamily, type FabricSession } from "../src/features/light-lab/runtime/fabric";
+import { emptyRuntime, liveSettings, mergeRuntime, palettes } from "../src/features/light-lab/runtime/runtime";
 
 const session = (id: string, parentSessionId: string | null = null): FabricSession => ({ id, hostId: "studio", name: id, kind: "compute", ticks: 0, paused: false, connected: true, metrics: {}, parentSessionId });
 

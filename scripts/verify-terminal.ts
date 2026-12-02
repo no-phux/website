@@ -121,7 +121,7 @@ try {
   const page = await demo.newPage();
   await open(page);
   await live(page);
-  // One surface token (src/styles/terminal-surface.css): the tour preview, the
+  // One surface token (src/features/terminal/terminal-surface.css): the tour preview, the
   // dialog and the shell resolve the same terminal background.
   const surfaces = await page.locator(".terminal-surface").evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).getPropertyValue("--terminal-bg").trim()));
   assert.ok(surfaces.length >= 3 && surfaces.every((value) => value !== "" && value === surfaces[0]), `preview, dialog and shell share one surface: ${surfaces.join(" / ")}`);

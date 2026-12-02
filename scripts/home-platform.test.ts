@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { detectInstallPlatform, detectLinuxArch, installActions, type InstallPlatform } from "../src/lib/home-platform";
+import { detectInstallPlatform, detectLinuxArch, installActions, type InstallPlatform } from "../src/features/install/platform";
 import { platformVisitors } from "./home-platform-fixtures";
 
 describe("device-first homepage installs", () => {

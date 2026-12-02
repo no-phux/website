@@ -6,11 +6,6 @@
    tokens. See EFFECT_UI.md. */
 @import "../vendor/effect-ui/fluid/styles.css";
 @import "./fluid-theme.css";
-@import "./terminal-surface.css";
-@import "./mobile-access.css";
-
-/* The documentation reader: tokens, shell, prose and search, scoped to data-design="reader". */
-@import "./reader.css";
 
 /* Self-hosted Inter Variable answers the token stack's first family, "Inter". */
 @font-face {

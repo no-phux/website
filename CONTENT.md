@@ -163,8 +163,8 @@ Crew exhibit keeps its concrete example task and its setup requirements next to
 the setup link. Existing technical comparison documents stay separate from the
 landing.
 
-The `HeroDemo` Effect UI island (`src/ui/islands/hero-demo.ts`) renders the product tour and owns the hosted
-terminal dialog. The tour (`src/ui/terminal/tour.ts`, script in `src/components/tour/`) is a scripted
+The `HeroDemo` Effect UI island (`src/features/terminal/hero-demo.ts`) renders the product tour and owns the hosted
+terminal dialog. The tour (`src/features/terminal/tour/`) is a scripted
 illustration, labelled as one: a phux server with a terminal, Phux.app, and
 an iPhone attached to the same terminals, then an agent asking for input,
 the laptop views detaching while the work continues, and a remote host over

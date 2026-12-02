@@ -44,18 +44,18 @@ require .github/workflows/site-deploy.yml 'cmp "dist/$path" "$downloaded"'
 require .github/workflows/site-deploy.yml 'Verify the installers are served'
 require .github/workflows/site-deploy.yml 'if [ "$shebang" != '"'"'#!/bin/sh'"'"' ]; then'
 
-require src/lib/install.ts 'install-desktop | sh'
-require src/lib/install.ts 'id: "mobile", label: "Mobile", command: ""'
+require src/features/install/install.ts 'install-desktop | sh'
+require src/features/install/install.ts 'id: "mobile", label: "Mobile", command: ""'
 require src/pages/index.astro 'installTargets'
 # The homepage's iPhone access lives in the install dock island; /more keeps
 # the static form. Both post the same TestFlight request.
 require src/pages/index.astro 'renderInstallDock('
 require src/pages/index.astro 'testflight: iosDownload'
-require src/ui/islands/install-dock.ts '.id("beta-form")'
-require src/ui/islands/install-dock.ts 'href: h.props.testflight'
-require src/ui/islands/install-dock.ts 'requestBeta(email, website)'
-require src/components/MobileAccessForm.astro 'id="beta-form"'
-require src/components/MobileAccessForm.astro 'href: iosDownload'
+require src/features/install/install-dock.ts '.id("beta-form")'
+require src/features/install/install-dock.ts 'href: h.props.testflight'
+require src/features/install/install-dock.ts 'requestBeta(email, website)'
+require src/features/install/MobileAccessForm.astro 'id="beta-form"'
+require src/features/install/MobileAccessForm.astro 'href: iosDownload'
 require src/pages/more.astro '<MobileAccessForm'
 require src/pages/more.astro 'wireBetaRequest('
 # The homepage install switcher names only shipped platforms.
@@ -63,7 +63,7 @@ forbid src/pages/index.astro 'iPhone'
 forbid src/pages/index.astro 'Android'
 forbid src/pages/index.astro 'TestFlight' 
 forbid src/pages/index.astro '-s -- --channel next'
-forbid src/lib/install.ts '-s -- --channel next'
+forbid src/features/install/install.ts '-s -- --channel next'
 
 if [ "$failures" -ne 0 ]; then
   echo "publish contract: $failures failure(s)" >&2

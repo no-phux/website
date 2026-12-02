@@ -20,8 +20,8 @@ export type IslandMode = "hydrate" | "client";
 export type StopIsland = () => void;
 
 /**
- * The default export of an island entry, `src/ui/islands/<Name>.island.ts`.
- * `src/ui/island.ts`'s `defineIsland` builds one; client.ts finds every entry
+ * The default export of a feature's `<Name>.island.ts` entry.
+ * `defineIsland` builds one; the island loader finds every entry
  * by file name, so adding an island edits no shared file.
  */
 export type IslandStart = (container: Element, state: unknown, mode: IslandMode) => StopIsland;

@@ -1,0 +1,729 @@
+/* style-literals: illustration. The vgpu light lab is a concept with its own art direction, pinned dark; it is not product chrome. */
+@media(prefers-reduced-motion:reduce) {
+  *,*:before,*:after {
+    animation: none!important;
+    transition: none!important;
+    scroll-behavior: auto!important;
+  }
+  .travelling-packet {
+    display: none;
+  }
+  .flowing-message {
+    left: 15%;
+  }
+  .message-return {
+    left: auto;
+    right: 15%;
+  }
+}
+/* Keep luminous structure below the editorial opening, never behind its copy. */
+.combo-world-art {
+  inset: -25px -40px -40px;
+}
+.combo-actions>.primary-button {
+  font-size: 11px;
+  padding: 11px 16px;
+  min-height: 42px;
+  gap: 25px;
+}
+.combo-intent {
+  scroll-margin-top: 35px;
+}
+@media(max-width:560px) {
+  .combo-world-art {
+    inset: -20px -80px 0;
+  }
+  .combo-actions>.primary-button {
+    font-size: 10px;
+    padding: 12px;
+    gap: 17px;
+  }
+}
+@media(max-width:560px) {
+  .intent-hero {
+    min-height: 1000px;
+  }
+  .intent-stage {
+    inset: 310px -100px 220px -30px;
+  }
+  .intent-dock {
+    bottom: 150px;
+  }
+  .live-scene-title {
+    bottom: 360px;
+  }
+  .intent-stage-foot {
+    bottom: 27px;
+  }
+}
+.combo-tour {
+  position: relative;
+}
+.combo-tour .tour-entry {
+  display: none;
+}
+.combo-hosted-launch {
+  position: absolute;
+  bottom: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  white-space: nowrap;
+  background: #24192fed;
+  border: 1px solid #aa79bc66;
+  border-radius: 5px;
+  padding: 11px 15px;
+  color: #d9bce9;
+  font: 10px var(--lab-mono);
+  box-shadow: 0 8px 35px #0008;
+  z-index: 8;
+}
+.combo-hosted-launch:hover {
+  background: #372343;
+}
+.combo-hosted-launch>span {
+  color: #b392c8;
+}
+@media(max-width:560px) {
+  .combo-hosted-launch {
+    bottom: 70px;
+    padding: 10px 12px;
+    font-size: 8px;
+    gap: 15px;
+  }
+}
+/* Volume 03: optical depth, quiet interfaces, a world larger than the viewport. */
+.light-lab {
+  --lab-bg: #08090c;
+  --lab-fg: #eeede9;
+  --lab-muted: #9d9eaa;
+  --lab-accent: #c6ced7;
+  --lab-line: #2c3038;
+  background: #08090c;
+}
+.lab-nav {
+  border-bottom-color: #ffffff09;
+}
+.lab-brand>small {
+  color: #9297a3;
+}
+.lab-nav nav {
+  color: #a2a6af;
+}
+.nav-live {
+  border-color: #c5cfdf26;
+  border-radius: 3px;
+}
+.nav-live>span {
+  color: #adb8c8;
+}
+.eyebrow {
+  color: #8e98a7;
+}
+.prototype-switcher {
+  background: #111419f5;
+  border-color: #c5cfdf26;
+  border-radius: 5px;
+}
+.prototype-switcher button {
+  color: #929ba9;
+}
+.prototype-switcher [aria-current] {
+  background: #d9e5f113;
+  color: #eeeae2;
+}
+.prototype-switcher [aria-current]>span {
+  color: #b9c5d4;
+}
+.primary-button {
+  background: #d9dbd5;
+  border-color: #e4e6df;
+  color: #171b20;
+  border-radius: 3px;
+}
+.primary-button:hover {
+  background: #f4f2e9;
+}
+.render-label {
+  color: #8a94a15e;
+  font-size: 6px;
+}
+.world-card {
+  background: #0b0d11;
+  border-color: #b6c7de20;
+  border-radius: 3px;
+}
+.world-card:hover {
+  border-color: #c2d1e95c;
+}
+.world-visual {
+  border-bottom-color: #b6c7de20;
+}
+.world-caption h2 {
+  color: #dededb;
+}
+.world-caption p {
+  color: #949ba5;
+}
+.world-caption .eyebrow {
+  color: #717d8c;
+}
+.world-number,.world-open {
+  color: #9ca8b8;
+}
+.collection-intro h1 em {
+  color: #8f9cac;
+}
+.collection-intro p {
+  color: #a3a7af;
+}
+.collection-edition {
+  color: #768494;
+}
+.collection-footer {
+  color: #737e8d;
+}
+.mini-combo b {
+  color: #e2e4df;
+}
+.mini-combo span {
+  color: #a8b5c4;
+}
+.variant-instrument {
+  --lab-bg: #08090c;
+  --lab-accent: #d6d7cf;
+  --lab-line: #2c3038;
+}
+.intent-hero {
+  min-height: 900px;
+}
+.intent-stage {
+  inset: -85px -120px 125px 9%;
+}
+.intent-stage>.gpu-scene {
+  inset: 0;
+}
+.intent-stage:after {
+  background: linear-gradient(90deg,#08090c 0%,#08090cba 12%,#08090c00 39%),linear-gradient(0deg,#08090c 0%,#08090c00 23%);
+}
+.intent-title {
+  padding-top: 70px;
+  max-width: 750px;
+}
+.intent-title>.eyebrow {
+  color: #9fa8b5;
+}
+.intent-title h1 {
+  font-size: clamp(78px,7.7vw,112px);
+  font-weight: 420;
+  line-height: .98;
+  letter-spacing: -6.8px;
+  margin-top: 37px;
+}
+.intent-title p {
+  color: #a6a8af;
+  font-size: 13px;
+  line-height: 1.9;
+  margin-top: 30px;
+}
+.intent-title em {
+  color: #c8cbd0;
+}
+.scene-axis {
+  color: #a8b1be55;
+  font-size: 6px;
+}
+.axis-north {
+  top: 80px;
+  left: 55%;
+}
+.axis-east {
+  right: 10%;
+  top: 45%;
+  writing-mode: vertical-rl;
+}
+.live-scene-title {
+  top: 520px;
+  right: 6.5%;
+}
+.live-scene-title>.eyebrow {
+  color: #82909e;
+}
+.live-scene-title h2 {
+  font-size: 22px;
+  color: #c7cfd7;
+}
+.live-scene-title>span {
+  color: #919caa;
+}
+.intent-dock {
+  bottom: 96px;
+  width: min(990px,90vw);
+}
+.intent-stage-foot {
+  bottom: 32px;
+}
+.intent-stage-foot .live-status {
+  color: #919caa;
+}
+.intent-stage-foot>a {
+  color: #a4b2c1;
+}
+.intent-composer {
+  background: #101318ef;
+  border-color: #bdcce333;
+  border-radius: 4px;
+  box-shadow: 0 14px 75px #0007;
+}
+.composer-caption {
+  color: #98a5b4;
+  border-bottom-color: #afc3df17;
+}
+.composer-caption>span:last-child {
+  color: #8996a4;
+}
+.intent-composer form>label {
+  color: #cbd6e2;
+}
+.intent-composer input {
+  color: #e0e4e7;
+}
+.intent-composer input::placeholder {
+  color: #8e9aa9;
+}
+.intent-composer form>button {
+  background: #d8e3ef0b;
+  border-color: #b7c9e033;
+  color: #d4dee9;
+}
+.intent-suggestions>button {
+  border-color: #b7c9e024;
+  color: #9eacbd;
+  background: #c1d5ef04;
+}
+.intent-suggestions>button:hover {
+  color: #e2e6e9;
+  border-color: #b7c9e05c;
+}
+.intent-suggestions>button>span {
+  color: #8495a8;
+}
+.intent-coda p {
+  color: #969eaa;
+}
+.intent-coda h2 em {
+  color: #aebac9;
+}
+.flow-icon {
+  border-color: #9baec033;
+  background: #a4bad00a;
+  color: #b5c6d7;
+}
+.flow-stop b {
+  color: #c3cbd4;
+}
+.flow-stop small {
+  color: #7e8a99;
+}
+.flow-wire {
+  background: #b1c7df24;
+}
+.flow-wire:after {
+  color: #738499;
+}
+.receipt-idle {
+  color: #8a96a6;
+}
+.intent-receipt {
+  color: #aab6c5;
+}
+.receipt-time {
+  color: #8493a4;
+}
+.receipt-time>b {
+  color: #a9b9cb;
+}
+.receipt-content code {
+  color: #a9bfd2;
+}
+.receipt-content p {
+  color: #93a4b6;
+}
+.continuity-art {
+  inset: -130px -40px 20px;
+  opacity: .36;
+}
+.continuity-stage {
+  background: #0b0d12;
+  border-color: #bccce626;
+  border-radius: 4px;
+}
+.continuity-process {
+  background: #10141bf0;
+  border-color: #b8cde333;
+}
+.purposeful-window {
+  background: #0d1218f0;
+  border-color: #acc3dc40;
+  border-radius: 4px;
+}
+.purposeful-title {
+  border-bottom-color: #acc3dc20;
+}
+.purposeful-output {
+  padding-top: 32px;
+}
+.intent-line p {
+  color: #d6dde3;
+}
+.terminal-response p {
+  color: #a8b7c7;
+}
+.combo-intro h1 em {
+  color: #c3cbd3;
+}
+.combo-actions>.primary-button {
+  background: #d9dbd5;
+  border-color: #e4e6df;
+  color: #171b20;
+}
+.combo-outro h2 {
+  color: #dddeda;
+}
+.combo-world-art {
+  opacity: .82;
+  inset: -200px -60px -100px;
+}
+.combo-workspace {
+  border-color: #9fb8d33b;
+  background: #0e1218e8;
+  box-shadow: 0 30px 100px #0008;
+}
+.combo-workspace-head {
+  background: #10151bf5;
+}
+.combo-world-caption {
+  color: #b0bac7;
+}
+.combo-scene-view {
+  height: 520px;
+}
+.combo-scene-window h2 {
+  color: #d1d8df;
+}
+.combo-scene-window>div:last-child {
+  pointer-events: none;
+}
+.combo-scene-window .gpu-scene {
+  inset: -70px -20px;
+}
+.combo-hosted-launch {
+  background: #18232ded;
+  border-color: #b3c9df44;
+  color: #cad9e6;
+}
+.combo-hosted-launch:hover {
+  background: #263341;
+}
+@media(max-width:800px) {
+  .intent-title h1 {
+    font-size: 88px;
+    letter-spacing: -5px;
+  }
+  .intent-stage {
+    inset: 10px -250px 170px 0;
+  }
+  .intent-title {
+    padding-top: 50px;
+  }
+  .intent-title p {
+    font-size: 12px;
+  }
+  .live-scene-title {
+    right: 5%;
+    top: 490px;
+  }
+}
+@media(max-width:560px) {
+  .intent-hero {
+    min-height: 990px;
+  }
+  .intent-title {
+    padding: 33px 22px 0;
+  }
+  .intent-title h1 {
+    font-size: 68px;
+    letter-spacing: -4.3px;
+    line-height: .99;
+    margin: 27px 0 20px;
+  }
+  .intent-title p {
+    font-size: 11px;
+    margin-top: 23px;
+  }
+  .intent-title>.eyebrow {
+    font-size: 7px;
+  }
+  .intent-stage {
+    inset: 220px -150px 160px -150px;
+  }
+  .intent-stage:after {
+    background: linear-gradient(#08090c 0%,#08090c00 23%,#08090c00 72%,#08090c 100%);
+  }
+  .scene-axis {
+    display: none;
+  }
+  .live-scene-title {
+    top: auto;
+    bottom: 337px;
+    right: 23px;
+  }
+  .live-scene-title h2 {
+    font-size: 18px;
+    margin: 7px 0;
+  }
+  .live-scene-title>.eyebrow {
+    font-size: 5px;
+  }
+  .live-scene-title>span {
+    font-size: 7px;
+  }
+  .intent-dock {
+    left: 22px;
+    width: calc(100% - 44px);
+    bottom: 132px;
+  }
+  .intent-stage-foot {
+    bottom: 28px;
+    left: 23px;
+    right: 23px;
+  }
+  .intent-composer input {
+    font-size: 12px;
+  }
+  .intent-suggestions>button {
+    font-size: 7px;
+  }
+  .continuity-art {
+    inset: -40px -140px 60px;
+    opacity: .25;
+  }
+  .combo-world-art {
+    inset: -130px -140px -70px;
+    opacity: .7;
+  }
+  .combo-scene-view {
+    height: 390px;
+  }
+  .combo-scene-window .gpu-scene {
+    inset: 0 -120px;
+  }
+}
+@media(min-width:801px) {
+  .intent-hero {
+    min-height: 760px;
+  }
+  .intent-title {
+    padding-top: 48px;
+  }
+  .intent-title h1 {
+    font-size: clamp(74px,6.6vw,96px);
+    letter-spacing: -5.4px;
+    line-height: .99;
+    margin-top: 30px;
+  }
+  .intent-title p {
+    margin-top: 24px;
+  }
+  .intent-stage {
+    inset: -85px -120px 10px 9%;
+  }
+  .intent-dock {
+    bottom: 108px;
+    width: min(930px,83vw);
+  }
+  .live-scene-title {
+    top: 435px;
+    right: 6.5%;
+  }
+  .intent-stage-foot {
+    bottom: 49px;
+  }
+}
+.prototype-switcher {
+  bottom: 8px;
+  padding: 4px;
+}
+.prototype-switcher button {
+  padding: 8px 12px;
+  min-height: 33px;
+}
+.prototype-switcher .switch-arrow {
+  padding-inline: 11px;
+}
+@media(min-width:801px) {
+  .intent-hero {
+    min-height: 700px;
+  }
+  .intent-title h1 {
+    font-size: clamp(72px,6vw,88px);
+    letter-spacing: -4.8px;
+  }
+  .intent-title p {
+    font-size: 12px;
+    margin-top: 20px;
+  }
+  .intent-dock {
+    bottom: 134px;
+    width: min(880px,79vw);
+  }
+  .live-scene-title {
+    top: 403px;
+  }
+  .intent-stage-foot {
+    bottom: 76px;
+  }
+}
+@media(max-width:560px) {
+  .intent-hero {
+    min-height: 880px;
+  }
+  .intent-dock {
+    bottom: 122px;
+  }
+  .live-scene-title {
+    bottom: 365px;
+  }
+  .intent-stage {
+    inset: 220px -150px 130px -150px;
+  }
+  .prototype-switcher button {
+    padding: 8px 10px;
+  }
+}
+/* The combined demo lives inside the field, with readable, fine glass chrome. */
+.combo-page {
+  position: relative;
+  isolation: isolate;
+}
+.combo-sky {
+  position: absolute;
+  top: -80px;
+  left: 0;
+  right: 0;
+  height: 1420px;
+  z-index: -1;
+  opacity: .72;
+  pointer-events: none;
+  overflow: hidden;
+}
+.combo-sky:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#08090c44,transparent 30%,transparent 62%,#08090c);
+}
+.combo-sky .gpu-scene {
+  inset: -180px -90px 0;
+}
+.combo-sky .render-label {
+  display: none;
+}
+.combo-intro {
+  position: relative;
+}
+.combo-intro h1 {
+  color: #eeede9;
+  text-shadow: 0 3px 35px #08090c;
+}
+.combo-intro p {
+  color: #a8adb5;
+  text-shadow: 0 2px 10px #08090c;
+}
+.combo-workspace {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0d1219eb;
+  border: 1px solid #bdd2e74d;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 #d8e8f52b,0 40px 110px #0009;
+}
+.combo-workspace:before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  background: linear-gradient(125deg,#c7ddef77,transparent 23%,transparent 75%,#a9c4db22) border-box;
+  mask: linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.combo-world {
+  background: none;
+}
+.combo-world-caption>span:first-child {
+  color: #bdc7d4;
+}
+.combo-world-floor {
+  color: #8f9cab;
+}
+.workspace-resource-tabs>button[aria-pressed=true] {
+  color: #dde4eb;
+}
+.workspace-wordmark>span {
+  color: #879aaa;
+}
+.combo-workspace-head {
+  border-bottom-color: #bdd2e721;
+}
+.combo-workspace-foot {
+  background: #101820aa;
+  border-top-color: #bdd2e721;
+}
+.combo-hosted-launch {
+  box-shadow: inset 0 1px 0 #dcecff12,0 8px 35px #0008;
+}
+.original-demo-label {
+  color: #91a1b3;
+}
+@media(max-width:560px) {
+  .combo-sky {
+    height: 1040px;
+    opacity: .55;
+    top: 0;
+  }
+  .combo-sky .gpu-scene {
+    inset: -30px -320px 0;
+  }
+  .combo-workspace {
+    border-radius: 4px;
+  }
+  .combo-intro p {
+    color: #afb5bd;
+  }
+}
+.combo-scene-view {
+  overflow: hidden;
+}
+.combo-workspace-head,.combo-workspace-foot {
+  position: relative;
+  z-index: 4;
+}
+/* Public lab: keep runtime provenance present without interrupting the scene. */
+.public-runtime-note {
+  display: flex !important;
+  left: auto;
+  right: 4.5%;
+  opacity: .7;
+  pointer-events: none;
+  font-size: 8px;
+}
+.browser-scene-controls .intent-suggestions {
+  flex-wrap: wrap;
+  padding: 18px 0;
+}

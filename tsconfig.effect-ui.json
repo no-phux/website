@@ -3,6 +3,12 @@
   "compilerOptions": {
     "exactOptionalPropertyTypes": true
   },
-  "include": ["src/ui/**/*"],
+  "include": [
+    "src/ui/**/*",
+    "src/features/**/*.d.ts",
+    "src/features/**/*.island.ts",
+    "src/features/**/render*.ts",
+    "src/features/**/server.ts"
+  ],
   "exclude": []
 }

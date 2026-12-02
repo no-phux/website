@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { LiveSession, canAct, initialSession, isBusy, readGrid, step, type SessionEvent, type SessionState } from "../src/components/prototype/vgpu/live/session";
-import type { MountOptions, PhuxController } from "../src/components/terminal/core";
+import { LiveSession, canAct, initialSession, isBusy, readGrid, step, type SessionEvent, type SessionState } from "../src/features/light-lab/runtime/live/session";
+import type { MountOptions, PhuxController } from "../src/features/terminal/core";
 
 const grid = (count: number) => ({ cols: 120, rows: 24, panes: Array.from({ length: count }, (_, i) => ({ id: `@${i + 1}`, x: i * 30, y: 0, cols: 29, rows: 24 })) });
 const run = (state: SessionState, ...events: SessionEvent[]) => events.reduce(step, state);

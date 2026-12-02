@@ -98,10 +98,10 @@ motion and reduced transparency globally; pages add nothing for them. Head
 The reader is the documented token variant `[data-design="reader"]`: paper and
 ink with one warm accent, verified by phux like the house look, and a
 15/1.6 `lead` for long-form reading. Radius, space, motion and status are
-shared with the house look. `src/styles/reader/tokens.css` only names the
+shared with the house look. `src/features/docs/reader/styles/tokens.css` only names the
 reader's tokens for its stylesheets and maps Fumadocs' `--color-fd-*` palette
 (including the portalled search dialog) onto them. Every reader rule lives in
-`src/styles/reader/*.css` (imported in order by `src/styles/reader.css`),
+`src/features/docs/reader/styles/*.css` (imported in order by the reader layout's `reader.css`),
 scoped to `html[data-design="reader"]`; keep reader rules there rather than
 appending a theme override to `global.css`.
 
@@ -118,7 +118,7 @@ appending a theme override to `global.css`.
 ## Landing and live shell
 
 The homepage opens with a two-column hero: headline, description and download
-on the left; an alert, lean silver fox on the right (`src/components/fox/Fox.astro`,
+on the left; an alert, lean silver fox on the right (`src/features/home/fox/Fox.astro`,
 a site illustration, not a change to the identity kit). Its halo is
 `--fox-halo`, a token wash. Keep the silhouette still: only the eyes and a
 sub-two-degree head response follow the pointer, bounded and damped; reduced
@@ -218,7 +218,7 @@ coloured boxes; reserve them for warnings or meaningful constraints.
 ## Static technical content
 
 Fenced code stays in the original Shiki-highlighted HTML, coloured by the brand
-`syntax.*` roles (`src/lib/syntax-theme.ts`), so it follows the mode and increased
+`syntax.*` roles (`src/features/docs/syntax-theme.ts`), so it follows the mode and increased
 contrast and never borrows a status tone. No component root,
 shadow DOM, line-selection model, or client-side syntax renderer replaces it.
 A lightweight enhancement adds a small copy icon inside the panel's top-right
@@ -307,8 +307,8 @@ key, and drawer checks.
   `scripts/style-literals.baseline.json` and a new file may not add any. Only
   `brand-tokens.css` and `reader/tokens.css` own literals; the vendored Fluid
   sources under `src/vendor/` are upstream's and not counted. Illustrations under
-  `src/components/motion/`, the vgpu light lab (`src/components/prototype/vgpu/`)
-  and the 3D fox's lighting (`src/components/fox/`) may opt out with a
+  `src/features/motion/`, the vgpu light lab (`src/features/light-lab/`)
+  and the 3D fox's lighting (`src/features/home/fox/`) may opt out with a
   `style-literals: illustration` header; product chrome never does. The baseline
   is empty: new code reads `var(--phux-*)`, and raster or `<meta>` values read
   `brandToken()`/`brandRgb()` from `src/lib/brand-tokens.ts`.

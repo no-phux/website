@@ -1,0 +1,558 @@
+/* style-literals: illustration. The vgpu light lab is a concept with its own art direction, pinned dark; it is not product chrome. */
+/* A field and an optical surface. Product state supplies all foreground content. */
+.variant-combo {
+  height: 100svh;
+  min-height: 620px;
+  background: #050609;
+  overflow: hidden;
+}
+.variant-combo .lab-nav {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 80px;
+  padding-inline: 4.5vw;
+  border: 0;
+  z-index: 20;
+}
+.variant-combo .lab-brand {
+  font-size: 30px;
+  letter-spacing: -2px;
+}
+.variant-combo .lab-brand>span,.variant-combo .lab-brand>small {
+  display: none;
+}
+.variant-combo .lab-nav nav {
+  gap: 25px;
+  font-size: 10px;
+}
+.variant-combo .lab-nav nav>a:first-child {
+  display: block;
+  color: #c0cad180;
+}
+.variant-combo .lab-nav nav>a:nth-child(2),.variant-combo .nav-live,.variant-combo .prototype-switcher {
+  display: none;
+}
+.variant-combo #lab-main {
+  height: 100%;
+}
+.vibe-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.vibe-universe {
+  position: absolute;
+  inset: -25% -12% -17%;
+  z-index: -3;
+}
+.vibe-universe .render-label {
+  display: none;
+}
+.vibe-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(#05060950,transparent 23%,transparent 65%,#05060999),linear-gradient(90deg,#05060944,transparent 25%);
+}
+.vibe-connections {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: .5;
+}
+.vibe-connection {
+  fill: none;
+  stroke: url(#vibe-signal);
+  stroke-width: .5;
+}
+.vibe-signal-path {
+  fill: none;
+  stroke: #daebff;
+  stroke-width: 1;
+  stroke-dasharray: 15 1200;
+  stroke-dashoffset: 1200;
+  opacity: 0;
+  filter: drop-shadow(0 0 7px #b8d8ff);
+}
+.signal-moving .vibe-signal-path {
+  animation: vibe-message 1.8s ease-out both;
+}
+/* Bare glass: open chrome, a transmitted image, a single reflective edge. */
+.work-surface {
+  position: absolute;
+  left: 9%;
+  top: 23%;
+  width: min(58vw,790px);
+  height: clamp(300px,32vw,440px);
+  isolation: isolate;
+  border-radius: 3px;
+  background: linear-gradient(125deg,#b7d5f00b,#597eab03 28%,#050b130a 65%,#c4dfff08);
+  transform: perspective(1800px) rotateY(14deg) rotateX(5deg) rotateZ(-5deg);
+  transform-origin: 50% 50%;
+  box-shadow: 0 40px 90px #0002;
+  transition: opacity .65s,transform 1s cubic-bezier(.2,.7,.1,1);
+}
+.work-surface:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  background: linear-gradient(125deg,#e0f0ff99,transparent 31%,transparent 75%,#d7e9fa44) border-box;
+  mask: linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 4;
+}
+.work-surface:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(115deg,#d2e5fa08,transparent 25%,transparent 65%,#d2e5fa03);
+  border-radius: inherit;
+}
+.surface-light-edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 65%;
+  height: 1px;
+  background: linear-gradient(90deg,#e6f3ffcc,#d0e9ff55,transparent);
+  box-shadow: 0 0 10px #b4dfff2b;
+  pointer-events: none;
+  z-index: 5;
+}
+.surface-heading {
+  position: absolute;
+  top: 16px;
+  left: 21px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 6;
+  color: #a2b2c288;
+  font: 8px var(--lab-mono);
+  letter-spacing: 1px;
+}
+.surface-heading>span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.surface-heading .status-dot {
+  width: 3px;
+  height: 3px;
+  opacity: .7;
+}
+.surface-heading button {
+  width: 28px;
+  height: 28px;
+  color: #bbcfdf80;
+  font-size: 19px;
+  font-weight: 200;
+}
+.surface-heading button:hover {
+  color: #e3f1fc;
+}
+.surface-output {
+  position: absolute;
+  inset: 24px 0 37px;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  opacity: .84;
+  mask-image: linear-gradient(transparent,black 12%,black 78%,transparent);
+}
+.surface-output .gpu-scene {
+  inset: -65px -40px;
+}
+.surface-output .render-label {
+  display: none;
+}
+.surface-message {
+  position: absolute;
+  bottom: 41px;
+  left: 23px;
+  right: 23px;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  z-index: 5;
+  color: #becbda99;
+  font: 10px/1.7 var(--lab-mono);
+  text-shadow: 0 1px 15px #0008;
+}
+.surface-message-glyph {
+  font: 17px var(--lab-mono);
+  color: #d4e6f1a6;
+  margin-top: 1px;
+}
+.surface-message p {
+  max-width: 440px;
+  font-weight: 300;
+}
+.surface-footer {
+  position: absolute;
+  bottom: 12px;
+  left: 23px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 5;
+  color: #899fb166;
+  font: 6px var(--lab-mono);
+  letter-spacing: .4px;
+}
+.surface-footer>span {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.surface-footer>span i {
+  height: 2px;
+  width: 2px;
+  border-radius: 50%;
+  background: #b3cbe277;
+}
+.surface-footer>a,.surface-footer>button {
+  font: 12px var(--lab-mono);
+  color: #c0d7e780;
+  min-width: 24px;
+  min-height: 24px;
+  display: grid;
+  place-items: center;
+}
+.surface-footer>a:hover,.surface-footer>button:hover {
+  color: #e3f1fc;
+}
+.surface-away {
+  opacity: 0;
+  transform: perspective(1800px) rotateY(14deg) rotateX(5deg) rotateZ(-5deg) translateY(-20px) scale(.93);
+  pointer-events: none;
+}
+.signal-leaf {
+  position: absolute;
+  right: 18%;
+  top: 69%;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: #b9cddd77;
+  transform: rotate(-5deg);
+  pointer-events: none;
+}
+.signal-leaf>span {
+  font: 18px var(--lab-mono);
+  text-shadow: 0 0 20px #a9d0f52b;
+}
+.signal-leaf>i {
+  width: 37px;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#bfd7ef4d,transparent);
+}
+.signal-moving .signal-leaf>span {
+  animation: signal-breathe 1.8s ease-out;
+}
+.signal-moving .signal-leaf>span:nth-child(3) {
+  animation-delay: .2s;
+}
+.signal-moving .signal-leaf>span:nth-child(5) {
+  animation-delay: .4s;
+}
+.vibe-return {
+  position: absolute;
+  left: 35%;
+  top: 40%;
+  width: 60px;
+  height: 60px;
+  border: 1px solid #c4daef26;
+  border-radius: 50%;
+  background: #0c141c33;
+  box-shadow: inset 0 1px 0 #e4f2ff15,0 0 70px #9ecded13;
+  color: #c0d7eb99;
+  display: grid;
+  place-items: center;
+  animation: fade-in .7s;
+}
+.vibe-return>span {
+  font-size: 24px;
+}
+.vibe-return>i {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font: 12px var(--lab-mono);
+  color: #bccfde;
+}
+.vibe-input-wrap {
+  position: absolute;
+  bottom: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(570px,calc(100% - 48px));
+  z-index: 10;
+}
+.vibe-input {
+  height: 59px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 9px 12px 9px 19px;
+  border: 1px solid #c2d6ec26;
+  border-radius: 6px;
+  background: linear-gradient(110deg,#10161dbb,#10151d88);
+  box-shadow: inset 0 1px 0 #e1efff10,0 14px 60px #0005;
+}
+.vibe-input-mark {
+  font-size: 18px;
+  color: #bdcad8;
+}
+.vibe-input input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  font-size: 13px;
+  color: #e0e8ed;
+}
+.vibe-input input::placeholder {
+  color: #adb8c28c;
+  letter-spacing: .3px;
+}
+.vibe-input input:focus-visible {
+  outline: none;
+}
+.vibe-input:focus-within {
+  border-color: #d3e4f87a;
+}
+.vibe-send {
+  height: 34px;
+  width: 34px;
+  background: #d2dfeb08;
+  border: 1px solid #c5daee15;
+  border-radius: 4px;
+  font-size: 18px;
+  color: #c9dbe9;
+  flex-shrink: 0;
+}
+.vibe-send:disabled {
+  opacity: .25;
+  cursor: default;
+}
+.vibe-materials {
+  display: flex;
+  gap: 8px;
+  padding: 0 7px;
+  align-items: center;
+}
+.vibe-materials>button {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid #d4e5f455;
+  box-shadow: inset 0 0 5px #ffffff11;
+}
+.material-glass {
+  background: linear-gradient(130deg,#c7eaffaa,#09111e 55%,#9ca1bb);
+}
+.material-horizon {
+  background: radial-gradient(#050609 35%,#ecc48a 48%,#b57a32 58%,#17110a 72%);
+}
+.material-radiance {
+  background: linear-gradient(145deg,#c9beef,#32223e 45%,#7c90b7);
+}
+.vibe-error {
+  font: 10px/1.6 var(--lab-mono);
+  color: #e5b5a4;
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 10px;
+  right: 10px;
+  background: #10151def;
+  padding: 10px 14px;
+  border: 1px solid #c4d6e626;
+  border-radius: 5px;
+}
+.is-thinking {
+  animation: orbit 1.6s linear infinite;
+}
+.signal-moving .vibe-input {
+  animation: vibe-input-glow 1.8s ease-out;
+}
+.vibe-runtime-light {
+  position: absolute;
+  left: 4.5vw;
+  bottom: 35px;
+  opacity: .6;
+}
+.vibe-runtime-light i {
+  width: 3px;
+  height: 3px;
+}
+@keyframes vibe-message {
+  0% {
+    stroke-dashoffset: 1200;
+    opacity: 0;
+  }
+  10% {
+    opacity: .8;
+  }
+  85% {
+    opacity: .7;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes vibe-input-glow {
+  0%,100% {
+    box-shadow: inset 0 1px 0 #e1efff10,0 14px 60px #0005;
+  }
+  30% {
+    box-shadow: inset 0 1px 0 #e1efff24,0 0 30px #accde31c;
+  }
+}
+@media(max-width:800px) {
+  .work-surface {
+    left: 6%;
+    width: 77%;
+    top: 26%;
+    height: 340px;
+  }
+  .signal-leaf {
+    right: 10%;
+    top: 73%;
+  }
+  .vibe-input-wrap {
+    bottom: 39px;
+  }
+  .vibe-connections {
+    opacity: .3;
+  }
+}
+@media(max-width:560px) {
+  .variant-combo,.vibe-stage {
+    min-height: 700px;
+  }
+  .variant-combo .lab-nav {
+    height: 68px;
+    padding-inline: 23px;
+  }
+  .variant-combo .lab-nav nav {
+    font-size: 8px;
+  }
+  .vibe-universe {
+    inset: -10% -115% -5%;
+  }
+  .work-surface {
+    top: 24%;
+    left: 6%;
+    width: 88%;
+    height: 310px;
+    transform: perspective(1100px) rotateY(9deg) rotateX(4deg) rotateZ(-5deg);
+  }
+  .surface-heading {
+    top: 11px;
+    left: 15px;
+    right: 10px;
+    font-size: 6px;
+  }
+  .surface-message {
+    left: 15px;
+    right: 15px;
+    bottom: 40px;
+    font-size: 8px;
+    gap: 10px;
+  }
+  .surface-message-glyph {
+    font-size: 14px;
+  }
+  .surface-footer {
+    left: 15px;
+    right: 13px;
+    font-size: 5px;
+    bottom: 8px;
+  }
+  .surface-footer>span {
+    gap: 9px;
+  }
+  .surface-output {
+    inset: 25px 0 65px;
+  }
+  .surface-output .gpu-scene {
+    inset: -40px -50px;
+  }
+  .signal-leaf {
+    top: 69%;
+    right: 12%;
+    gap: 16px;
+  }
+  .signal-leaf>span {
+    font-size: 15px;
+  }
+  .signal-leaf>i {
+    width: 24px;
+  }
+  .vibe-input-wrap {
+    bottom: 42px;
+    width: calc(100% - 42px);
+  }
+  .vibe-input {
+    height: 55px;
+    gap: 11px;
+    padding-left: 14px;
+  }
+  .vibe-input input {
+    font-size: 12px;
+  }
+  .vibe-input-mark {
+    font-size: 16px;
+  }
+  .vibe-materials {
+    gap: 0;
+    padding: 0 2px;
+  }
+  .vibe-materials>button {
+    width: 27px;
+    height: 32px;
+    padding: 9px 6.5px;
+    border: 0;
+    background-clip: content-box;
+    box-shadow: none;
+  }
+  .vibe-send {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+  .vibe-return {
+    left: 32%;
+    top: 33%;
+  }
+  .vibe-runtime-light {
+    left: 25px;
+    bottom: 22px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .vibe-signal-path {
+    display: none;
+  }
+  .work-surface {
+    transition: none;
+  }
+  .vibe-input,.is-thinking,.signal-leaf>span {
+    animation: none!important;
+  }
+}

@@ -1,0 +1,342 @@
+/* style-literals: illustration. The vgpu light lab is a concept with its own art direction, pinned dark; it is not product chrome. */
+/* Topology appears only after native creation; the line reaches the socket first. */
+.fabric-wire-halo {
+  filter: none;
+  stroke-width: 2.5;
+  stroke: #afd5eb12;
+}
+.wire-photon {
+  filter: none;
+}
+.wire-growth {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: wire-connect .7s cubic-bezier(.4,0,.2,1) both;
+}
+.wire-socket {
+  fill: #0c161f;
+  stroke: #c6e5f588;
+  stroke-width: .7;
+  animation: socket-connect .3s .6s both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.socket-source {
+  animation-delay: 0s;
+}
+.wire-attach-ring {
+  fill: none;
+  stroke: #b9e3fa;
+  stroke-width: .5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: socket-ring .7s .6s both;
+}
+.wire-traffic {
+  animation: traffic-connect .4s .7s both;
+}
+.wire-current {
+  fill: none;
+  stroke: #d2efff55;
+  stroke-width: 1;
+  stroke-dasharray: .035 .965;
+  animation: wire-current 2.6s linear infinite;
+}
+.wire-link {
+  transition: opacity .3s;
+}
+.wire-detached .wire-growth,.wire-leaving .wire-growth {
+  animation: wire-release .65s ease-in both;
+}
+.wire-detached .wire-socket,.wire-leaving .wire-socket {
+  animation: socket-release .35s both;
+}
+.wire-detached .wire-attach-ring,.wire-leaving .wire-attach-ring {
+  display: none;
+}
+.wire-leaving {
+  animation: wire-fade .9s both;
+}
+.fabric-node {
+  animation: session-attach .5s var(--node-delay,.45s) both;
+  contain: layout style;
+}
+.fabric-host {
+  animation: session-attach .45s .35s both;
+  white-space: nowrap;
+}
+.node-leaving {
+  pointer-events: none;
+  animation: session-release .4s both;
+}
+.host-leaving {
+  pointer-events: none;
+  animation: session-release .4s both;
+}
+.node-collapsed {
+  transition: background .3s,border-color .3s;
+  animation: none;
+}
+.node-restore {
+  animation: session-attach .4s both;
+}
+.node-metrics {
+  min-width: 0;
+  white-space: nowrap;
+}
+.native-glyph {
+  flex-shrink: 0;
+}
+.node-live-output {
+  overflow: hidden;
+}
+.node-drag {
+  padding-inline: 3px;
+  min-width: 17px;
+}
+.fabric-inspector .stop-process {
+  margin-left: auto;
+  color: #d9ada4;
+  border-color: #ddaa9933;
+}
+@keyframes wire-connect {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes wire-release {
+  from {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+@keyframes wire-fade {
+  0%,65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes wire-current {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes socket-connect {
+  from {
+    opacity: 0;
+    scale: .3;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes socket-release {
+  to {
+    opacity: 0;
+    scale: .3;
+  }
+}
+@keyframes socket-ring {
+  0% {
+    opacity: 0;
+    scale: .2;
+  }
+  20% {
+    opacity: .8;
+  }
+  100% {
+    opacity: 0;
+    scale: 2;
+  }
+}
+@keyframes traffic-connect {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes session-attach {
+  from {
+    opacity: 0;
+    translate: -8px 0;
+    scale: .96;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes session-release {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: .94;
+    translate: -6px 0;
+  }
+}
+@media(max-width:800px) {
+  .node-metrics {
+    font-size: 8px;
+  }
+  .fabric-host button {
+    min-width: 20px;
+    width: 20px;
+    height: 22px;
+  }
+  .fabric-host {
+    gap: 4px;
+    padding: 7px;
+  }
+  .node-name {
+    white-space: nowrap;
+  }
+  .node-heading {
+    gap: 1px;
+  }
+  .node-drag {
+    min-width: 12px;
+    padding-inline: 1px;
+  }
+  .node-close {
+    width: 18px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .wire-growth,.wire-socket,.wire-traffic,.fabric-node,.fabric-host,.node-restore {
+    animation: none;
+  }
+  .wire-attach-ring,.wire-current {
+    display: none;
+  }
+  .wire-leaving,.wire-detached,.node-leaving,.host-leaving {
+    opacity: 0;
+  }
+}
+.fabric-host .host-identity {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  text-align: left;
+  font: 8px var(--lab-mono);
+  border-radius: 3px;
+  color: #b8d0df;
+  padding: 3px 0;
+}
+.fabric-host .host-identity:hover {
+  background: none;
+  color: #f0f8ff;
+}
+.fabric-sleeping * {
+  animation-play-state: paused!important;
+}
+@media(max-width:800px) {
+  .fabric-host .host-identity {
+    font-size: 6px;
+  }
+}
+.native-glyph>i:nth-child(n) {
+  height: 100%;
+  animation: none;
+  transition: transform .35s ease-out,opacity .35s;
+  transform-origin: center;
+}
+@media(prefers-reduced-motion:reduce) {
+  .native-glyph>i:nth-child(n) {
+    transition: none;
+  }
+}
+.fabric-packets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  contain: layout style;
+}
+.wire-packet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  offset-rotate: auto;
+  animation: packet-flow 3.2s var(--packet-delay,.7s) linear infinite;
+  opacity: 0;
+}
+.wire-packet i {
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#b9e8ff99);
+}
+.wire-packet b {
+  font: 5px var(--lab-mono);
+  letter-spacing: 1px;
+  color: #c5eafa99;
+}
+.wire-packet em {
+  width: 2px;
+  height: 2px;
+  background: #e5f5ff;
+  border-radius: 50%;
+  box-shadow: 0 0 5px #c2e9ff77;
+}
+@keyframes packet-flow {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8%,84% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+/* Small worker panes use optical tint; only the large material surface needs live blur. */
+.fabric-node {
+  backdrop-filter: none;
+  background: linear-gradient(120deg,#d7eefe0a,transparent 70%),color-mix(in srgb,var(--glass-tint) calc(var(--glass-ink) + 26%),transparent);
+}
+.gpu-scene[data-renderer*="WebGPU"]>.scene-fallback {
+  visibility: hidden;
+}
+@media(prefers-reduced-motion:reduce) {
+  .fabric-packets {
+    display: none;
+  }
+}
+.performance-panel {
+  pointer-events: none;
+}
+.performance-panel button {
+  pointer-events: auto;
+}
+.wire-packet {
+  offset-anchor: 100% 50%;
+}

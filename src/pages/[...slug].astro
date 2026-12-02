@@ -1,14 +1,14 @@
 ---
-// /[...slug] — every docs page, routed by the docs page tree (src/lib/source.ts). The old
+// /[...slug] — every docs page, routed by the docs page tree (src/features/docs/source.ts). The old
 // per-section routers (docs/index, quickstart/[...slug], wire/[...slug], …)
 // are replaced by this one catch-all; static pages (/, /embed, /overview)
 // take precedence, and slugs outside the tree 404.
 import { render, type CollectionEntry } from "astro:content";
-import Reader from "../components/docs/Reader.astro";
-import Layout from "../components/docs/layout.astro";
-import { source } from "../lib/source";
+import Reader from "../features/docs/reader/Reader.astro";
+import Layout from "../features/docs/reader/layout.astro";
+import { source } from "../features/docs/source";
 import { SITE, pageTitle } from "../lib/site";
-import { tocFromHeadings } from "../ui/docs/nav";
+import { tocFromHeadings } from "../features/docs/reader/nav";
 
 interface Props {
   page: CollectionEntry<"docs">;

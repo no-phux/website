@@ -1,26 +1,27 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import AuthReturn from "../components/AuthReturn.astro";
-import ClientComparison from "../components/ClientComparison.astro";
-import Fox from "../components/fox/Fox.astro";
-import LiveWorkspaceSection from "../components/LiveWorkspaceSection.astro";
-import Exhibits from "../components/Exhibits.astro";
+import AuthReturn from "../features/terminal/AuthReturn.astro";
+import ClientComparison from "../features/home/ClientComparison.astro";
+import Fox from "../features/home/fox/Fox.astro";
+import LiveWorkspaceSection from "../features/home/LiveWorkspaceSection.astro";
+import Exhibits from "../features/home/Exhibits.astro";
 import { HOME, SITE, docsHref } from "../lib/site";
-import { cliInstall, desktopInstall, installTargets, linuxArchLabels, linuxArches, runeDockNote, runeDownload, runeInstall, runeLinuxDownload } from "../lib/install";
+import { cliInstall, desktopInstall, installTargets, linuxArchLabels, linuxArches, runeDockNote, runeDownload, runeInstall, runeLinuxDownload } from "../features/install/install";
 import release from "../lib/release.json";
 import brand from "../../brand.lock.json";
-import { installActions } from "../lib/home-platform";
-import { iosDownload } from "../lib/install";
-import { heroActions, deviceInstall } from "../ui/home";
-import { renderCopyCommand, renderInstallDock } from "../ui/server";
-import { renderHeroDemo } from "../ui/terminal/server";
+import { installActions } from "../features/install/platform";
+import { iosDownload } from "../features/install/install";
+import { heroActions, deviceInstall } from "../features/home/render-actions";
+import { renderCopyCommand, renderInstallDock } from "../features/install/server";
+import { renderHeroDemo } from "../features/terminal/server";
 // The hero demo's styles: its frame, the tour, and the terminal it opens.
-import "../ui/terminal/HeroDemo.css";
-import "../ui/terminal/Tour.css";
-import "../ui/terminal/PhuxTerminal.css";
+import "../features/terminal/HeroDemo.css";
+import "../features/terminal/tour/tour.css";
+import "../features/terminal/PhuxTerminal.css";
+import "../features/install/mobile-access.css";
 const fallback = installActions.unknown;
 // Effect UI: the actions are Fluid buttons; the dock and the copy controls
-// are islands (src/ui/islands). The device-aware labels are wired below.
+// are install islands. The device-aware labels are wired below.
 const hero = await heroActions(fallback);
 const heroDemo = await renderHeroDemo(SITE.demoWsUrl);
 const closingInstall = await deviceInstall(fallback, "download-final");
@@ -105,8 +106,8 @@ const dock = await renderInstallDock({
 
 <script>
   import { registerSiteTools, siteModelContext } from "../webmcp.ts";
-  import { wireEmailViewport } from "../lib/email-viewport.ts";
-  import { wireDeviceInstall } from "../lib/home-platform";
+  import { wireEmailViewport } from "../features/install/email-viewport.ts";
+  import { wireDeviceInstall } from "../features/install/platform";
   const facts = document.querySelector<HTMLElement>("[data-webmcp]");
   const context = siteModelContext(globalThis);
   if (facts && context) {
@@ -122,7 +123,7 @@ const dock = await renderInstallDock({
     document.querySelector<HTMLDetailsElement>("#connection-details")!.open = true;
     document.querySelector(".terminal")?.scrollIntoView({ block: "center", behavior: "instant" });
   }
-  // The beta form is the install dock island's own (src/ui/islands/install-dock.ts);
+  // The beta form is the install dock island's own (src/features/install/install-dock.ts);
   // the page only keeps it above Safari's keyboard.
   const betaForm = document.getElementById("beta-form");
   if (betaForm instanceof HTMLFormElement) wireEmailViewport(betaForm);

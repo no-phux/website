@@ -7,7 +7,7 @@
  * Pure functions so unit tests do not need a Cloudflare runtime.
  */
 
-import { DOC_REDIRECTS } from "./docs-redirects";
+import { htmlAliasTarget } from "./docs-redirects";
 import SYNCED_DOCS from "./synced-docs.json";
 
 export const SITE_HOST = "phux.sh";
@@ -83,10 +83,6 @@ export const DOCS_PREFIXES = [
   "/architecture-qualification",
   "/architecture-qualification-evidence",
   "/architecture-target",
-  "/architecture-end-state",
-  "/architecture-materialization",
-  "/architecture-qualification",
-  "/architecture-qualification-evidence",
   "/resource-kinds",
   "/mirrors",
   "/authority",
@@ -200,21 +196,7 @@ export function routeRequest(host: string, url: URL): HostRoute {
     return redirectOn(destinationHost, "/sitemap-index.xml", url.search);
   }
 
-  if (isDocsHost(host)) {
-    if (path === "/" || path === "/index.html" || path === "") {
-      return redirectOn(DOCS_HOST, "/overview", url.search);
-    }
-    // Astro emits retired docs URLs as 200 meta-refresh pages. Send the HTML
-    // forms to the canonical docs URL. `.md` stays an asset for the markdown helper.
-    const aliasTarget = workerHtmlAliasTarget(path);
-    if (aliasTarget) {
-      return redirectOn(DOCS_HOST, aliasTarget, url.search);
-    }
-    if (isMarketingOnlyPath(path)) {
-      return redirectOn(SITE_HOST, path, url.search);
-    }
-    return { kind: "asset" };
-  }
+  if (isDocsHost(host)) return routeDocsHost(url);
 
   // Only the production marketing host bounces docs paths. Preview
   // (workers.dev) and local dev serve the whole tree so a single
@@ -222,6 +204,16 @@ export function routeRequest(host: string, url: URL): HostRoute {
   if (isSiteHost(host) && isDocsPath(path)) {
     return redirectOn(DOCS_HOST, path, url.search);
   }
+  return { kind: "asset" };
+}
+
+function routeDocsHost({ pathname, search }: URL): HostRoute {
+  if (pathname === "/" || pathname === "/index.html" || pathname === "") {
+    return redirectOn(DOCS_HOST, "/overview", search);
+  }
+  const target = htmlAliasTarget(pathname);
+  if (target) return redirectOn(DOCS_HOST, target, search);
+  if (isMarketingOnlyPath(pathname)) return redirectOn(SITE_HOST, pathname, search);
   return { kind: "asset" };
 }
 
@@ -239,37 +231,6 @@ export function isConnectPath(pathname: string): boolean {
 export function isVgpuConceptPath(pathname: string): boolean {
   const path = stripPageSuffix(pathname);
   return path === "/concepts/vgpu" || path.startsWith("/concepts/vgpu/");
-}
-
-/**
- * HTML-only section on top of `DOC_REDIRECTS`. The map target stays the
- * page, so `<path>.md` still 301s to that page's `.md` twin.
- */
-const HTML_ALIAS_SECTION: Partial<Record<keyof typeof DOC_REDIRECTS, string>> = {
-  "/migrate": "coming-from-another-multiplexer",
-  "/tmux-import": "coming-from-another-multiplexer",
-};
-
-/**
- * HTML forms of retired docs URLs. Targets come from `DOC_REDIRECTS`.
- * `.md` is not a form: it stays an asset so the markdown helper can 301
- * the twin. `/concepts/when-to-use` is not in the map, so its markdown
- * response stays a 302.
- */
-function workerHtmlAliasTarget(pathname: string): string | undefined {
-  for (const alias of Object.keys(DOC_REDIRECTS) as (keyof typeof DOC_REDIRECTS)[]) {
-    if (
-      pathname === alias ||
-      pathname === `${alias}/` ||
-      pathname === `${alias}.html` ||
-      pathname === `${alias}/index.html`
-    ) {
-      const section = HTML_ALIAS_SECTION[alias];
-      const target = DOC_REDIRECTS[alias];
-      return section ? `${target}#${section}` : target;
-    }
-  }
-  return undefined;
 }
 
 function redirectOn(host: string, path: string, search: string): HostRoute {

@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 
-// The site compiles under tsconfig.json. The Effect UI layer (src/ui and the
-// Fluid components it imports from src/vendor) also compiles under
+// The site compiles under tsconfig.json. The island entries and server
+// renderers also compile under
 // tsconfig.effect-ui.json, which adds the `exactOptionalPropertyTypes` that
 // Effect UI's component types require.
 const projects = [[], ["--project", "tsconfig.effect-ui.json"]];

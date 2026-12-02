@@ -1,9 +1,9 @@
 // A real, bounded workload inside a native PHUX PTY. No shell evaluation.
 import { createInterface } from "node:readline";
 
-import { createWorkload, type WorkloadKind, type WorkloadMetrics } from "../src/components/prototype/vgpu/workloads";
-export { createWorkload } from "../src/components/prototype/vgpu/workloads";
-export type { WorkloadKind, WorkloadMetrics } from "../src/components/prototype/vgpu/workloads";
+import { createWorkload, type WorkloadKind, type WorkloadMetrics } from "../src/features/light-lab/runtime/workloads";
+export { createWorkload } from "../src/features/light-lab/runtime/workloads";
+export type { WorkloadKind, WorkloadMetrics } from "../src/features/light-lab/runtime/workloads";
 
 async function main() {
   const [sessionId, kind] = process.argv.slice(2) as [string, WorkloadKind];

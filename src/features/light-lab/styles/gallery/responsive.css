@@ -1,0 +1,741 @@
+/* style-literals: illustration. The vgpu light lab is a concept with its own art direction, pinned dark; it is not product chrome. */
+@media(min-width:1600px) {
+  .intent-title {
+    padding-left: 80px;
+  }
+  .intent-title h1 {
+    font-size: 99px;
+  }
+  .intent-hero {
+    min-height: 960px;
+  }
+  .intent-dock {
+    left: 80px;
+  }
+  .live-scene-title {
+    top: 570px;
+  }
+  .intent-stage-foot {
+    left: 80px;
+    right: 80px;
+  }
+}
+@media(max-width:1100px) {
+  .lab-nav {
+    padding-inline: 32px;
+  }
+  .collection,.persistence-v2,.federation-page,.observatory-v2 {
+    padding-inline: 35px;
+  }
+  .collection-intro h1 {
+    font-size: 64px;
+    letter-spacing: -3.5px;
+  }
+  .world-visual {
+    height: 250px;
+  }
+  .world-caption {
+    padding: 23px;
+  }
+  .world-caption h2 {
+    font-size: 23px;
+  }
+  .intent-title {
+    padding-left: 35px;
+  }
+  .intent-title h1 {
+    font-size: 76px;
+    letter-spacing: -4px;
+  }
+  .intent-dock {
+    left: 35px;
+    width: calc(100% - 70px);
+  }
+  .intent-stage-foot {
+    left: 35px;
+    right: 35px;
+  }
+  .live-scene-title {
+    right: 4%;
+    top: 480px;
+  }
+  .intent-understanding {
+    padding-inline: 35px;
+  }
+  .flow-rail {
+    gap: 10px;
+  }
+  .flow-stop {
+    gap: 8px;
+  }
+  .flow-wire {
+    margin-inline: 5px;
+  }
+  .flow-icon {
+    width: 25px;
+    height: 25px;
+    font-size: 13px;
+  }
+  .flow-stop small {
+    font-size: 6px;
+  }
+  .flow-stop b {
+    font-size: 10px;
+  }
+  .section-heading h1 {
+    font-size: 65px;
+    letter-spacing: -3.4px;
+  }
+  .section-heading>p {
+    font-size: 11px;
+  }
+  .continuity-after {
+    gap: 40px;
+  }
+  .host-workloads button {
+    padding: 13px 10px;
+    gap: 7px;
+  }
+  .host-workloads button>div {
+    font-size: 9px;
+  }
+  .federation-coda {
+    gap: 45px;
+  }
+  .pipe-actors {
+    left: 18px;
+    right: 18px;
+    gap: 10px;
+  }
+  .pipe-actor {
+    min-width: 100px;
+    padding: 12px 9px;
+    gap: 7px;
+  }
+  .pipe-actor>span {
+    font-size: 10px;
+  }
+  .pipe-actor small {
+    font-size: 4px;
+  }
+  .pipe-actor>i {
+    font-size: 15px;
+  }
+  .observatory-body {
+    grid-template-columns: 1.6fr 1fr;
+  }
+  .render-card-heading {
+    font-size: 6px;
+    padding-inline: 15px;
+  }
+  .render-card-caption {
+    padding-inline: 15px;
+  }
+  .render-card-caption h2 {
+    font-size: 17px;
+  }
+  .render-card-caption>span {
+    font-size: 6px;
+  }
+  .mirrored-view {
+    padding: 16px;
+  }
+  .mirrored-view p {
+    font-size: 6px;
+  }
+  .payload-code {
+    padding: 22px;
+  }
+  .observatory-command {
+    gap: 40px;
+  }
+  .combo-intent {
+    padding-inline: 35px;
+    gap: 45px;
+  }
+  .combo-page>.flow-rail,.combo-page>.intent-receipt {
+    margin-inline: 35px;
+  }
+  .combo-intro h1 {
+    font-size: 78px;
+  }
+  .combo-product-stage {
+    padding: 15px 18px 0;
+  }
+  .combo-world {
+    min-height: 680px;
+  }
+}
+@media(max-width:800px) {
+  .lab-nav {
+    height: 75px;
+    padding-inline: 24px;
+  }
+  .lab-nav nav {
+    gap: 20px;
+  }
+  .lab-nav nav>a:first-child {
+    display: none;
+  }
+  .lab-brand {
+    gap: 15px;
+  }
+  .collection {
+    padding-top: 45px;
+    padding-inline: 28px;
+  }
+  .collection-intro h1 {
+    font-size: 54px;
+    letter-spacing: -3px;
+  }
+  .collection-intro p {
+    font-size: 12px;
+  }
+  .collection-edition {
+    font-size: 7px;
+  }
+  .collection-grid {
+    gap: 22px;
+  }
+  .world-visual {
+    height: 225px;
+  }
+  .world-caption {
+    padding: 22px 19px;
+  }
+  .world-caption h2 {
+    font-size: 20px;
+  }
+  .world-caption p {
+    font-size: 10px;
+  }
+  .world-caption .eyebrow {
+    font-size: 6px;
+  }
+  .mini-purposeful {
+    width: 180px;
+    padding: 12px;
+  }
+  .mini-purposeful p {
+    font-size: 7px;
+  }
+  .mini-purposeful>span {
+    font-size: 6px;
+  }
+  .mini-fabric {
+    gap: 0;
+  }
+  .mini-fabric>span {
+    font-size: 6px;
+    padding: 9px;
+  }
+  .mini-fabric b {
+    font-size: 22px;
+    padding: 18px;
+  }
+  .mini-payloads {
+    gap: 8px;
+  }
+  .mini-payloads span {
+    font-size: 6px;
+    padding: 8px;
+  }
+  .intent-hero {
+    min-height: 1000px;
+  }
+  .intent-title {
+    padding: 42px 0 0 28px;
+    max-width: 680px;
+  }
+  .intent-title h1 {
+    font-size: 76px;
+    margin-top: 24px;
+  }
+  .intent-title p {
+    font-size: 12px;
+  }
+  .intent-stage {
+    inset: 130px -95px 160px 16%;
+  }
+  .live-scene-title {
+    top: auto;
+    bottom: 295px;
+    right: 30px;
+  }
+  .live-scene-title h2 {
+    font-size: 19px;
+  }
+  .intent-dock {
+    bottom: 95px;
+    left: 28px;
+    width: calc(100% - 56px);
+  }
+  .intent-stage-foot {
+    left: 28px;
+    right: 28px;
+    bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .intent-stage-foot>a {
+    font-size: 8px;
+  }
+  .intent-composer input {
+    font-size: 14px;
+  }
+  .intent-composer form>button>span {
+    display: none;
+  }
+  .intent-understanding {
+    padding-inline: 28px;
+  }
+  .flow-rail {
+    flex-wrap: wrap;
+    gap: 20px 10px;
+    padding: 25px 0;
+  }
+  .flow-stop {
+    min-width: 120px;
+    flex: 1;
+  }
+  .flow-stop:last-child {
+    flex: 1;
+  }
+  .flow-stop small {
+    font-size: 7px;
+  }
+  .flow-stop b {
+    font-size: 10px;
+  }
+  .flow-wire {
+    min-width: 20px;
+  }
+  .flow-stop:last-child:after {
+    content: '';
+    flex: 1;
+  }
+  .receipt-time b {
+    display: none;
+  }
+  .receipt-content {
+    grid-template-columns: 1fr 1fr;
+  }
+  .intent-coda {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 25px;
+    padding-top: 45px;
+  }
+  .intent-coda h2 {
+    font-size: 37px;
+  }
+  .intent-coda p {
+    font-size: 12px;
+  }
+  .persistence-v2,.federation-page,.observatory-v2 {
+    padding: 42px 28px 125px;
+  }
+  .persistence-heading {
+    display: block;
+  }
+  .persistence-heading h1 {
+    font-size: 65px;
+    letter-spacing: -3px;
+  }
+  .persistence-heading>p {
+    font-size: 12px;
+    margin-top: 25px;
+  }
+  .persistence-heading>p br {
+    display: none;
+  }
+  .continuity-stage {
+    min-height: 670px;
+  }
+  .continuity-process {
+    margin: 28px 28px 0;
+    padding: 17px;
+  }
+  .purposeful-window {
+    width: calc(100% - 40px);
+  }
+  .purposeful-title>span {
+    display: none;
+  }
+  .purposeful-title {
+    gap: 15px;
+    padding-inline: 15px;
+  }
+  .purposeful-output {
+    padding: 28px 23px;
+  }
+  .intent-line {
+    gap: 20px;
+  }
+  .intent-line p {
+    font-size: 12px;
+  }
+  .terminal-response {
+    gap: 20px;
+  }
+  .terminal-response p {
+    font-size: 11px;
+  }
+  .work-line {
+    gap: 12px;
+    font-size: 7px;
+  }
+  .continuity-stage-foot {
+    left: 22px;
+    right: 22px;
+  }
+  .continuity-after {
+    align-items: flex-start;
+    gap: 35px;
+  }
+  .continuity-after h2 {
+    font-size: 37px;
+  }
+  .continuity-after p {
+    font-size: 11px;
+  }
+  .continuity-after small {
+    font-size: 7px;
+  }
+  .inline-links {
+    gap: 12px;
+  }
+  .inline-links>a,.inline-links>button {
+    font-size: 10px;
+  }
+  .section-heading {
+    display: block;
+    margin-bottom: 32px;
+  }
+  .section-heading h1 {
+    font-size: 60px;
+    letter-spacing: -3px;
+  }
+  .section-heading>p {
+    font-size: 12px;
+    margin-top: 25px;
+  }
+  .federation-map {
+    height: 590px;
+  }
+  .client-row {
+    left: 6%;
+    right: 6%;
+    gap: 15px;
+  }
+  .client-row>div {
+    min-width: 0;
+    padding: 12px;
+    font-size: 11px;
+    gap: 9px;
+  }
+  .federation-wires {
+    top: 10px;
+    height: 520px;
+  }
+  .host-row {
+    left: 5%;
+    right: 5%;
+    gap: 7%;
+    top: 350px;
+  }
+  .host-heading {
+    padding: 13px;
+  }
+  .host-heading b {
+    font-size: 10px;
+  }
+  .host-heading small {
+    font-size: 5px;
+  }
+  .host-workloads {
+    display: block;
+  }
+  .host-workloads button {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+  }
+  .host-workloads button:first-child {
+    border-right: 0;
+    border-bottom: 1px solid #3b565b44;
+  }
+  .host-workloads button>div {
+    font-size: 10px;
+  }
+  .map-caption {
+    font-size: 6px;
+    bottom: 16px;
+    left: 18px;
+  }
+  .federation-inspection {
+    grid-template-columns: 1fr 1fr;
+  }
+  .envelope-column {
+    padding: 24px 20px;
+  }
+  .envelope-tabs {
+    gap: 14px;
+  }
+  .envelope-tabs button {
+    font-size: 8px;
+  }
+  .envelope-column pre {
+    font-size: 9px;
+  }
+  .route-explanation {
+    padding: 26px 22px;
+  }
+  .route-explanation h2 {
+    font-size: 24px;
+  }
+  .route-explanation p {
+    font-size: 11px;
+  }
+  .route-explanation>.primary-button {
+    font-size: 10px;
+    padding: 12px;
+    gap: 15px;
+  }
+  .route-progress {
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .route-progress>span {
+    font-size: 6px;
+  }
+  .federation-coda {
+    gap: 35px;
+  }
+  .federation-coda h2 {
+    font-size: 35px;
+    white-space: nowrap;
+  }
+  .federation-coda p {
+    font-size: 11px;
+  }
+  .federation-coda .live-status {
+    font-size: 8px;
+  }
+  .observatory-body {
+    grid-template-columns: 1fr;
+  }
+  .shared-pipe-map {
+    border-right: 0;
+    border-bottom: 1px solid #36435d55;
+    min-height: 430px;
+  }
+  .pipe-actors {
+    left: 28px;
+    right: 28px;
+  }
+  .pipe-actor {
+    min-width: 140px;
+    padding: 13px;
+  }
+  .pipe-actor>span {
+    font-size: 11px;
+  }
+  .pipe-actor small {
+    font-size: 5px;
+  }
+  .actors-top {
+    top: 55px;
+  }
+  .actors-bottom {
+    bottom: 60px;
+  }
+  .actors-top .pipe-actor:after {
+    height: 66px;
+  }
+  .actors-bottom .pipe-actor:after {
+    height: 66px;
+  }
+  .observatory-render {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+  }
+  .render-card-heading {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    padding: 14px;
+    z-index: 2;
+  }
+  .observatory-live-scene {
+    height: 235px;
+    grid-row: 1/3;
+  }
+  .observatory-live-scene .gpu-scene {
+    inset: -15px -10px;
+  }
+  .render-card-caption {
+    display: block;
+    padding: 44px 23px 20px;
+  }
+  .render-card-caption h2 {
+    font-size: 22px;
+    margin-bottom: 11px;
+  }
+  .render-card-caption>span {
+    font-size: 8px;
+  }
+  .mirrored-view {
+    border-top: 0;
+    background: none;
+    padding: 0 23px 20px;
+  }
+  .mirrored-view p {
+    font-size: 7px;
+  }
+  .mirrored-view b {
+    font-size: 9px;
+  }
+  .mirrored-view>span {
+    font-size: 25px;
+  }
+  .mirrored-view>a {
+    font-size: 16px;
+    padding: 4px;
+  }
+  .payload-inspector {
+    grid-template-columns: 1fr 1fr;
+  }
+  .payload-selection {
+    padding: 22px;
+  }
+  .payload-selection>div {
+    grid-template-columns: 1fr;
+  }
+  .payload-selection button {
+    font-size: 10px;
+    padding: 10px;
+  }
+  .payload-selection p {
+    font-size: 9px;
+  }
+  .payload-code {
+    padding: 22px 18px;
+  }
+  .payload-code>div {
+    font-size: 5px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .payload-code pre {
+    font-size: 9px;
+  }
+  .observatory-command {
+    gap: 30px;
+    grid-template-columns: .8fr 1.2fr;
+    padding: 45px 0;
+  }
+  .observatory-command h2 {
+    font-size: 35px;
+  }
+  .observatory-command p {
+    font-size: 11px;
+  }
+  .composer-compact input {
+    font-size: 12px;
+  }
+  .combo-intro {
+    padding-top: 42px;
+  }
+  .combo-intro h1 {
+    font-size: 68px;
+    letter-spacing: -3.7px;
+  }
+  .combo-intro p {
+    font-size: 12px;
+  }
+  .combo-world {
+    padding: 55px 28px 45px;
+    min-height: 0;
+  }
+  .combo-workspace-head {
+    padding: 13px 18px;
+    gap: 15px;
+  }
+  .workspace-wordmark {
+    font-size: 20px;
+    gap: 13px;
+  }
+  .workspace-wordmark>span {
+    font-size: 8px;
+  }
+  .workspace-status {
+    font-size: 5px;
+  }
+  .workspace-resource-tabs {
+    gap: 15px;
+  }
+  .workspace-resource-tabs>button {
+    font-size: 9px;
+  }
+  .original-demo-label>span:last-child {
+    display: none;
+  }
+  .combo-product-stage {
+    padding: 15px 12px 0;
+  }
+  .combo-workspace-foot {
+    padding: 13px 15px;
+    font-size: 6px;
+    gap: 14px;
+  }
+  .combo-workspace-foot>button {
+    font-size: 7px;
+  }
+  .combo-workspace-foot>button>span {
+    margin-left: 10px;
+  }
+  .combo-world-floor {
+    font-size: 5px;
+    letter-spacing: 1px;
+  }
+  .combo-intent {
+    gap: 35px;
+    padding: 20px 28px 45px;
+  }
+  .combo-intent h2 {
+    font-size: 37px;
+  }
+  .combo-intent p {
+    font-size: 11px;
+  }
+  .combo-intent small {
+    font-size: 6px;
+  }
+  .combo-page>.flow-rail,.combo-page>.intent-receipt {
+    margin-inline: 28px;
+  }
+  .combo-scene-view {
+    height: 420px;
+  }
+  .combo-outro {
+    padding-top: 65px;
+  }
+  .combo-outro h2 {
+    font-size: 83px;
+    letter-spacing: -4px;
+  }
+  .prototype-switcher button {
+    padding: 10px;
+    font-size: 9px;
+    gap: 6px;
+  }
+  .prototype-switcher button>span {
+    font-size: 7px;
+  }
+  .prototype-switcher .switch-arrow {
+    padding: 10px;
+  }
+}

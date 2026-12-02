@@ -14,13 +14,13 @@ export type Counts = Record<string, number>;
 const SCANNED = new Set([".css", ".astro", ".ts", ".tsx"]);
 
 /** Token-owning files, where literals are the definition. */
-export const OWNER_PATHS = new Set(["src/styles/brand-tokens.css", "src/styles/reader/tokens.css"]);
+export const OWNER_PATHS = new Set(["src/styles/brand-tokens.css", "src/features/docs/reader/styles/tokens.css"]);
 
 /** Illustration scenes may keep literals when they carry this header: the motion
  *  scenes, the vgpu light-lab concept (its own art direction, pinned dark), and the
  *  3D fox's physical lighting. */
 export const ART_HEADER = "style-literals: illustration";
-export const ART_ROOTS = ["src/components/motion/", "src/components/prototype/vgpu/", "src/components/fox/"];
+export const ART_ROOTS = ["src/features/motion/", "src/features/light-lab/", "src/features/home/fox/"];
 
 /** Third-party sources copied verbatim from their registries (the Fluid Effect UI
  *  components in src/vendor/effect-ui/). Their values are the upstream contract;
