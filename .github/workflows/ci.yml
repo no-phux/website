@@ -19,8 +19,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      PHUX_ROOT: ${{ github.workspace }}/phux
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,22 +26,6 @@ jobs:
           # depth-1 checkout would date every file with the tip, which the
           # generator rejects.
           fetch-depth: 0
-          persist-credentials: false
-
-      # The version/pin tests must inspect the source used to build the image,
-      # not whichever release happens to be on product main during this run.
-      - name: Resolve pinned native source
-        id: phux-source
-        run: |
-          revision="$(sed -n 's/^ARG PHUX_REVISION=\([0-9a-f]\{40\}\)$/\1/p' worker/Dockerfile)"
-          [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || exit 1
-          echo "revision=$revision" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: no-phux/phux
-          ref: ${{ steps.phux-source.outputs.revision }}
-          path: phux
           persist-credentials: false
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -57,6 +39,8 @@ jobs:
         run: bash scripts/check-publish.sh
 
       - name: Native image pin
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/ci/site_source_pin.py --check
 
       - name: Native image pin tests

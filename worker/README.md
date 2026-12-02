@@ -126,21 +126,17 @@ The bytes are the **real phux wire** (`phux-protocol` 0.9). EdgeSession answers
 
 ## Native image pin
 
-`Dockerfile` builds phux from a checksummed GitHub archive (`PHUX_REVISION`)
-and records the crate version as `PHUX_VERSION`. The final image fails if
-`phux --version` is not exactly `phux $PHUX_VERSION`. `python3 scripts/ci/site_source_pin.py --check` and `bun test worker/src` require
-the Dockerfile pins to match that source commit, including the `--version`
-assertion. phux release-please does not rewrite this file. After the source
-commit is on no-phux/phux, refresh the revision, archive checksum, and lockfile
-hashes together:
+`Dockerfile` packages the official baseline Linux release binary and verifies
+its archive SHA-256 and `phux --version`. The pin check verifies that the
+published release tag points to `PHUX_REVISION` and its Linux artifact matches
+the checksum. Refresh after the stable release and its binary are published:
 
 ```sh
 PHUX_ROOT=../phux python3 scripts/ci/site_source_pin.py --revision <source-sha>
 ```
 
 See [release versioning](https://github.com/no-phux/phux/blob/main/docs/RELEASING.md#versioning)
-for how phux cuts the release this image tracks. Zig/libghostty/Ghostty ARGs
-must stay coherent with that phux revision.
+for how phux builds the release this image tracks.
 
 The certificate package is pinned to Bookworm's maintained security revision.
 Verify all package pins with
@@ -154,7 +150,9 @@ It does not build or qualify the full native image.
 
 Pushed automatically by `.github/workflows/site-deploy-worker.yml` on relevant
 worker/infra/package/smoke changes. Native mode requires Workers Paid with Containers
-enabled and Docker available to Alchemy. Manually: set the `SESSION_TOKEN_SECRET` secret once
+enabled. CI builds an image only when its inputs change and native is enabled.
+Alchemy consumes the resulting immutable image without Docker.
+Manually: set the `SESSION_TOKEN_SECRET` secret once
 (`bunx wrangler secret put SESSION_TOKEN_SECRET --name phux-demo`), then `bun run worker:deploy`
 (the `phux` Alchemy profile; see `../infra/README.md`).
 CI uses the exact phux wire and allowed Origin to verify native greeting, command

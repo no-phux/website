@@ -56,7 +56,9 @@ Docs and installers live in `no-phux/phux`. A relevant change there sends
 
 - `site-deploy.yml` builds and checks the same assets on PRs and on production
   runs (main pushes, content dispatches, the Monday cron, or manual dispatch).
-  Only main publishes. Browser checks run in parallel against the build.
+  Only main publishes. Browser checks run in parallel against the build;
+  the publish and live smoke jobs consume its verified artifact. Failed jobs
+  can be rerun without rerunning earlier successful jobs.
   Screenshots are captured locally or when `PHUX_CAPTURE_SCREENSHOTS=1`.
 - `site-deploy-worker.yml` validates and deploys the demo, then smokes the edge
   shell and pairing. If native is enabled, it also checks native and fallback.

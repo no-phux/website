@@ -21,6 +21,7 @@ on:
       - "scripts/smoke-native.ts"
       - "scripts/smoke-pair.ts"
       - "scripts/ci/native-image.sh"
+      - "scripts/ci/site_source_pin.py"
       - ".github/actions/demo-image/**"
       - ".github/workflows/site-deploy-worker.yml"
   workflow_dispatch:

@@ -132,14 +132,11 @@ Per-terminal input is capped at 4 KiB and retained replay at 8 KiB of VT bytes
 
 ## The native shell
 
-`worker/Dockerfile` builds a reproducible linux/amd64 image from digest-pinned
-Debian, Rust, and Bun bases. Phux is pinned by `PHUX_VERSION` (must match the
-workspace crate version) and `PHUX_REVISION` (the GitHub source archive); the
-final image asserts `phux --version` equals that version, and
-`just toolchain-check` rejects a pin that lags the workspace. Source, lockfile,
-Zig, libghostty-rs, and Ghostty archives are checksum-verified, and Rust plus
-libghostty target the conservative x86-64 GNU/Linux baseline
-(`LIBGHOSTTY_VT_SYS_CPU=baseline`). Ghui 0.10.0 is pinned to commit
+`worker/Dockerfile` builds a linux/amd64 image from digest-pinned Debian and
+Bun bases. It installs the baseline x86-64 binary built by the phux release
+pipeline, verifies its archive SHA-256, and executes `phux --version` on
+Debian. The pin check verifies the published tag and binary digest together.
+Ghui 0.10.0 is pinned to commit
 `81ddf0a00b73e522394181278ec78cce133b57d0` with its source and lockfile
 verified. The phui standalone uses Bun's conservative x64 baseline target. The PTY is
 genuine interactive Bash. `phui` runs the actual standalone binary with fixed

@@ -28,6 +28,7 @@ on:
       - ".github/workflows/site-rollback-worker.yml"
       - ".github/actions/demo-image/**"
       - "scripts/ci/native-image.sh"
+      - "scripts/ci/*site_source_pin.py"
   push:
     branches: [main]
     paths-ignore: *non_site_paths
@@ -47,7 +48,8 @@ permissions:
   contents: read
 
 jobs:
-  pages:
+  build:
+    name: Build and verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -83,26 +85,66 @@ jobs:
           PUBLIC_PHUX_DEMO_WS: ${{ github.event_name == 'pull_request' && 'wss://demo.invalid/session' || vars.PUBLIC_PHUX_DEMO_WS }}
 
       - name: Verify the built site
-        run: bun run --parallel check:built check:links verify:brand verify:docs verify:home verify:live-layout
+        run: |
+          cmp phux/scripts/install-desktop.sh dist/install-desktop
+          cmp phux/scripts/install-desktop.sh dist/install-desktop.sh
+          bun run --parallel check:built check:links verify:brand verify:docs verify:home verify:live-layout
 
+      - name: Save verified assets
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: site-${{ github.sha }}
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    name: Publish verified assets
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site-${{ github.sha }}
+          path: dist
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: latest
+      - name: Install Worker bundle dependencies
+        run: bun install --frozen-lockfile
       # infra/alchemy.run.ts declares the Worker. CI starts from empty state
       # and Alchemy re-adopts the live Worker by its alchemy:* tags.
       - name: Install infra dependencies
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         working-directory: infra
         run: bun install --frozen-lockfile
 
       - name: Deploy site worker (static assets)
-        id: publish
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         working-directory: infra
         run: bunx alchemy deploy --stage prod --yes --no-input
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+  smoke:
+    name: Verify live site
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site-${{ github.sha }}
+          path: dist
       - name: Verify alternate domain redirects
-        if: "!cancelled() && steps.publish.outcome == 'success'"
         run: |
           set -euo pipefail
           for host in phux.computer www.phux.computer; do
@@ -119,7 +161,7 @@ jobs:
       # a newly required secret can leave /api/claim returning 503 while the
       # deployment itself remains green.
       - name: Verify the docs surface and member routes
-        if: "!cancelled() && steps.publish.outcome == 'success'"
+        if: "!cancelled()"
         run: |
           set -euo pipefail
           deployed="${GITHUB_SHA}"
@@ -183,7 +225,7 @@ jobs:
       # finding out from a stranger's broken terminal is the alternative.
       # The commit SHA busts any edge cache left over from the previous deploy.
       - name: Verify the installers are served
-        if: "!cancelled() && steps.publish.outcome == 'success'"
+        if: "!cancelled()"
         run: |
           set -euo pipefail
           for path in install install.sh; do
@@ -208,7 +250,7 @@ jobs:
             downloaded="$(mktemp)"
             curl -fsSL --max-time 10 --retry 6 --retry-delay 5 --retry-all-errors \
               "https://phux.sh/${path}?deployed=${GITHUB_SHA}" -o "$downloaded"
-            cmp phux/scripts/install-desktop.sh "$downloaded"
+            cmp "dist/$path" "$downloaded"
             rm "$downloaded"
           done
           echo "desktop installer verified byte-for-byte at /install-desktop and /install-desktop.sh"

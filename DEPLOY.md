@@ -196,8 +196,8 @@ the broken one.
 script changes. The committed **phux-edge** WASM needs no Rust build. When
 native is parked, deployment preserves any existing container image and
 skips Docker. When enabled, CI looks up an image keyed by the Dockerfile and
-container files. A miss builds the linux/amd64 image with a shared BuildKit
-layer cache and publishes it to Cloudflare. Alchemy consumes the published
+container files. A miss packages the checksum-pinned official Linux release
+with a shared BuildKit layer cache. Alchemy consumes the published
 digest directly. Native requires Workers Paid and Containers.
 
 The shell that runs in the DO is `phux-edge` (`edge/`, Rust→WASM). Rebuild it

@@ -139,8 +139,10 @@ describe("native container configuration", () => {
     ).text();
     expect(dockerfile).toContain("USER 10001:10001");
     expect(dockerfile).toContain("EXPOSE 8080 8082");
-    expect(dockerfile).toContain("RUSTFLAGS=\"-C target-cpu=x86-64\"");
-    expect(dockerfile).toContain("LIBGHOSTTY_VT_SYS_CPU=baseline");
+    expect(dockerfile).toMatch(/ADD --checksum=sha256:[a-f0-9]{64}/);
+    expect(dockerfile).toContain("x86_64-unknown-linux-gnu.tar.gz");
+    expect(dockerfile).toContain('test "$(/usr/local/bin/phux --version)" = "phux $PHUX_VERSION"');
+    expect(dockerfile).not.toContain("cargo build");
     expect(dockerfile).toContain("bun-linux-x64-baseline");
     expect(dockerfile).not.toContain("setpriv --reuid");
   });

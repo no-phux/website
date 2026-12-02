@@ -38,7 +38,9 @@ require public/_headers '/install-desktop'
 forbid public/_headers '/install-cockpit'
 
 require .github/workflows/site-deploy.yml 'repository: no-phux/phux'
-require .github/workflows/site-deploy.yml 'cmp phux/scripts/install-desktop.sh "$downloaded"'
+require .github/workflows/site-deploy.yml 'cmp phux/scripts/install-desktop.sh dist/install-desktop'
+require .github/workflows/site-deploy.yml 'cmp phux/scripts/install-desktop.sh dist/install-desktop.sh'
+require .github/workflows/site-deploy.yml 'cmp "dist/$path" "$downloaded"'
 require .github/workflows/site-deploy.yml 'Verify the installers are served'
 require .github/workflows/site-deploy.yml 'if [ "$shebang" != '"'"'#!/bin/sh'"'"' ]; then'
 
