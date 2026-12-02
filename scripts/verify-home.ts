@@ -12,7 +12,7 @@ import { verifyDeviceInstalls, verifyLinuxRune } from "./home-platform-checks";
 import { installTab, verifyInstallDock } from "./home-dock-checks";
 import { platformVisitors } from "./home-platform-fixtures";
 import { homeServer } from "./home-server";
-import { capture, localContext } from "./acceptance-browser";
+import { capture, enableDataSaver, localContext } from "./acceptance-browser";
 import { verifyEmailFallback } from "./home-email-fallback-checks";
 import { verifyClientComparison, verifyHomeAuthReturn, verifyHostedShell, verifyTouchComparison, verifyWorkspaceInstallCopy, verifyWorkspaceResize } from "./home-interaction-checks";
 
@@ -56,6 +56,13 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0));
   await capture(page, `${artifacts}/home-desktop.png`);
   await capture(page, `${artifacts}/home-full.png`, { fullPage: true });
+  // The real 3D behavior was checked above. Keep motion for tour playback,
+  // but stop the software GPU before running the remaining interaction checks.
+  await context.addInitScript(enableDataSaver);
+  await page.evaluate(enableDataSaver);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator("[data-fox][data-live]").waitFor({ state: "detached" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   assert.equal(await page.locator("#how-it-works").count(), 0, "no homepage explainer");
   assert.equal(await page.locator(".hero-headline, .live-invitation, .features").count(), 0, "the landing carries no slogan block");
   await page.locator(".install-options > summary").click();

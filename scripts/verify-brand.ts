@@ -6,7 +6,7 @@ import { mkdir } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import { chromium } from "playwright-core";
 import { monoWordmarkUrl } from "../src/lib/brand";
-import { capture, localContext } from "./acceptance-browser";
+import { capture, enableDataSaver, localContext } from "./acceptance-browser";
 
 const root = resolve(import.meta.dir, "../dist");
 const lock = await Bun.file(resolve(import.meta.dir, "../brand.lock.json")).json();
@@ -31,6 +31,7 @@ try {
   const artifactRoot = resolve(import.meta.dir, "../.home-check");
   await mkdir(artifactRoot, { recursive: true });
   const context = await localContext(browser, base);
+  await context.addInitScript(enableDataSaver);
   await context.route("**/api/**", route => route.fulfill({ status: 204 }));
   const page = await context.newPage();
   const errors: string[] = [];

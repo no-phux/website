@@ -8,6 +8,12 @@ export async function localContext(browser: Browser, base: string, options?: Bro
   return context;
 }
 
+/** Use the product's static mascot for cases that don't test 3D rendering. */
+export function enableDataSaver() {
+  const connection = (navigator as Navigator & { connection?: object }).connection;
+  if (connection) Object.defineProperty(connection, "saveData", { value: true });
+}
+
 /** The screenshots are for human inspection; assertions don't consume them. */
 export async function capture(target: Page | Locator, path: string, options?: { fullPage?: boolean }) {
   if (process.env.CI === "true" && process.env.PHUX_CAPTURE_SCREENSHOTS !== "1") return;
