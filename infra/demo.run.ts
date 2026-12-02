@@ -73,7 +73,7 @@ export default Alchemy.Stack(
       // Pinned by id: the deploy token has Workers Routes Edit on phux.sh, not
       // Zone Read for a by-name lookup.
       routes: [
-        { pattern: "phux.sh/auth/*", zoneId: "efe8d7a4ec74ca0561c8915a77714f93" },
+        { pattern: "phux.sh/auth/*", zoneId: "072a8c61cafa4d5184eedd2bc74d792c" },
       ],
       workersDev: false,
       // Cost containment: keep the interactive demo, not persisted invocation logs.

@@ -7,7 +7,7 @@
 import * as Cloudflare from "alchemy/Cloudflare";
 import * as Effect from "effect/Effect";
 
-export const PHUX_ACCOUNT_ID = "c3f165d818338f3e550df0e69c818e45";
+export const PHUX_ACCOUNT_ID = "15929c551fa5ba6123f27d1ded046301";
 
 export const requirePhuxAccount = Effect.gen(function* () {
   const { accountId } = yield* yield* Cloudflare.CloudflareEnvironment;
