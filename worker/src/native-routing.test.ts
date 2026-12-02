@@ -113,7 +113,8 @@ describe("native container configuration", () => {
     ).text();
     expect(config).toContain('SESSION: Cloudflare.DurableObject("SESSION", { className: "SessionDO" })');
     expect(config).toContain('className: "RateLimitDO"');
-    expect(config).toContain('PHUX_SESSION: Cloudflare.Container("PHUX_SESSION", {');
+    expect(config).toContain('PHUX_SESSION: image ? Cloudflare.Container("PHUX_SESSION", {');
+    expect(config).toContain('Cloudflare.DurableObject("PHUX_SESSION", { className: "PhuxSessionContainer" })');
     // The application Wrangler created, adopted by name rather than duplicated.
     expect(config).toContain('name: "phux-demo-phuxsessioncontainer"');
     expect(config).toContain('className: "PhuxSessionContainer"');
@@ -121,7 +122,7 @@ describe("native container configuration", () => {
     expect(config).toContain("maxInstances: 30");
     expect(config).toContain('NATIVE_HARD_MAX_MS: "300000"');
     expect(config).toContain('NATIVE_CONCURRENCY_CAP: "25"');
-    expect(config).toContain("NATIVE_ENABLED: nativeEnabled()");
+    expect(config).toContain("NATIVE_ENABLED: enabled");
     // Parked: an unset value is off, so an ordinary deploy cannot re-enable native.
     expect(config).toContain('if (value === undefined || value === "") return "false";');
     expect(config).toContain('NATIVE_STARTUP_TIMEOUT_MS: "8000"');
@@ -142,50 +143,6 @@ describe("native container configuration", () => {
     expect(dockerfile).toContain("LIBGHOSTTY_VT_SYS_CPU=baseline");
     expect(dockerfile).toContain("bun-linux-x64-baseline");
     expect(dockerfile).not.toContain("setpriv --reuid");
-  });
-
-  test("pins installed phux --version to the workspace release", async () => {
-    const { phuxRoot } = await import("../../scripts/phux-root.ts");
-    const { join } = await import("node:path");
-    const { fileURLToPath } = await import("node:url");
-    const phux = phuxRoot(fileURLToPath(new URL("../..", import.meta.url)));
-    const dockerfile = await Bun.file(
-      new URL("../Dockerfile", import.meta.url),
-    ).text();
-    const cargo = await Bun.file(join(phux, "Cargo.toml")).text();
-    const zigPins = await Bun.file(join(phux, ".config/zig-toolchain.json")).json() as {
-      version: string;
-      archives: { "x86_64-linux": { sha256: string } };
-    };
-    const version = cargo.match(
-      /\[workspace\.package\][\s\S]*?^version = "([^"]+)"/m,
-    )?.[1];
-    const libghosttyRev = cargo.match(
-      /libghostty-rs\.git", rev = "([0-9a-f]{40})"/,
-    )?.[1];
-    const phuxRevision = dockerfile.match(
-      /^ARG PHUX_REVISION=([0-9a-f]{40})$/m,
-    )?.[1];
-
-    expect(version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(dockerfile).toContain(`ARG PHUX_VERSION=${version}`);
-    expect(dockerfile).toContain(
-      'test "$(/usr/local/bin/phux --version)" = "phux $PHUX_VERSION"',
-    );
-    expect(phuxRevision).toMatch(/^[0-9a-f]{40}$/);
-    expect(dockerfile).toContain(
-      `https://github.com/no-phux/phux/archive/${phuxRevision}.tar.gz`,
-    );
-    expect(libghosttyRev).toMatch(/^[0-9a-f]{40}$/);
-    expect(dockerfile).toContain(`ARG LIBGHOSTTY_REVISION=${libghosttyRev}`);
-    expect(dockerfile).toContain(
-      `https://github.com/phall1/libghostty-rs/archive/${libghosttyRev}.tar.gz`,
-    );
-    expect(dockerfile).toContain(`ARG ZIG_VERSION=${zigPins.version}`);
-    expect(dockerfile).toContain(
-      `zig-x86_64-linux-${zigPins.version}.tar.xz`,
-    );
-    expect(dockerfile).toContain(zigPins.archives["x86_64-linux"].sha256);
   });
 
   test("provides a shell toolchain without restoring package management", async () => {

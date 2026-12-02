@@ -43,6 +43,16 @@ export const nativeEnabled = (value = process.env.PHUX_NATIVE_ENABLED) => {
   return value;
 };
 
+export function nativeImage(accountId: string, enabled: string, image = process.env.PHUX_NATIVE_IMAGE) {
+  if (!image && enabled === "false") return undefined;
+  // Accept only this account's immutable image. Alchemy uses it directly.
+  const prefix = `registry.cloudflare.com/${accountId}/phux-demo-phuxsessioncontainer@sha256:`;
+  if (!image?.startsWith(prefix) || !/^[0-9a-f]{64}$/.test(image.slice(prefix.length))) {
+    throw new Error("Set PHUX_NATIVE_IMAGE to the published digest, or use the native-control workflow.");
+  }
+  return image;
+}
+
 export default Alchemy.Stack(
   "phux-demo",
   { providers: Cloudflare.providers(), state: State.localState() },
@@ -56,6 +66,9 @@ export default Alchemy.Stack(
       );
     }
     yield* requirePhuxAccount;
+    const { accountId } = yield* yield* Cloudflare.CloudflareEnvironment;
+    const enabled = nativeEnabled();
+    const image = nativeImage(accountId, enabled);
 
     const demo = yield* Cloudflare.Worker("Demo", {
       name: "phux-demo",
@@ -92,19 +105,16 @@ export default Alchemy.Stack(
         RATE_LIMIT: Cloudflare.DurableObject("RATE_LIMIT", {
           className: "RateLimitDO",
         }),
-        // Native shells: one container per visitor behind PhuxSessionContainer.
-        // `name` is the application Wrangler created, so it is adopted, not
-        // duplicated. PHUX_VERSION in the Dockerfile is kept current by the
-        // release sync.
-        PHUX_SESSION: Cloudflare.Container("PHUX_SESSION", {
+        // Keep the class and namespace stable even on a fresh edge-only deploy.
+        PHUX_SESSION: image ? Cloudflare.Container("PHUX_SESSION", {
           name: "phux-demo-phuxsessioncontainer",
           className: "PhuxSessionContainer",
-          context: "../worker",
+          image,
           instanceType: "lite",
           maxInstances: 30,
           // Replace running shells in steps on image changes, as Wrangler did.
           rollout: { strategy: "rolling", stepPercentage: 25 },
-        }),
+        }) : Cloudflare.DurableObject("PHUX_SESSION", { className: "PhuxSessionContainer" }),
 
         // ── Vars ────────────────────────────────────────────────────────────
         // Non-secret tuning knobs. Secrets (SESSION_TOKEN_SECRET,
@@ -114,7 +124,7 @@ export default Alchemy.Stack(
         IDLE_KILL_MS: "120000", // 2 min of no input → close
         HARD_MAX_MS: "600000", // 10 min wall-clock cap → close
         NATIVE_HARD_MAX_MS: "300000", // native shell wall-clock cap: 5 min
-        NATIVE_ENABLED: nativeEnabled(), // parked; repo var PHUX_NATIVE_ENABLED=true re-enables
+        NATIVE_ENABLED: enabled, // parked; repo var PHUX_NATIVE_ENABLED=true re-enables
         NATIVE_CONCURRENCY_CAP: "25", // soft cap; platform hard max remains 30
         NATIVE_PER_IP_CAP: "1", // active native shell per source IP
         NATIVE_RATE_LIMIT_PER_MIN: "2", // native launches per IP per minute

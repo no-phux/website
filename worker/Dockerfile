@@ -1,17 +1,5 @@
 # syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
-FROM --platform=linux/amd64 rust:1.99.0-bookworm@sha256:59037199c44290f2befcdd58dcc540164763fc296950255aaefeef096a1866b0 AS phux-build
-
-# PHUX_VERSION must match workspace.package.version. The image RUN below
-# asserts `phux --version`, and `just toolchain-check` rejects a stale pin.
-# release-please extra-files rewrites the annotated version literals; its
-# sync job refreshes the immutable source/lock pins with site_source_pin.py.
-# x-release-please-start-version
-ARG PHUX_VERSION=0.78.1
-# x-release-please-end
-ARG PHUX_REVISION=f65dcd5a6141c5f7bf1e5d6b994c09d0d98a0587
-ARG PHUX_SOURCE_SHA256=a2fa5f09fc45931ad501ef32e76d71bdfb4838412d9faa2764057ee95ee51d43
-ARG PHUX_LOCK_SHA256=c198de3fee4c69deecfbb43e1d42def66b6fc8b30517c21811baa3fefc0dc0a5
-ARG PHUX_PATCHED_LOCK_SHA256=e3902171fd0022bd1aa13549bb15453c4e63d8f663a3b71bb02eff58139e2342
+FROM --platform=linux/amd64 rust:1.99.0-bookworm@sha256:59037199c44290f2befcdd58dcc540164763fc296950255aaefeef096a1866b0 AS toolchain
 ARG ZIG_VERSION=0.16.0
 ARG ZIG_SOURCE_SHA256=70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00
 ARG LIBGHOSTTY_REVISION=863c06f79bbe6341f971067cbeeee786dcc57a8f
@@ -19,42 +7,56 @@ ARG LIBGHOSTTY_SOURCE_SHA256=9f28838ef45aa710568a94ef61c0211af61df230c1e0038d88e
 ARG GHOSTTY_REVISION=ff896fea333f954c8ba1f8932a4871aaf927a5e9
 ARG GHOSTTY_SOURCE_SHA256=5aa5167344978edd1c91e8a36d100ae33872793ccb81d48dfec77f66aa9fd013
 
-ADD --checksum=sha256:a2fa5f09fc45931ad501ef32e76d71bdfb4838412d9faa2764057ee95ee51d43 \
-    https://github.com/no-phux/phux/archive/f65dcd5a6141c5f7bf1e5d6b994c09d0d98a0587.tar.gz /tmp/phux.tar.gz
 ADD --checksum=sha256:70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00 \
     https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz /tmp/zig.tar.xz
 ADD --checksum=sha256:9f28838ef45aa710568a94ef61c0211af61df230c1e0038d88e16b4d907681a6 \
     https://github.com/phall1/libghostty-rs/archive/863c06f79bbe6341f971067cbeeee786dcc57a8f.tar.gz /tmp/libghostty.tar.gz
 ADD --checksum=sha256:5aa5167344978edd1c91e8a36d100ae33872793ccb81d48dfec77f66aa9fd013 \
     https://github.com/phall1/ghostty/archive/ff896fea333f954c8ba1f8932a4871aaf927a5e9.tar.gz /tmp/ghostty.tar.gz
-# x-release-please-start-version
-RUN test "$PHUX_VERSION" = "0.78.1"
-# x-release-please-end
-RUN test "$PHUX_REVISION" = "f65dcd5a6141c5f7bf1e5d6b994c09d0d98a0587" \
-    && test "$PHUX_SOURCE_SHA256" = "a2fa5f09fc45931ad501ef32e76d71bdfb4838412d9faa2764057ee95ee51d43" \
-    && test "$ZIG_VERSION" = "0.16.0" \
+RUN test "$ZIG_VERSION" = "0.16.0" \
     && test "$ZIG_SOURCE_SHA256" = "70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00" \
     && test "$LIBGHOSTTY_REVISION" = "863c06f79bbe6341f971067cbeeee786dcc57a8f" \
     && test "$LIBGHOSTTY_SOURCE_SHA256" = "9f28838ef45aa710568a94ef61c0211af61df230c1e0038d88e16b4d907681a6" \
     && test "$GHOSTTY_REVISION" = "ff896fea333f954c8ba1f8932a4871aaf927a5e9" \
     && test "$GHOSTTY_SOURCE_SHA256" = "5aa5167344978edd1c91e8a36d100ae33872793ccb81d48dfec77f66aa9fd013" \
-    && mkdir /src /opt/zig /libghostty /ghostty \
-    && tar --extract --gzip --file /tmp/phux.tar.gz --directory /src --strip-components=1 \
+    && mkdir /opt/zig /libghostty /ghostty \
     && tar --extract --xz --file /tmp/zig.tar.xz --directory /opt/zig --strip-components=1 \
     && tar --extract --gzip --file /tmp/libghostty.tar.gz --directory /libghostty --strip-components=1 \
-    && tar --extract --gzip --file /tmp/ghostty.tar.gz --directory /ghostty --strip-components=1 \
-    && echo "$PHUX_LOCK_SHA256  /src/Cargo.lock" | sha256sum --check --strict
-WORKDIR /src
+    && tar --extract --gzip --file /tmp/ghostty.tar.gz --directory /ghostty --strip-components=1
 ENV PATH=/opt/zig:$PATH
 ENV GHOSTTY_SOURCE_DIR=/ghostty
 ENV LIBGHOSTTY_VT_SYS_CPU=baseline
+
+FROM toolchain AS phux-build
+
+# Update release pins without invalidating the Zig and Ghostty toolchain.
+# x-release-please-start-version
+ARG PHUX_VERSION=0.78.1
+# x-release-please-end
+ARG PHUX_REVISION=f65dcd5a6141c5f7bf1e5d6b994c09d0d98a0587
+ARG PHUX_SOURCE_SHA256=a2fa5f09fc45931ad501ef32e76d71bdfb4838412d9faa2764057ee95ee51d43
+ARG PHUX_LOCK_SHA256=c198de3fee4c69deecfbb43e1d42def66b6fc8b30517c21811baa3fefc0dc0a5
+ARG PHUX_PATCHED_LOCK_SHA256=e3902171fd0022bd1aa13549bb15453c4e63d8f663a3b71bb02eff58139e2342
+
+ADD --checksum=sha256:a2fa5f09fc45931ad501ef32e76d71bdfb4838412d9faa2764057ee95ee51d43 \
+    https://github.com/no-phux/phux/archive/f65dcd5a6141c5f7bf1e5d6b994c09d0d98a0587.tar.gz /tmp/phux.tar.gz
+# x-release-please-start-version
+RUN test "$PHUX_VERSION" = "0.78.1"
+# x-release-please-end
+WORKDIR /src
+RUN test "$PHUX_REVISION" = "f65dcd5a6141c5f7bf1e5d6b994c09d0d98a0587" \
+    && test "$PHUX_SOURCE_SHA256" = "a2fa5f09fc45931ad501ef32e76d71bdfb4838412d9faa2764057ee95ee51d43" \
+    && tar --extract --gzip --file /tmp/phux.tar.gz --strip-components=1 \
+    && echo "$PHUX_LOCK_SHA256  /src/Cargo.lock" | sha256sum --check --strict
 RUN cargo \
       --config 'patch."https://github.com/phall1/libghostty-rs.git".libghostty-vt.path="/libghostty/crates/libghostty-vt"' \
       metadata --format-version 1 >/dev/null \
     && echo "$PHUX_PATCHED_LOCK_SHA256  Cargo.lock" | sha256sum --check --strict
-RUN RUSTFLAGS="-C target-cpu=x86-64" cargo \
+RUN --mount=type=cache,target=/src/target,id=phux-target-${PHUX_REVISION}-${PHUX_PATCHED_LOCK_SHA256},sharing=locked \
+    RUSTFLAGS="-C target-cpu=x86-64" cargo \
       --config 'patch."https://github.com/phall1/libghostty-rs.git".libghostty-vt.path="/libghostty/crates/libghostty-vt"' \
-      build --locked --release --bin phux
+      build --locked --release --bin phux \
+    && cp target/release/phux /tmp/phux
 
 FROM --platform=linux/amd64 oven/bun:1.4.2@sha256:9114c058aeae42162ee16dd5084b95fe9473970bb6bcb5b232ab1630f0546895 AS phui-build
 
@@ -106,11 +108,17 @@ RUN apt-get update \
     && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
     && groupadd --gid 10001 guest \
     && useradd --uid 10001 --gid 10001 --home-dir /home/guest --shell /bin/bash guest \
-    && mkdir -p /home/guest /opt/internal /usr/local/libexec \
-    && chown 10001:10001 /home/guest
+    && mkdir -p /home/guest /opt/internal /usr/local/libexec /etc/phux \
+    && chown 10001:10001 /home/guest \
+    && cp /usr/bin/socat /opt/internal/socat \
+    && chown 10001:10001 /opt/internal/socat \
+    && chmod 0500 /opt/internal/socat \
+    && chmod 0755 /etc/phux \
+    && rm -f /usr/bin/socat /usr/bin/nc /usr/bin/netcat /usr/bin/wget /usr/bin/setpriv \
+    && rm -rf /usr/share/doc /usr/share/man /usr/share/info
 
-COPY --from=phux-build --chmod=0755 /src/target/release/phux /usr/local/bin/phux
-COPY --from=phui-build --chmod=0755 /tmp/phui /usr/local/libexec/phui.real
+COPY --link --from=phux-build --chmod=0755 /tmp/phux /usr/local/bin/phux
+COPY --link --from=phui-build --chmod=0755 /tmp/phui /usr/local/libexec/phui.real
 COPY --chmod=0755 container/entrypoint.sh /usr/local/libexec/entrypoint
 COPY --chmod=0755 container/health.sh /usr/local/libexec/health
 COPY --chmod=0755 container/phux-shell /usr/local/bin/phux-shell
@@ -121,13 +129,7 @@ COPY --chmod=0644 container/profile /etc/profile
 # x-release-please-start-version
 ARG PHUX_VERSION=0.78.1
 # x-release-please-end
-RUN test "$(/usr/local/bin/phux --version)" = "phux $PHUX_VERSION" \
-    && cp /usr/bin/socat /opt/internal/socat \
-    && chown 10001:10001 /opt/internal/socat \
-    && chmod 0500 /opt/internal/socat \
-    && chmod 0755 /etc/phux \
-    && rm -f /usr/bin/socat /usr/bin/nc /usr/bin/netcat /usr/bin/wget /usr/bin/setpriv \
-    && rm -rf /usr/share/doc /usr/share/man /usr/share/info
+RUN test "$(/usr/local/bin/phux --version)" = "phux $PHUX_VERSION"
 
 EXPOSE 8080 8082
 USER 10001:10001

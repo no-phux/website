@@ -12,6 +12,7 @@ import { verifyDeviceInstalls, verifyLinuxRune } from "./home-platform-checks";
 import { installTab, verifyInstallDock } from "./home-dock-checks";
 import { platformVisitors } from "./home-platform-fixtures";
 import { homeServer } from "./home-server";
+import { capture, localContext } from "./acceptance-browser";
 import { verifyEmailFallback } from "./home-email-fallback-checks";
 import { verifyClientComparison, verifyHomeAuthReturn, verifyHostedShell, verifyTouchComparison, verifyWorkspaceInstallCopy, verifyWorkspaceResize } from "./home-interaction-checks";
 
@@ -22,7 +23,7 @@ const base = `http://127.0.0.1:${server.port}`;
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   await mkdir(artifacts, { recursive: true });
-  const context = await browser.newContext({ userAgent: platformVisitors.mac.userAgent, viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], hasTouch: true });
+  const context = await localContext(browser, base, { userAgent: platformVisitors.mac.userAgent, viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], hasTouch: true });
   await context.addInitScript(() => Object.defineProperty(navigator, "maxTouchPoints", { get: () => 0 }));
   // Offline acceptance: never allocate production demo sessions or use real identity.
   await context.routeWebSocket(/wss?:\/\//, socket => socket.close());
@@ -53,8 +54,8 @@ try {
   await verifyFox(page);
   await verifyClientComparison(page, artifacts);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `${artifacts}/home-desktop.png` });
-  await page.screenshot({ path: `${artifacts}/home-full.png`, fullPage: true });
+  await capture(page, `${artifacts}/home-desktop.png`);
+  await capture(page, `${artifacts}/home-full.png`, { fullPage: true });
   assert.equal(await page.locator("#how-it-works").count(), 0, "no homepage explainer");
   assert.equal(await page.locator(".hero-headline, .live-invitation, .features").count(), 0, "the landing carries no slogan block");
   await page.locator(".install-options > summary").click();
@@ -122,10 +123,10 @@ try {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no overflow with ${name} at ${width}px`);
     }
     assert.ok(await page.locator("#install-cli-copy mark").evaluate((mark) => mark.scrollWidth <= mark.parentElement!.clientWidth + 1), `full install command readable at ${width}px`);
-    assert.ok(await page.locator("#beta-note").isHidden(), "changing install targets hides the unrelated signup feedback");
+    await page.locator("#beta-note").waitFor({ state: "hidden" });
     await page.locator(".install-options > summary").click();
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.screenshot({ path: `${artifacts}/home-${width}.png` });
+    await capture(page, `${artifacts}/home-${width}.png`);
   }
   await page.getByRole("link", { name: "Open demo", exact: true }).click();
   await page.locator("dialog[open]").waitFor();
@@ -193,7 +194,7 @@ try {
   await verifyLinuxRune(browser, base, artifacts);
   await verifyEmailFallback(browser, base);
   await verifyStaticHome(browser, base);
-  console.log(`PASS home: real workspace captures, pointer/touch/keyboard reveal and enlargement, first-fold install, optional walkthrough, lazy workspace lifecycle, install/copy/beta, tour chapters/pause/focus, glass shell auth/failure recovery, mobile/tablet/desktop, reduced motion, no-JS, idle resource budget. Screenshots: ${artifacts}`);
+  console.log("PASS home: workspace previews, pointer/touch/keyboard, install and beta, tour playback, lazy workspace, shell, responsive layouts, reduced motion, no-JS, idle budget.");
 } finally {
   await browser.close();
   server.stop(true);

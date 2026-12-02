@@ -1,6 +1,7 @@
 /** Focused browser checks shared by the homepage acceptance entry point. */
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
+import { capture } from "./acceptance-browser";
 
 export async function verifyClientComparison(page: Page, artifacts: string) {
   const images = page.locator("[data-product-image] img");
@@ -43,10 +44,10 @@ export async function verifyClientComparison(page: Page, artifacts: string) {
   assert.ok(Number(await slider.inputValue()) < 90, "the off-center handle remains draggable");
   await slider.fill("100");
   assert.equal(await page.locator(".client-tui").getAttribute("inert"), "", "a covered capture cannot receive keyboard focus");
-  await page.locator(".comparison-stage").screenshot({ path: `${artifacts}/reveal-desktop.png` });
+  await capture(page.locator(".comparison-stage"), `${artifacts}/reveal-desktop.png`);
   await verifyScreenshotEnlargement(page, "Desktop");
   await slider.fill("0");
-  await page.locator(".comparison-stage").screenshot({ path: `${artifacts}/reveal-tui.png` });
+  await capture(page.locator(".comparison-stage"), `${artifacts}/reveal-tui.png`);
   await verifyScreenshotEnlargement(page, "TUI");
   await slider.fill("50");
   await slider.evaluate(node => node.blur());
@@ -55,7 +56,7 @@ export async function verifyClientComparison(page: Page, artifacts: string) {
 export async function verifyTouchComparison(page: Page, base: string, artifacts: string) {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base);
-  await page.screenshot({ path: `${artifacts}/home-mobile.png` });
+  await capture(page, `${artifacts}/home-mobile.png`);
   const slider = page.getByRole("slider", { name: "Reveal desktop client" });
   const box = (await slider.boundingBox())!;
   const cdp = await page.context().newCDPSession(page);
@@ -102,7 +103,7 @@ export async function verifyHostedShell(page: Page, base: string, artifacts: str
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `standalone shell fits at ${width}px`);
-    await page.screenshot({ path: `${artifacts}/shell-${width}.png` });
+    await capture(page, `${artifacts}/shell-${width}.png`);
   }
   await page.getByRole("button", { name: "Use instant edge shell", exact: true }).click();
   await page.getByRole("button", { name: "Return to controls", exact: true }).click();

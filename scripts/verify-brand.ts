@@ -6,6 +6,7 @@ import { mkdir } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import { chromium } from "playwright-core";
 import { monoWordmarkUrl } from "../src/lib/brand";
+import { capture, localContext } from "./acceptance-browser";
 
 const root = resolve(import.meta.dir, "../dist");
 const lock = await Bun.file(resolve(import.meta.dir, "../brand.lock.json")).json();
@@ -29,14 +30,14 @@ const browser = await chromium.launch({
 try {
   const artifactRoot = resolve(import.meta.dir, "../.home-check");
   await mkdir(artifactRoot, { recursive: true });
-  const context = await browser.newContext();
+  const context = await localContext(browser, base);
   await context.route("**/api/**", route => route.fulfill({ status: 204 }));
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto(`${base}/brand`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/brand`);
     await page.getByRole("heading", { name: "Made for PHUX." }).waitFor();
     assert.equal(await page.locator("footer a[href='/brand']").count(), 1);
     const images = await page.locator("article img").evaluateAll(elements =>
@@ -44,7 +45,7 @@ try {
     );
     assert.ok(images, "all brand previews load");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no horizontal overflow");
-    await page.screenshot({ path: resolve(artifactRoot, `brand-${width}.png`), fullPage: true });
+    await capture(page, resolve(artifactRoot, `brand-${width}.png`), { fullPage: true });
   }
   const download = page.getByRole("link", { name: `Download PHUX brand ${lock.version}` });
   const href = await download.getAttribute("href");
@@ -69,7 +70,7 @@ try {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const route of ["/", "/overview", "/embed", "/concepts/vgpu", "/concepts/vgpu?variant=machine", "/concepts/vgpu?variant=observatory", "/concepts/vgpu?variant=combo"]) {
-      await page.goto(`${base}${route}`, { waitUntil: "networkidle" });
+      await page.goto(`${base}${route}`);
       const logo = page.locator(".phux-wordmark:visible").first();
       await logo.waitFor();
       const bounds = await logo.boundingBox();
@@ -84,10 +85,10 @@ try {
         assert.ok(await mark.evaluate(element => getComputedStyle(element).backgroundColor === getComputedStyle(element).color), `${route}: artwork follows surrounding ink`);
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${route}: no horizontal overflow`);
-      await page.screenshot({ path: resolve(artifactRoot, `wordmark-${route.replace(/\W/g, "") || "home"}-${width}.png`) });
+      await capture(page, resolve(artifactRoot, `wordmark-${route.replace(/\W/g, "") || "home"}-${width}.png`));
       if (route === "/overview") {
         await page.evaluate(() => document.documentElement.classList.add("dark"));
-        await page.screenshot({ path: resolve(artifactRoot, `wordmark-overview-dark-${width}.png`) });
+        await capture(page, resolve(artifactRoot, `wordmark-overview-dark-${width}.png`));
         await page.emulateMedia({ forcedColors: "active" });
         assert.ok(await logo.evaluate(element => getComputedStyle(element).maskImage !== "none"), "forced-colors keeps canonical glyphs");
         await page.emulateMedia({ forcedColors: "none" });
@@ -103,9 +104,9 @@ try {
     <section style="padding:24px;background:#e7e2da;color:#090a0c">Light surface<br>
       <img alt="PHUX dark SVG" src="${base}/brand/images/wordmark-dark.svg?v=${lock.version}" width="272" height="112">
       <img alt="PHUX dark PNG" src="${base}/brand/images/wordmark-dark-512.png?v=${lock.version}" width="272" height="112">
-    </section></main>`, { waitUntil: "networkidle" });
+  </section></main>`);
   assert.ok(await page.locator("img").evaluateAll(elements => elements.every(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)), "external embed SVG and PNG variants load");
-  await page.screenshot({ path: resolve(artifactRoot, "wordmark-embeds.png") });
+  await capture(page, resolve(artifactRoot, "wordmark-embeds.png"));
   assert.deepEqual(errors, []);
   await context.close();
   console.log(`PASS brand kit: responsive previews, keyboard disclosure, retained release, and SHA-256 ${checksum}`);

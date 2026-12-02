@@ -1,8 +1,17 @@
 name: brand-check
 on:
   pull_request:
+    paths: &brand_paths
+      - "brand.*"
+      - "phux-design.lock.json"
+      - "public/brand/**"
+      - "scripts/brand.py"
+      - "scripts/phux-design.py"
+      - "scripts/check-brand-kit.py"
+      - ".github/workflows/brand-check.yml"
   push:
     branches: [main]
+    paths: *brand_paths
 permissions:
   contents: read
 jobs:

@@ -1,7 +1,7 @@
 name: ci
 
-# Pull-request and main checks for the site. Deploys stay in site-deploy.yml
-# and site-deploy-worker.yml. Docs and installers are read from no-phux/phux.
+# Source-level checks. site-deploy.yml builds and verifies the publishable site
+# on PRs and main, with the exact documentation revision it will serve.
 
 on:
   pull_request:
@@ -21,8 +21,6 @@ jobs:
     timeout-minutes: 20
     env:
       PHUX_ROOT: ${{ github.workspace }}/phux
-      # Browser acceptance intercepts WebSockets; never allocate a public session.
-      PUBLIC_PHUX_DEMO_WS: wss://demo.invalid/session
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,25 +63,4 @@ jobs:
         run: python3 scripts/ci/test_site_source_pin.py
 
       - name: Test
-        run: bun run test
-
-      # Native-image tests above intentionally use their immutable source pin.
-      # Documentation is a separate product: validate current phux main.
-      - name: Check out current documentation source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: no-phux/phux
-          ref: main
-          path: phux
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Build and verify current documentation
-        run: |
-          bun run build
-          bun run check
-          bun run check:links
-          bun run verify:brand
-          bun run verify:docs
-          bun run verify:home
-          bun run verify:live-layout
+        run: bun run --parallel test worker:check

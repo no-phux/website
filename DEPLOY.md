@@ -193,11 +193,12 @@ the broken one.
 ## 2. The backend → Worker + Durable Objects
 
 `site-deploy-worker.yml` deploys it on relevant worker, package, lockfile, and smoke
-script changes. The committed **phux-edge** WASM still needs no Rust build. With
-the container binding,
-Alchemy also needs a working Docker daemon to build and upload the linux/amd64
-image to the existing `phux-demo-phuxsessioncontainer` application. Do not deploy native configuration until the Cloudflare account is on
-Workers Paid and Containers is enabled.
+script changes. The committed **phux-edge** WASM needs no Rust build. When
+native is parked, deployment preserves any existing container image and
+skips Docker. When enabled, CI looks up an image keyed by the Dockerfile and
+container files. A miss builds the linux/amd64 image with a shared BuildKit
+layer cache and publishes it to Cloudflare. Alchemy consumes the published
+digest directly. Native requires Workers Paid and Containers.
 
 The shell that runs in the DO is `phux-edge` (`edge/`, Rust→WASM). Rebuild it
 when that crate changes:
@@ -210,19 +211,8 @@ bun run build:edge        # needs rust 1.99 + wasm-pack (phux nix devshell), →
 
 ## Push-to-deploy (GitHub Actions)
 
-Site workflows live in this repo (`.github/workflows/site-*.yml`). Docs and
-installers live in no-phux/phux. A push there that changes them dispatches
-`phux-content` at this repo, which checks phux out and rebuilds.
-
-- **`site-deploy.yml`** → site (Workers static assets on phux.sh) on every push
-  to this repo, on `phux-content`, and on the Monday cron. Manual dispatch is
-  available.
-- **`site-deploy-worker.yml`** → validates, records the prior version, deploys, then
-  exercises native and same-IP edge fallback.
-- **`site-native-monitor.yml`** → six-hour exact-wire native synthetic; manual dispatch
-  can run an on-demand probe or exercise graceful fallback.
-- **`site-native-control.yml`** → private `workflow_dispatch` kill-switch deployment.
-- **`site-rollback-worker.yml`** → private version-ID rollback.
+See [the production workflows](infra/README.md#production-workflows) for
+site publication, content dispatches, demo image builds, and rollback.
 
 ### One-time setup
 

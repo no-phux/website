@@ -11,6 +11,7 @@ import { AGENT_START, OVERVIEW } from "../src/lib/site";
 import { SITE_PAGE_CATALOG } from "./site-pages";
 import { asset, root, sitemapFiles, verifyCrawlMetadata, verifyDiscovery } from "./verify-docs-published";
 import { verifyReaderHydration } from "./verify-docs-hydration";
+import { capture, localContext } from "./acceptance-browser";
 
 const useWebKit = process.argv.includes("--webkit");
 const artifacts = resolve(import.meta.dir, "../.docs-check", useWebKit ? "webkit" : "chrome");
@@ -210,7 +211,7 @@ const browser = useWebKit
   : await chromium.launch({ channel: "chrome", headless: true });
 try {
   await mkdir(artifacts, { recursive: true });
-  const context = await browser.newContext(useWebKit ? {} : { permissions: ["clipboard-read", "clipboard-write"] });
+  const context = await localContext(browser, base, useWebKit ? {} : { permissions: ["clipboard-read", "clipboard-write"] });
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -237,14 +238,15 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no overflow at ${width}px`);
     assert.equal(await page.locator(".docs-overview").count(), 1, "one hydrated overview");
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight < 6000), `bounded page height at ${width}px`);
-    await page.screenshot({ path: `${artifacts}/overview-${width}.png`, fullPage: true });
-    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight < 6000), `screenshot does not alter layout at ${width}px`);
+    await capture(page, `${artifacts}/overview-${width}.png`, { fullPage: true });
   }
   await page.setViewportSize({ width: 1280, height: 1000 });
+  const readingTheme = page.getByRole("combobox", { name: "Reading theme" });
   for (const theme of ["light", "dark"]) {
-    await page.getByRole("combobox", { name: "Reading theme" }).selectOption(theme);
+    await readingTheme.selectOption(theme);
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.screenshot({ path: `${artifacts}/overview-${theme}.png`, fullPage: true });
+    assert.equal(await readingTheme.inputValue(), theme);
+    await capture(page, `${artifacts}/overview-${theme}.png`, { fullPage: true });
   }
   for (const slug of ["embedding"]) {
     await page.goto(`${base}/clients`);
@@ -268,7 +270,7 @@ try {
   assert.deepEqual(errors, [], "no browser exceptions");
   await context.close();
 
-  const staticContext = await browser.newContext({ javaScriptEnabled: false });
+  const staticContext = await localContext(browser, base, { javaScriptEnabled: false });
   const staticPage = await staticContext.newPage();
   await staticPage.goto(`${base}/overview`);
   assert.equal(await staticPage.getByRole("heading", { name: "Try it", exact: true }).count(), 1);

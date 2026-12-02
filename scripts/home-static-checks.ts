@@ -1,11 +1,12 @@
 /** Reduced-motion and script-free homepage acceptance. */
 import assert from "node:assert/strict";
+import { localContext } from "./acceptance-browser";
 import type { Browser } from "playwright-core";
 import { HOME } from "../src/lib/site";
 import { declineAnalytics } from "./home-consent-checks";
 
 export async function verifyStaticHome(browser: Browser, base: string) {
-  const stillContext = await browser.newContext({ reducedMotion: "reduce" });
+  const stillContext = await localContext(browser, base, { reducedMotion: "reduce" });
   const stillPage = await stillContext.newPage();
   const models: string[] = [];
   stillPage.on("request", request => { if (/\/fox\/.*\.glb/.test(request.url())) models.push(request.url()); });
@@ -23,7 +24,7 @@ export async function verifyStaticHome(browser: Browser, base: string) {
   assert.ok(await stillPage.locator(".tour-summary").textContent(), "the illustration has a readable explanation");
   assert.match(await stillPage.locator(".tour-terminal").innerText(), /Finished/, "reduced motion shows the settled chapter");
   await stillContext.close();
-  const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const phoneContext = await localContext(browser, base, { viewport: { width: 390, height: 844 } });
   const phonePage = await phoneContext.newPage();
   const phoneModels: string[] = [];
   phonePage.on("request", request => { if (/\/fox\/.*\.glb/.test(request.url())) phoneModels.push(request.url()); });
@@ -32,7 +33,7 @@ export async function verifyStaticHome(browser: Browser, base: string) {
   assert.ok(await phonePage.locator(".fox-poster").isVisible(), "phones show the still mascot");
   assert.deepEqual(phoneModels, [], "phones never download the 3D fox");
   await phoneContext.close();
-  const staticContext = await browser.newContext({ javaScriptEnabled: false });
+  const staticContext = await localContext(browser, base, { javaScriptEnabled: false });
   const staticPage = await staticContext.newPage();
   await staticPage.goto(base);
   assert.equal(await staticPage.locator(".download-primary [data-device-label]").innerText(), "Choose your platform", "without device detection, never guess Mac");

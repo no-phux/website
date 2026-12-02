@@ -6,6 +6,7 @@ import { extname, resolve } from "node:path";
 import { chromium, type FrameLocator } from "playwright-core";
 import { verifyParentKeyboard } from "./home-keyboard-checks";
 import { declineAnalytics } from "./home-consent-checks";
+import { capture } from "./acceptance-browser";
 
 const root = resolve(import.meta.dir, "../dist");
 const server = Bun.serve({ hostname: "127.0.0.1", port: 0, async fetch(request) {
@@ -70,10 +71,10 @@ try {
     assert.equal(await hero.locator(".live-stage dialog").count(), 0, "the terminal is used in place, never in a dialog");
     if (process.env.HERO_LIVE === "1") await hero.locator('.live-window[data-phase="live"] .live-tile').first().waitFor({ timeout: 45_000 });
     await verifyWorkspaceLayout(hero, width);
-    await hero.locator(".install-hook").screenshot({ path: `${artifacts}install-${baseline ? "before" : "after"}-${width}.png` });
+    await capture(hero.locator(".install-hook"), `${artifacts}install-${baseline ? "before" : "after"}-${width}.png`);
     // Full-page capture scrolls away from the workspace and legitimately disposes
     // this lazy iframe; capture the active viewport rather than changing its lifecycle.
-    await page.screenshot({ path: `${artifacts}hero-${baseline ? "before" : "after"}-${width}.png` });
+    await capture(page, `${artifacts}hero-${baseline ? "before" : "after"}-${width}.png`);
     assert.ok(await hero.getByRole("region", { name: "Install phux", exact: true }).isVisible(), "install controls keep an accessible name without a heading");
     await hero.getByRole("button", { name: "Rune", exact: true }).click();
     assert.equal(await hero.getByRole("link", { name: "Download", exact: true }).getAttribute("href"), "/download/rune", "Rune is a download");
@@ -92,7 +93,7 @@ try {
       const form = node.closest("form")!.getBoundingClientRect();
       return { height: box.height, width: box.width, font: style.fontSize, appearance: style.appearance, formHeight: form.height, overflow: document.documentElement.scrollWidth > innerWidth };
     });
-    await page.screenshot({ path: `${artifacts}iphone-${baseline ? "before" : "after"}-${width}.png` });
+    await capture(page, `${artifacts}iphone-${baseline ? "before" : "after"}-${width}.png`);
     console.log(JSON.stringify({ viewport: width, ...geometry }));
     if (!baseline) {
       assert.equal(geometry.overflow, false, `no frame overflow at ${width}`);
@@ -120,7 +121,7 @@ try {
       await hero.getByRole("button", { name: "Close pane", exact: true }).click();
       await assertCount(hero, before);
       await verifyWorkspaceLayout(hero, width);
-      await page.screenshot({ path: `${artifacts}split-${width}.png` });
+      await capture(page, `${artifacts}split-${width}.png`);
     }
     await context.close();
   }

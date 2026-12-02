@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { localContext } from "./acceptance-browser";
 import type { Browser } from "playwright-core";
 import { platformVisitors } from "./home-platform-fixtures";
 import { declineAnalytics } from "./home-consent-checks";
 
 export async function verifyEmailFallback(browser: Browser, base: string) {
-  const context = await browser.newContext({ userAgent: platformVisitors.android.userAgent, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const context = await localContext(browser, base, { userAgent: platformVisitors.android.userAgent, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await context.routeWebSocket(/wss?:\/\//, socket => socket.close());
   const page = await context.newPage();
   await page.route("**/api/beta", route => route.fulfill({ status: 503, json: { ok: false, error: "Please try again" } }));

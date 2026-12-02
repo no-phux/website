@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import type { Browser, Page } from "playwright-core";
+import { capture, localContext } from "./acceptance-browser";
 import { platformVisitors } from "./home-platform-fixtures";
 import { declineAnalytics } from "./home-consent-checks";
 import { installActions, type InstallPlatform } from "../src/lib/home-platform";
@@ -15,7 +16,7 @@ export async function verifyDeviceInstalls(browser: Browser, base: string, artif
     // Astro production resolves docs links; this test module runs directly in Bun.
     const href = action.href.replace(/^\/installation$/, "https://docs.phux.sh/installation");
     const width = platform === "ipad" ? 768 : 390;
-    const context = await browser.newContext({ userAgent: visitor.userAgent, viewport: { width, height: 844 }, hasTouch: visitor.maxTouchPoints > 0, isMobile: Boolean(action.phone) });
+    const context = await localContext(browser, base, { userAgent: visitor.userAgent, viewport: { width, height: 844 }, hasTouch: visitor.maxTouchPoints > 0, isMobile: Boolean(action.phone), reducedMotion: "reduce" });
     await context.addInitScript(points => Object.defineProperty(navigator, "maxTouchPoints", { get: () => points }), visitor.maxTouchPoints);
     await context.routeWebSocket(/wss?:\/\//, socket => socket.close());
     const page = await context.newPage();
@@ -34,7 +35,7 @@ export async function verifyDeviceInstalls(browser: Browser, base: string, artif
       assert.equal(await page.locator(".download-note").innerText(), action.note);
       assert.equal(await page.locator(".closing-command").isHidden(), Boolean(action.phone) || platform === "windows");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-      await page.screenshot({ path: `${artifacts}/install-${device}.png` });
+      await capture(page, `${artifacts}/install-${device}.png`);
       if (action.phone === "ios") {
         await page.locator(".download-primary").tap();
         await page.waitForURL(new URL("/__testflight_join", base).href);
@@ -82,7 +83,7 @@ const linuxArchCases: ArchCase[] = [
 /** Linux leads with Rune's installer, then the archive its CPU can run. */
 export async function verifyLinuxRune(browser: Browser, base: string, artifacts: string) {
   for (const { name, userAgent, hints, archives } of linuxArchCases) {
-    const context = await browser.newContext({ userAgent, viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+    const context = await localContext(browser, base, { userAgent, viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], reducedMotion: "reduce" });
     await context.addInitScript(value => {
       const data = value ? { getHighEntropyValues: async () => value } : undefined;
       Object.defineProperty(navigator, "userAgentData", { get: () => data });
@@ -106,7 +107,7 @@ export async function verifyLinuxRune(browser: Browser, base: string, artifacts:
       assert.equal(await page.evaluate(() => navigator.clipboard.readText()), RUNE_INSTALL, `${name}: the primary action copies the Rune installer`);
       assert.equal(await page.locator("[data-linux-status]").innerText(), "Install command copied. Paste it into a terminal.");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-      await page.screenshot({ path: `${artifacts}/install-linux-${name}.png` });
+      await capture(page, `${artifacts}/install-linux-${name}.png`);
     } finally {
       await context.close();
     }

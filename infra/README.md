@@ -22,7 +22,7 @@ bun install
 bun run plan          # site:  alchemy plan  --stage prod --profile phux
 bun run deploy        # site:  alchemy deploy --stage prod --profile phux
 bun run plan:demo     # demo (needs Containers read on the token)
-bun run deploy:demo   # demo (needs Docker for the native image)
+bun run deploy:demo   # demo (see image pin below if a native app exists)
 bun run dev:demo      # demo-dev.ts: the demo Worker locally, edge only, :8787
 ```
 
@@ -39,9 +39,28 @@ bun run dev:demo      # demo-dev.ts: the demo Worker locally, edge only, :8787
 - **Durable Objects:** migrations are derived from the `env` binding names.
   Renaming a DO binding or class without Alchemy's `transferredFrom`/rename
   semantics deletes that class's data.
-- **Native kill switch:** `NATIVE_ENABLED` comes from `PHUX_NATIVE_ENABLED`
-  (default `true`); `site-native-control.yml` redeploys with `false`.
+- **Native kill switch:** `PHUX_NATIVE_ENABLED` defaults to `false`. Prefer
+  `site-native-control.yml` for production; it preserves the attached image
+  when parking native and resolves a published image when enabling it.
+  For a local production plan or deploy against an existing container app,
+  set `PHUX_NATIVE_IMAGE` to its current account-scoped registry digest.
 - **Secrets** are put on the Workers with `bunx wrangler secret put NAME
   --name phux-site` / `--name phux-demo` and are kept across deploys
   (`../DEPLOY.md`).
 - Only stage `prod` exists. Never `alchemy destroy`.
+
+## Production workflows
+
+Docs and installers live in `no-phux/phux`. A relevant change there sends
+`phux-content`, which checks out that source revision to build the site.
+
+- `site-deploy.yml` builds and checks the same assets on PRs and on production
+  runs (main pushes, content dispatches, the Monday cron, or manual dispatch).
+  Only main publishes. Browser checks run in parallel against the build.
+  Screenshots are captured locally or when `PHUX_CAPTURE_SCREENSHOTS=1`.
+- `site-deploy-worker.yml` validates and deploys the demo, then smokes the edge
+  shell and pairing. If native is enabled, it also checks native and fallback.
+- `site-native-monitor.yml` runs the wire and pairing probes every six hours,
+  with a manual option to exercise native fallback.
+- `site-native-control.yml` parks or enables native sessions on demand.
+- `site-rollback-worker.yml` rolls back to an existing Worker version by ID.
