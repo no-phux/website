@@ -105,6 +105,10 @@ export interface FoxScene { look(x: number, y: number): void; stop(): void }
 
 /** Load the model into `canvas` and play the entrance. Rejects if WebGL or the model fails. */
 export async function startFox(canvas: HTMLCanvasElement, model: string): Promise<FoxScene> {
+  // The model is the long pole: fetch it while the renderer and lights are built.
+  const loading = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(model);
+  // If WebGL fails below, nothing awaits the model: keep its rejection handled.
+  loading.catch(() => {});
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -136,7 +140,7 @@ export async function startFox(canvas: HTMLCanvasElement, model: string): Promis
   camera.position.set(104, 80, 238);
   camera.lookAt(-4, 44, -12);
 
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(model);
+  const gltf = await loading;
   const bones: Record<string, Bone> = {};
   gltf.scene.traverse(o => {
     if (o instanceof SkinnedMesh) {

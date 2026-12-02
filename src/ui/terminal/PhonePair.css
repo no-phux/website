@@ -7,9 +7,14 @@
   border-radius: var(--phux-radius-lg);
   background: var(--terminal-surface);
   color: var(--terminal-muted);
-  font: 13px/1.65 var(--font-reading);
+  font: var(--phux-type-label-size)/1.65 var(--font-reading);
 }
 .phone-title {
   color: var(--terminal-muted);
-  font: 12px var(--font-reading);
+  font: var(--phux-type-caption-size) var(--font-reading);
+}
+/* The box the shell takes once it attaches (46×18 cells and its chrome), held
+   from first paint, so the page below never moves when the island starts. */
+.phone-pair {
+  min-height: 22.5rem;
 }

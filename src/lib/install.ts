@@ -38,7 +38,7 @@ export const iosDownload = "/download/ios";
 /** Pending a real-Mac check. Delete this line if that Mac shows no confirmation dialog. */
 export const desktopFirstOpen = "First open: macOS asks to confirm an app downloaded from the internet. Choose Open.";
 /** The dock's Rune note: the Mac first-open line, then Linux as its peer. */
-export const runeDockNote = `${desktopFirstOpen} Linux needs ${runeLinuxRequirements}.`;
+export const runeDockNote = `Phux Rune is alpha. ${desktopFirstOpen} Linux needs ${runeLinuxRequirements}.`;
 
 /** The same installer, told to print its plan and install nothing. */
 export function dryRun(command: string) {

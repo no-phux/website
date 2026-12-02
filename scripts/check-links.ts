@@ -37,12 +37,41 @@ function resolves(path: string): boolean {
   );
 }
 
+// The worker serves dist/404.html for every miss (assets.notFoundHandling "404-page").
+if (!existsSync(join(DIST, "404.html"))) {
+  console.error("check-links: dist/404.html is missing; misses would serve an empty 404");
+  process.exit(1);
+}
+
 const files = await walk(DIST);
 const broken: { file: string; href: string }[] = [];
 const seen = new Set<string>();
+const glued: { file: string; context: string }[] = [];
+const blobImages: { file: string; src: string }[] = [];
+
+/**
+ * Text that runs straight into an inline element ("request<code>…", "on<a …>")
+ * lost the space Astro trims at a source line break: write `{" "}`. A `..`
+ * range between two code spans (`color0</code>..<code>color15`) is meant.
+ */
+function gluedInline(html: string): string[] {
+  const text = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "");
+  const found: string[] = [];
+  for (const match of text.matchAll(/[a-z,.;:]<(?:a|button|code|strong|em|kbd)[ >]/g)) {
+    const at = match.index;
+    if (text.slice(at - 1, at + 1) === "..") continue;
+    found.push(text.slice(Math.max(0, at - 30), at + 30));
+  }
+  return found;
+}
 
 for (const file of files) {
   const html = await readFile(file, "utf8");
+  for (const context of gluedInline(html)) glued.push({ file: file.slice(DIST.length), context });
+  // A GitHub blob URL is an HTML page, which browsers refuse as an image.
+  for (const m of html.matchAll(/<img\b[^>]*\ssrc="(https:\/\/github\.com\/[^"]+\/blob\/[^"]+)"/g)) {
+    blobImages.push({ file: file.slice(DIST.length), src: m[1]! });
+  }
   for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const href = m[1];
     if (/^(mailto:|#|data:|\/\/)/.test(href)) continue;
@@ -62,6 +91,16 @@ for (const file of files) {
     }
   }
 }
+
+if (glued.length) {
+  console.error(`check-links: ${glued.length} inline element(s) glued to the word before:`);
+  for (const g of glued) console.error(`  ${g.file}: ${g.context}`);
+}
+if (blobImages.length) {
+  console.error(`check-links: ${blobImages.length} image(s) served from a GitHub blob page:`);
+  for (const b of blobImages) console.error(`  ${b.file} -> ${b.src}`);
+}
+if (glued.length || blobImages.length) process.exit(1);
 
 if (broken.length) {
   console.error(`check-links: ${broken.length} broken internal link(s):`);

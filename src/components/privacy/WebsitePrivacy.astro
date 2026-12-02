@@ -6,7 +6,7 @@
 ---
 
 <section aria-labelledby="website">
-  <h2 id="website">the website</h2>
+  <h2 id="website">The website</h2>
   <p>
     <code>phux.sh</code> and <code>docs.phux.sh</code> run on Cloudflare.
     The site loads no third-party analytics script and sets no analytics
@@ -22,8 +22,7 @@
     and type of request. Page views and installer requests also count an
     allowlisted <code>ref</code> tag and the referring site reduced to a
     channel name, never the full address. These counters contain no IP
-    addresses, raw user agents, or cookies. They are published live at
-    <a href="/telemetry">/telemetry</a>.
+    addresses, raw user agents, or cookies. They are published live at <a href="/telemetry">/telemetry</a>.
   </p>
   <p>
     <strong>Private analytics.</strong> Each request is also recorded in a
@@ -47,9 +46,7 @@
     small card asks whether you allow analytics. Until you choose, and if
     you choose "No thanks", nothing below happens and nothing is stored on
     your device. If you choose "Allow", the site sets two first-party
-    cookies shared by <code>phux.sh</code> and <code>docs.phux.sh</code>:
-    <code>phux_consent</code>, which remembers your choice, and
-    <code>phux_vid</code>, a random ID that is not derived from anything
+    cookies shared by <code>phux.sh</code> and <code>docs.phux.sh</code>: <code>phux_consent</code>, which remembers your choice, and <code>phux_vid</code>, a random ID that is not derived from anything
     about you. Both expire after 13 months. With that ID we can connect
     your visits across days, so we can see where you first came from
     (the referring site and campaign tags of the page where you allowed
@@ -58,8 +55,7 @@
     which outside sites you left for (GitHub, Discord, and so on, never
     the full address). This history is kept in the same private event
     store, never shared, and never combined with data from other
-    companies. If your browser sends a
-    <a href="https://globalprivacycontrol.org/" target="_blank" rel="noopener">Global Privacy Control</a>
+    companies. If your browser sends a <a href="https://globalprivacycontrol.org/" target="_blank" rel="noopener">Global Privacy Control</a>
     signal, we treat it as "No thanks" and do not ask. You can change your
     mind at any time with <button type="button" class="privacy-choices" data-consent-open>Privacy choices</button>
     (also in the footer). Withdrawing deletes the cookie and erases the
@@ -85,8 +81,7 @@
   <p>
     <strong>TestFlight requests.</strong> You can join through an enabled
     public TestFlight link without giving this site an email address; Apple
-    handles joining and installation. If you use the email form to
-    <a href="/more#testflight">request access to phux for iPhone</a>, we send
+    handles joining and installation. If you use the email form to <a href="/more#testflight">request access to phux for iPhone</a>, we send
     your email address to Apple through App Store Connect, which adds you
     as a TestFlight tester and emails you the invite. Apple keeps tester
     records under its own privacy policy. We also keep
@@ -111,8 +106,7 @@
   <p>
     <strong>Pairing links.</strong> When a <code>phux.sh/connect</code> pairing link opens in a browser instead of the app, the page reads the
     link on your device and removes the token from the address bar.
-    Links from current phux versions keep the token after the
-    <code>#</code>, which browsers never send to our server. The page
+    Links from current phux versions keep the token after the <code>#</code>, which browsers never send to our server. The page
     loads no analytics script, and our analytics record only the path,
     never the token.
   </p>

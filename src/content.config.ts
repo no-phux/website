@@ -21,6 +21,9 @@ const docs = defineCollection({
   schema: z.object({
     // Page title (derived from the source H1 by the sync script).
     title: z.string(),
+    // Sidebar label when the title is too long to scan; the title stays the
+    // <title> and H1 (scripts/docs-catalog.ts NAV_LABELS, or `nav:` in the source).
+    nav: z.string().optional(),
     // One-line summary (derived from the source "**TL;DR.**" paragraph). Used
     // for the sidebar, breadcrumb meta, and the page <meta description>.
     summary: z.string().default(""),

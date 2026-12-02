@@ -8,7 +8,7 @@
 import { HtmlServer } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
 import { InputCopy, InputCopyWrite, type InputCopyProps } from "../vendor/effect-ui/fluid/input-copy.ts";
-import { Consent, ReadConsent, RecordConsent } from "./islands/consent.ts";
+import { Consent, ReadConsent, RecordConsent, ReturnConsentFocus } from "./islands/consent.ts";
 import { InstallDock, ReadRequestedTarget, RequestBeta, type InstallDockProps } from "./islands/install-dock.ts";
 import { SiteNav, type SiteNavProps } from "./islands/site-nav.ts";
 import { islandOptions, renderIsland } from "./render.ts";
@@ -17,6 +17,7 @@ const copyServerLayer = InputCopyWrite.toLayer(() => Effect.never);
 const consentServerLayer = Layer.mergeAll(
   ReadConsent.toLayer(() => Effect.never),
   RecordConsent.toLayer(() => Effect.void),
+  ReturnConsentFocus.toLayer(() => Effect.void),
 );
 
 export const renderSiteNav = (props: SiteNavProps) =>

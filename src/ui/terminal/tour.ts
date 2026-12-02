@@ -14,7 +14,6 @@ import { Schema } from "effect";
 import { CHAPTERS, advanceTour, frameAt } from "../../components/tour/script.ts";
 import { engineMount } from "../engine.ts";
 import { TourStage } from "./tour-scene.ts";
-import "./Tour.css";
 
 const SUMMARIES = [
   "Attach from any client. The same terminals, the same output.",

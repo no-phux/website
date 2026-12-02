@@ -3,9 +3,9 @@
 // crawlers and tools that never run JavaScript. Aggregate-only: no IPs, no
 // raw user agents, no cookies. Data: /api/telemetry.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { SITE } from "../lib/site";
+import { SITE, pageTitle } from "../lib/site";
 
-const title = `${SITE.name} — Site traffic`;
+const title = pageTitle("Site traffic");
 const description =
   `Aggregate requests to ${SITE.domain}: browsers, crawlers, tools, and documentation formats.`;
 ---
@@ -37,36 +37,34 @@ const description =
 
     <div class="grid">
       <section class="card">
-        <h2>agent &amp; bot classes · 24h</h2>
+        <h2>Agent &amp; bot classes · 24h</h2>
         <div id="ua" class="bars"></div>
       </section>
       <section class="card">
-        <h2>agent signals · 24h</h2>
+        <h2>Agent signals · 24h</h2>
         <div id="signals" class="bars"></div>
       </section>
       <section class="card">
-        <h2>countries · 24h</h2>
+        <h2>Countries · 24h</h2>
         <div id="countries" class="bars"></div>
       </section>
       <section class="card">
-        <h2>hostnames · 24h</h2>
+        <h2>Hostnames · 24h</h2>
         <div id="hosts" class="bars"></div>
       </section>
     </div>
 
     <section class="card">
-      <h2>requests per hour · 48h</h2>
+      <h2>Requests per hour · 48h</h2>
       <svg id="spark" viewBox="0 0 960 160" preserveAspectRatio="none" role="img" aria-label="Requests per hour"></svg>
       <div id="misses" class="misses"></div>
     </section>
 
     <p class="foot-note">
-      signals: <code>markdown</code> = a client negotiated
-      <code>Accept: text/markdown</code> · <code>mcp:*</code> = calls to the
+      signals: <code>markdown</code> = a client negotiated <code>Accept: text/markdown</code> · <code>mcp:*</code> = calls to the
       hosted MCP endpoint · <code>search</code> = docs search API calls
       (<code>/search.json</code>) · <code>well-known:*</code> = agent discovery
-      documents · <code>doc:*</code> = llms.txt / auth.md ·
-      <code>installer</code> = curl installer hits · <code>page</code> = HTML
+      documents · <code>doc:*</code> = llms.txt / auth.md · <code>installer</code> = curl installer hits · <code>page</code> = HTML
       page views.
     </p>
   </section>
@@ -79,7 +77,7 @@ const description =
     padding: clamp(24px, 5vw, 64px) 20px 96px;
   }
   h1 {
-    font-size: clamp(28px, 4vw, 40px);
+    font-size: clamp(var(--phux-type-display-size), 4vw, 2.5rem);
   }
   .lede {
     color: var(--phux-text-dim);
@@ -108,7 +106,7 @@ const description =
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
     gap: 12px;
     margin-bottom: 12px;
   }

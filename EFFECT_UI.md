@@ -107,6 +107,10 @@ phux tokens, so the components carry the phux identity.
     cannot be an island root (Effect UI fails the render); `StandaloneTerminal`
     wraps it for that reason. `/embed` imports only `island-loader.ts`, never
     `client.ts`, so the embedded page carries no consent card or measurement.
+    Their stylesheets (`HeroDemo.css`, `Tour.css`, `PhuxTerminal.css`,
+    `PhonePair.css`) are imported by the pages that render them (`/`,
+    `/embed`, `/phone`), not by the island modules: `island-loader.ts` globs
+    every island entry, so a CSS import there would link on every page.
   - *Motion explainer* (`src/ui/islands/motion/`, render
     `src/components/motion/render.ts`): `PhuxExplainer` (`visible`) over the
     pure `Diagram(h, …)` view in `src/components/motion/diagram.ts`.

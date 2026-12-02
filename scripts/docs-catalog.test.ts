@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { mkdir, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { discover } from "./docs-catalog";
+import { NAV_LABEL_LIMIT, NAV_LABELS, discover } from "./docs-catalog";
+import { loadSitePages } from "./site-pages";
+import { docsSource } from "../src/lib/docs-tree";
 import { writeDocumentation } from "./docs-output";
 import { guide, metadata, revision, siteRevision, source, state, useDocsSyncRoot, versions } from "./docs-sync.harness";
 
@@ -70,6 +72,50 @@ describe("flat page frontmatter", () => {
       "---Machines and clients---", "tailscale",
       "---Work on phux---", "internals",
     ]);
+  });
+
+  test("the tmux how-to follows the agent and scripting guides in Automate", async () => {
+    await guide("agent-quickstart.md", { group: "automate", order: 0 });
+    await guide("scripting.md", { group: "automate", order: 1 });
+    await guide("agents.md", { group: "automate", order: 2 });
+    const { out } = await writeSite();
+    const pages: string[] = (await metadata(out)).pages;
+    const automate = pages.slice(pages.indexOf("---Automate---") + 1, pages.indexOf("---Machines and clients---"));
+    expect(automate).toEqual(["agent-quickstart", "scripting", "pane-command", "agents", "agent-waiting", "terminal-mcp"]);
+  });
+
+  test("long titles get a short sidebar label; the title stays", async () => {
+    await guide("plugins.md", { group: "build", order: 1, title: '"Plugin API: build extensions for the phux terminal multiplexer"' });
+    await guide("tour.md", { group: "start", order: 1, title: '"A long tour of everything phux can do for you"', nav: '"Tour"' });
+    const { out } = await writeSite();
+    const plugins = await readFile(join(out, "plugins.md"), "utf8");
+    expect(plugins).toContain('title: "Plugin API: build extensions for the phux terminal multiplexer"\nnav: "Plugin API"\n');
+    expect(await readFile(join(out, "tour.md"), "utf8")).toContain('nav: "Tour"\n');
+    expect(await readFile(join(out, "terminal-mcp.md"), "utf8")).toContain('nav: "MCP for agents"\n');
+    const tree = docsSource([{ path: "plugins.md", data: { title: "Plugin API: build extensions", nav: "Plugin API" } }], []).getPageTree();
+    expect(tree.children[0]).toMatchObject({ type: "page", name: "Plugin API", url: "/plugins" });
+  });
+
+  test("/performance follows the comparison and becomes a sidebar page", async () => {
+    await guide("compare.md", { group: "start", order: 4 });
+    const { out } = await writeSite();
+    const pages: string[] = (await metadata(out)).pages;
+    expect(pages.slice(pages.indexOf("compare"), pages.indexOf("compare") + 2)).toEqual(["compare", "[Performance](/performance)"]);
+    const tree = docsSource(
+      [{ path: "compare.md", data: { title: "Compare" } }],
+      [{ path: "meta.json", data: { pages: ["compare", "[Performance](/performance)"] } }],
+    ).getPageTree();
+    expect(tree.children.map((node) => [node.type, node.name, "url" in node ? node.url : ""])).toEqual([
+      ["page", "Compare", "/compare"],
+      ["page", "Performance", "/performance"],
+    ]);
+  });
+
+  test("every sidebar label the site sets fits the column", async () => {
+    for (const label of Object.values(NAV_LABELS)) expect(label.length).toBeLessThanOrEqual(NAV_LABEL_LIMIT);
+    for (const page of await loadSitePages()) {
+      expect((page.nav ?? page.title).length).toBeLessThanOrEqual(NAV_LABEL_LIMIT);
+    }
   });
 
   test("publish: false excludes the page and strips links to it, keeping the label", async () => {

@@ -17,8 +17,19 @@ describe("not-found page", () => {
       const response = await handler.fetch(new Request(`https://${host}/definitely-missing`), { ASSETS: assets });
       expect(response.status).toBe(404);
       expect(response.headers.get("content-type")).toContain("text/html");
+      expect(response.headers.get("vary")).toContain("Accept");
       expect(await response.text()).toContain("Page not found");
     }
+  });
+
+  test("a missing page can be read as Markdown without losing its status", async () => {
+    const response = await handler.fetch(
+      new Request("https://docs.phux.sh/hoooks", { headers: { accept: "text/markdown" } }),
+      { ASSETS: assets },
+    );
+    expect(response.status).toBe(404);
+    expect(response.headers.get("content-type")).toContain("text/markdown");
+    expect(await response.text()).toContain("Page not found");
   });
 
   test("non-GET misses and a missing 404 asset keep the original response", async () => {

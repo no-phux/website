@@ -1,6 +1,8 @@
 ---
 import { renderVgpuLab } from "../../ui/vgpu/render-lab";
 import Head from "../../components/Head.astro";
+import { docsHref, pageTitle } from "../../lib/site";
+import { variants } from "../../ui/vgpu/location";
 // In the order the lab's modules always loaded them; later sheets win ties.
 import "../../styles/mobile-access.css";
 import "../../components/prototype/vgpu/live/live.css";
@@ -17,7 +19,7 @@ const lab = renderVgpuLab();
 <html lang="en" data-theme="dark">
   <head>
     <Head
-      title="phux — live browser demo"
+      title={pageTitle("Light lab")}
       description="Interactive phux concepts that run in your browser: live GPU views, browser workers, and a disposable workspace."
       dark
     />
@@ -25,7 +27,25 @@ const lab = renderVgpuLab();
   </head>
   <body>
     <Fragment set:html={lab} />
+    <!-- The lab draws with WebGPU in the browser; without JavaScript, say what is here and where to go. -->
+    <noscript>
+      <main class="lab-noscript">
+        <h1>The phux light lab</h1>
+        <p>Five interactive concepts, drawn with WebGPU. They need JavaScript.</p>
+        <ul>
+          {variants.map((item) => <li><a href={`/concepts/vgpu?variant=${item.id}`}>{item.number} · {item.name}</a>: {item.description}</li>)}
+        </ul>
+        <p><a href={docsHref("/overview")}>Read the phux documentation</a></p>
+      </main>
+    </noscript>
     <!-- The lab's island only: this page (and the homepage frame that shows it) adds no site analytics. -->
     <script>import { scheduleIslands } from "../../ui/island-loader.ts"; scheduleIslands();</script>
   </body>
 </html>
+
+<style>
+  .lab-noscript { max-width: 40rem; margin: 0 auto; padding: 3rem var(--page-gutter, 1.25rem); color: var(--phux-text-text); font: var(--phux-type-body-size)/1.6 var(--font-reading, system-ui); }
+  .lab-noscript h1 { font-size: var(--phux-type-display-size); line-height: 1.2; }
+  .lab-noscript a { color: inherit; }
+  .lab-noscript li + li { margin-top: 0.5rem; }
+</style>

@@ -6,12 +6,12 @@
 // phux-mobile sources. When those labels or flows change, change this page
 // in the same release and bump LAST_UPDATED.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { SITE, docsHref } from "../lib/site";
+import { SITE, pageTitle, docsHref } from "../lib/site";
 
 const LAST_UPDATED = "2026-10-02";
 const CONTACT = "privacy@phall.io";
 const ISSUES = `${SITE.github}/issues`;
-const title = `${SITE.name} — Support`;
+const title = pageTitle("Support");
 const description =
   `How to get help with the ${SITE.name} mobile apps: pairing a server, subscriptions, your account, and how to reach us.`;
 ---
@@ -30,15 +30,14 @@ const description =
     </header>
 
     <section class="summary" aria-labelledby="contact">
-      <h2 id="contact">get in touch</h2>
+      <h2 id="contact">Get in touch</h2>
       <ul>
         <li>
           <strong>Email:</strong> <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
           Account, subscription, and app problems all go here.
         </li>
         <li>
-          <strong>Bugs and feature requests:</strong> open an issue on
-          <a href={ISSUES} target="_blank" rel="noopener">GitHub</a>. Do not
+          <strong>Bugs and feature requests:</strong> open an issue on <a href={ISSUES} target="_blank" rel="noopener">GitHub</a>. Do not
           paste pairing links or tokens into an issue.
         </li>
         <li>
@@ -51,7 +50,7 @@ const description =
     </section>
 
     <section aria-labelledby="server">
-      <h2 id="server">connecting to a phux server</h2>
+      <h2 id="server">Connecting to a phux server</h2>
       <p>
         The app connects to a phux server that you install and run on your own
         Mac or Linux machine. The server is free. On Apple-silicon macOS or a
@@ -64,8 +63,7 @@ const description =
         Then, on that machine, run <code>phux pair --qr</code> and scan the QR
         code from the app, or open the pairing link it prints on your phone.
         The <a href={docsHref("/installation")}>install guide</a> covers
-        other platforms, and
-        <a href={docsHref("/remote")}>remote access</a> covers reaching
+        other platforms, and <a href={docsHref("/remote")}>remote access</a> covers reaching
         your server from outside your local network.
       </p>
       <p>
@@ -77,7 +75,7 @@ const description =
     </section>
 
     <section aria-labelledby="playground">
-      <h2 id="playground">trying the app without a server</h2>
+      <h2 id="playground">Trying the app without a server</h2>
       <p>
         On the first screen, tap "open the playground". It runs a working
         terminal on your device, with no server, account, or installation.
@@ -107,13 +105,12 @@ const description =
       </p>
       <p>
         <strong>Refunds.</strong> Apple handles refunds for App Store
-        purchases. Request one at
-        <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener">reportaproblem.apple.com</a>.
+        purchases. Request one at <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener">reportaproblem.apple.com</a>.
       </p>
     </section>
 
     <section aria-labelledby="account">
-      <h2 id="account">your account</h2>
+      <h2 id="account">Your account</h2>
       <p>
         An account is optional. Every terminal feature works without one; an
         account only syncs your settings across devices. You can sign in with
@@ -124,8 +121,7 @@ const description =
         header and, in the ACCOUNT section, tap "delete account", then confirm.
         This deletes your phux account and its synced servers and settings.
         It does not cancel an App Store subscription; cancel that as described
-        above. If your app does not offer in-app deletion, email
-        <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
+        above. If your app does not offer in-app deletion, email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>
       <p>
         <strong>Exporting your data.</strong> While signed in, tap "export
@@ -135,7 +131,7 @@ const description =
     </section>
 
     <section aria-labelledby="privacy">
-      <h2 id="privacy">privacy</h2>
+      <h2 id="privacy">Privacy</h2>
       <p>
         Your terminal traffic goes directly between your device and your own
         server and never reaches us. The <a href="/privacy">privacy policy</a>
@@ -157,7 +153,7 @@ const description =
     margin-bottom: 8px;
   }
   h1 {
-    font-size: clamp(28px, 4vw, 40px);
+    font-size: clamp(var(--phux-type-display-size), 4vw, 2.5rem);
     margin: 0 0 8px;
   }
   .updated {

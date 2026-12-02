@@ -1,5 +1,6 @@
 ---
 title: Run a command in a tmux pane and get its output and exit code
+nav: Run a command in a pane
 summary: tmux send-keys runs a command in a pane, wait-for returns when that command signals, and capture-pane prints the screen, including an exit-code marker the command prints. phux run types the command, waits until it finishes, prints the output, and exits with that command's status.
 description: Run a command in a tmux pane with send-keys, wait-for, and capture-pane. phux run prints the output and exits with the command's status.
 ---

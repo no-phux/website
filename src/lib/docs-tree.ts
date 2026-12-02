@@ -9,6 +9,8 @@
  * - `"...folder"` puts a folder's children in place of the folder;
  * - `"..."` puts every page and folder not listed elsewhere, by name;
  * - `"!name"` leaves one out of `"..."`;
+ * - `"[Label](/url)"` is a page item for a route outside the collection
+ *   (an Astro page such as /performance);
  * - a folder with no meta.json lists its children by name; its `index.md`
  *   is the folder's own page, and its name is the meta `title` or the
  *   folder's name in title case.
@@ -63,7 +65,7 @@ function titleCase(name: string) {
     .join(" ");
 }
 
-export function docsSource<Data extends { readonly title?: string | undefined }>(
+export function docsSource<Data extends { readonly title?: string | undefined; readonly nav?: string | undefined }>(
   pages: ReadonlyArray<DocsFile<Data>>,
   metas: ReadonlyArray<DocsFile<FolderMeta>>,
 ): DocsSource<Data> {
@@ -81,7 +83,8 @@ export function docsSource<Data extends { readonly title?: string | undefined }>
   const item = (page: DocsPage<Data>): Item => ({
     $id: page.path,
     type: "page",
-    name: page.data.title ?? baseOf(page.path).replace(/\.mdx?$/, ""),
+    // The sidebar's short label when the page has one; the title stays the H1.
+    name: page.data.nav ?? page.data.title ?? baseOf(page.path).replace(/\.mdx?$/, ""),
     url: page.url,
   });
 
@@ -102,6 +105,9 @@ export function docsSource<Data extends { readonly title?: string | undefined }>
     if (folders.has(join(dir, name))) return [folder(join(dir, name))];
     return [];
   }
+
+  /** A `[Label](/url)` entry: a page that is an Astro route, not a collection file. */
+  const LINK_ENTRY = /^\[([^\]]+)\]\(([^)\s]+)\)$/;
 
   function children(dir: string): Node[] {
     const meta = metaByDir.get(dir);
@@ -130,6 +136,9 @@ export function docsSource<Data extends { readonly title?: string | undefined }>
         const index = byPath.get(join(dir, "index.md"));
         // A folder's index is the folder's own page, except where its children are extracted.
         if (index && dir !== "" && listedAsExtracted(dir)) out.push(item(index));
+      } else if (LINK_ENTRY.test(entry)) {
+        const [, name, url] = LINK_ENTRY.exec(entry)!;
+        out.push({ $id: `${dir}#link:${url}`, type: "page", name: name!, url: url!, external: /^https?:/.test(url!) });
       } else if (!entry.startsWith("!")) {
         out.push(...named(dir, entry, listed));
       }

@@ -179,7 +179,7 @@ function hostBoundary<M>(h: Html.H<M>, compact: boolean) {
     }),
     h.svgText
       .attrs({ x: String(box.labelX), y: String(box.labelY), class: "host-label" })
-      .children("HOST MACHINE / WORK STAYS HERE"),
+      .children("Host machine / work stays here"),
   );
 }
 
@@ -207,7 +207,7 @@ export function Diagram<M>(h: Html.H<M>, options: DiagramOptions) {
     .children(
       h.svgText
         .attrs({ x: compact ? "24" : "30", y: "30", class: "stage-heading" })
-        .children(technical ? "CONTROL / OUTPUT" : "FOLLOW THE WORK"),
+        .children(technical ? "Control / output" : "Follow the work"),
       h.svgText.attrs({ x: "24", y: "46", class: "signal-legend" }).children(beat.signal),
       hostBoundary(h, compact),
       idleLinks(h, actors, layout, compact),

@@ -1,7 +1,7 @@
 /** Source-page presentation and immutable, catalog-aware Markdown links. */
 import { dirname, join } from "node:path";
 import { extendComparePage } from "./compare-extension";
-import { GROUPS, parseFrontmatter, type Entry } from "./docs-catalog";
+import { GROUPS, navLabel, parseFrontmatter, type Entry } from "./docs-catalog";
 import { sourceCommitDate } from "./sitemap-lastmod";
 
 export interface Versions { protocolVersion: string; projectVersion: string }
@@ -81,7 +81,11 @@ function splitHref(href: string) {
   };
 }
 
-function unhostedFile(path: string, resolved: string, anchor: string, blob: string): string | null {
+const IMAGE_FILE = /\.(gif|png|jpe?g|webp|svg)$/i;
+
+function unhostedFile(path: string, resolved: string, anchor: string, blob: string, raw: string): string | null {
+  // An image needs the file's bytes: a blob URL is GitHub's HTML page for it.
+  if (IMAGE_FILE.test(path)) return `${raw}/${resolved}`;
   if (/\.(md|rs|toml|zig|sh|nix|ya?ml)$/.test(path) || resolved.includes("/")) {
     return `${blob}/${resolved}${anchor}`;
   }
@@ -118,6 +122,7 @@ function createLinkRewriter(entries: Entry[], revision: string, unpublished: Rea
   const byDir = new Map([["docs", "/docs"], ["docs/reference", "/reference"]]);
   const blob = `https://github.com/no-phux/phux/blob/${revision}`;
   const tree = `https://github.com/no-phux/phux/tree/${revision}`;
+  const raw = `https://raw.githubusercontent.com/no-phux/phux/${revision}`;
 
   function directoryHref(resolved: string, anchor: string): string {
     return `${byDir.get(resolved) ?? `${tree}/${resolved}`}${anchor}`;
@@ -131,7 +136,7 @@ function createLinkRewriter(entries: Entry[], revision: string, unpublished: Rea
     const route = byPath.get(resolved);
     if (route) return `${route}${anchor}`;
     if (isDirectoryPath(path)) return directoryHref(resolved, anchor);
-    return unhostedFile(path, resolved, anchor, blob);
+    return unhostedFile(path, resolved, anchor, blob, raw);
   }
 
   return function rewriteLinks(body: string, repoPath: string): string {
@@ -188,9 +193,11 @@ export function createPageRenderer(entries: Entry[], revision: string, versions:
     const { body, title, summary, description, stability } = pageMetadata(raw, entry);
     const extended = entry.repoPath === "docs/compare.md" ? extendComparePage(body, revision) : body;
     const sourceMtime = sourceCommitDate(entry.abs);
+    const nav = navLabel(entry);
     const fm = [
       "---",
       `title: ${yamlString(title)}`,
+      ...(nav ? [`nav: ${yamlString(nav)}`] : []),
       `summary: ${yamlString(summary)}`,
       `description: ${yamlString(description)}`,
       `group: ${yamlString(GROUPS[entry.group])}`,

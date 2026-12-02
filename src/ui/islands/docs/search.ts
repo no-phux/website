@@ -2,10 +2,11 @@
  * Documentation search over the static index (dist/api/search.json, built by
  * scripts/build-search.mjs): the result shape the reader shows, the page-group
  * ranking, and the highlight segments of a result's text. The browser half
- * (`searchDocs`) loads Fumadocs' static client lazily, so the reader's server
- * render never touches it.
+ * (`searchDocs`) loads Fumadocs' static client lazily (search-index.ts), so
+ * the reader's server render never touches it.
  */
 import { Schema } from "effect";
+import { searchClient } from "./search-index.ts";
 
 export const SearchHit = Schema.Struct({
   id: Schema.String,
@@ -17,32 +18,51 @@ export const SearchHit = Schema.Struct({
 });
 export type SearchHit = typeof SearchHit.Type;
 
-type RawHit = { id: string; url: string; type: "page" | "heading" | "text"; content: unknown; breadcrumbs?: ReadonlyArray<unknown> };
-
 function normalizedTitle(value: string) {
   return value.replace(/<\/?mark>/g, "").toLocaleLowerCase().trim();
 }
 
-/** Exact title, then title prefix ("config" → Configuration), then a word in the title. */
+/** A title or query without spaces or hyphens: "Key bindings" and "keybindings" meet. */
+const compact = (value: string) => value.replace(/[\s-]+/g, "");
+/** A simple plural or singular: "hook" and "Hooks" meet. */
+const singular = (value: string) => (value.length > 3 && value.endsWith("s") ? value.slice(0, -1) : value);
+
+/**
+ * Exact title (ignoring spaces, hyphens and a plural s), then title prefix
+ * ("config" → Configuration), then a word in the title.
+ */
 function titleMatch(title: string, query: string) {
   if (!query) return 0;
-  if (title === query) return 3;
-  if (title.startsWith(query)) return 2;
+  if (title === query || singular(compact(title)) === singular(compact(query))) return 3;
+  if (title.startsWith(query) || compact(title).startsWith(compact(query))) return 2;
   if (title.split(/[\s/-]+/).some((word) => word.startsWith(query))) return 1;
   return 0;
 }
 
-/** Rank page groups, never individual hits: headings stay with their page. */
+/** Sections shown under each page, so the next page is never far down the list. */
+export const SECTIONS_PER_PAGE = 3;
+
+/**
+ * Rank page groups, never individual hits: headings stay with their page.
+ * Title matches lead, the shorter title first on a tie; the rest keep the
+ * index's order. Each page keeps at most SECTIONS_PER_PAGE section hits.
+ */
 export function rankPages<T extends { readonly type: string; readonly content: string }>(results: ReadonlyArray<T>, query: string): T[] {
   const needle = normalizedTitle(query);
-  const groups: { score: number; items: T[] }[] = [];
+  const groups: { score: number; length: number; items: T[] }[] = [];
   for (const result of results) {
     if (result.type === "page" || groups.length === 0) {
-      groups.push({ score: titleMatch(normalizedTitle(result.content), needle), items: [] });
+      const title = normalizedTitle(result.content);
+      groups.push({ score: result.type === "page" ? titleMatch(title, needle) : 0, length: title.length, items: [] });
     }
     groups[groups.length - 1]!.items.push(result);
   }
-  return groups.sort((a, b) => b.score - a.score).flatMap((group) => group.items);
+  return groups
+    .sort((a, b) => b.score - a.score || (a.score > 0 ? a.length - b.length : 0))
+    .flatMap((group) => {
+      const [first, ...rest] = group.items;
+      return first!.type === "page" ? [first!, ...rest.slice(0, SECTIONS_PER_PAGE)] : group.items.slice(0, SECTIONS_PER_PAGE);
+    });
 }
 
 export type Segment = { readonly text: string; readonly mark: boolean; readonly code: boolean; readonly strong: boolean };
@@ -85,24 +105,9 @@ export function segments(content: string): ReadonlyArray<Segment> {
 /** Plain text of a result, for its accessible label. */
 export const plainText = (content: string) => segments(content).map((segment) => segment.text).join("");
 
-type Client = { search(query: string): Promise<ReadonlyArray<RawHit>> };
-const clients = new Map<number, Promise<Client>>();
-
-function client(attempt: number): Promise<Client> {
-  let found = clients.get(attempt);
-  if (!found) {
-    // The static client caches rejected loads as well as successes, so a
-    // retry needs a fresh cache key, not just a repeated query.
-    const from = attempt === 0 ? "/api/search.json" : `/api/search.json?retry=${attempt}`;
-    found = import("fumadocs-core/search/client/orama-static").then(({ staticClient }) => staticClient({ from }) as unknown as Client);
-    clients.set(attempt, found);
-  }
-  return found;
-}
-
 /** Searches the static index in the browser; rejects when the index cannot load. */
 export async function searchDocs(query: string, attempt: number): Promise<ReadonlyArray<SearchHit>> {
-  const results = await (await client(attempt)).search(query);
+  const results = await (await searchClient(attempt)).search(query);
   const hits = results.map((result) => ({
     id: result.id,
     url: result.url,

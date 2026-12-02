@@ -14,6 +14,10 @@ import { iosDownload } from "../lib/install";
 import { heroActions, deviceInstall } from "../ui/home";
 import { renderCopyCommand, renderInstallDock } from "../ui/server";
 import { renderHeroDemo } from "../ui/terminal/server";
+// The hero demo's styles: its frame, the tour, and the terminal it opens.
+import "../ui/terminal/HeroDemo.css";
+import "../ui/terminal/Tour.css";
+import "../ui/terminal/PhuxTerminal.css";
 const fallback = installActions.unknown;
 // Effect UI: the actions are Fluid buttons; the dock and the copy controls
 // are islands (src/ui/islands). The device-aware labels are wired below.
@@ -52,7 +56,7 @@ const dock = await renderInstallDock({
           <div class="linux-rune" id="linux-rune" data-linux-rune hidden>
             <p class="linux-rune-title">Phux Rune for Linux · desktop app</p>
             <div class="linux-rune-line"><Fragment set:html={linuxCopy} /></div>
-            <p class="linux-rune-archives">Or download:
+            <p class="linux-rune-archives">Or download:{" "}
               {linuxArches.map(arch => <a data-linux-archive={arch} href={runeLinuxDownload(arch)}>Linux {linuxArchLabels[arch]} .tar.gz ↓</a>)}
             </p>
             <p class="linux-rune-status" data-linux-status role="status" aria-live="polite"></p>

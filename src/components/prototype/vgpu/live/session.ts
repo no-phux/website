@@ -3,6 +3,11 @@ import { mountPhuxTerminal, terminalCellMetrics, terminalGeometry, type HostedEv
 export type Pane = { id: string; x: number; y: number; cols: number; rows: number };
 export type Grid = { cols: number; rows: number; panes: Pane[] };
 export type Phase = "connecting" | "live" | "closed";
+/**
+ * Why a session closed: the site has no demo endpoint (`unavailable`), the
+ * shell itself ended (`ended`), or it could not be reached or dropped (`offline`).
+ */
+export type Ending = "unavailable" | "ended" | "offline";
 export type SessionState = Grid & {
   phase: Phase;
   backend?: SessionBackend;
@@ -12,6 +17,8 @@ export type SessionState = Grid & {
   /** A split or close was asked for and its first frame has not painted yet. */
   awaiting: boolean;
   error: string;
+  /** Set once the session closes. */
+  ending?: Ending;
 };
 export type SessionEvent =
   | { type: "live" }
@@ -20,7 +27,7 @@ export type SessionEvent =
   | { type: "paint"; grid: Grid }
   | { type: "request" }
   | { type: "abandon" }
-  | { type: "fail"; error: string };
+  | { type: "fail"; error: string; ending?: Ending };
 
 export const MAX_PANES = 4;
 export const initialSession: SessionState = { phase: "connecting", cols: 0, rows: 0, panes: [], focused: "", wire: false, awaiting: false, error: "" };
@@ -56,7 +63,7 @@ export function step(state: SessionState, event: SessionEvent): SessionState {
     case "backend": return { ...state, backend: event.backend };
     case "request": return canAct(state) ? { ...state, awaiting: true, error: "" } : state;
     case "abandon": return { ...state, awaiting: false };
-    case "fail": return { ...state, phase: "closed", wire: false, awaiting: false, error: event.error };
+    case "fail": return { ...state, phase: "closed", wire: false, awaiting: false, error: event.error, ending: event.ending ?? "offline" };
     case "announce": return {
       ...state,
       wire: event.pending,
@@ -111,7 +118,7 @@ export class LiveSession {
   /** Connect. `box` is the space the canvas may fill; the canvas must already be in the document. */
   async connect(wsUrl: string, box: { width: number; height: number }) {
     const { signal } = this.abort;
-    if (!wsUrl) return this.send({ type: "fail", error: "The hosted demo is not configured." });
+    if (!wsUrl) return this.send({ type: "fail", error: "The hosted demo shell is not available on this site.", ending: "unavailable" });
     this.canvas.addEventListener("phux-panes", event => {
       const announcement = readAnnouncement((event as CustomEvent).detail);
       if (announcement) this.send({ type: "announce", ...announcement });
@@ -137,12 +144,13 @@ export class LiveSession {
   }
   private hosted = (event: HostedEvent) => {
     if (event.type === "phux.session.v1") this.send({ type: "backend", backend: event.backend });
-    else this.fail(event.type === "close" ? "This demo shell has ended." : "The connection was interrupted.");
+    else if (event.type === "close") this.fail("This demo shell has ended.", "ended");
+    else this.fail("The connection was interrupted.");
   };
-  private fail(error: string) {
+  private fail(error: string, ending: Ending = "offline") {
     if (this.abort.signal.aborted) return;
     this.release();
-    this.send({ type: "fail", error });
+    this.send({ type: "fail", error, ending });
   }
   private release() {
     clearTimeout(this.settle);

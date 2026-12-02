@@ -50,8 +50,8 @@ export const installActions: Record<InstallPlatform, InstallAction> = {
   ipad: { ...ios, label: "Get for iPad", note: "iPadOS beta · Join in TestFlight" },
   // A phone cannot run the desktop installer. Android uses the same chooser as an unknown browser.
   android: { ...choosePlatform, phone: "android" },
-  mac: { label: "Download for Mac", href: runeDownload, note: "Phux Rune · Apple silicon · macOS 14 or later · Apache-2.0 · No account", icon: "↓" },
-  linux: { label: "Copy install for Linux", href: "#linux-rune", note: `Phux Rune desktop app · x86_64 or arm64 · ${runeLinuxRequirements} · Installs the CLI too · Apache-2.0`, icon: "⧉", copy: runeInstall },
+  mac: { label: "Download for Mac", href: runeDownload, note: "Phux Rune alpha · Apple silicon · macOS 14 or later · Apache-2.0 · No account", icon: "↓" },
+  linux: { label: "Copy install for Linux", href: "#linux-rune", note: `Phux Rune alpha desktop app · x86_64 or arm64 · ${runeLinuxRequirements} · Installs the CLI too · Apache-2.0`, icon: "⧉", copy: runeInstall },
   windows: { label: "Install for Windows", href: docsHref("/installation"), note: "Through WSL 2 · CLI, TUI, and server run in WSL 2", icon: "↗" },
   unknown: { ...choosePlatform },
 };

@@ -12,7 +12,6 @@ import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { engineMount } from "../engine.ts";
 import { PhuxTerminal, phuxTerminalProps } from "../terminal/phux-terminal.ts";
-import "../terminal/PhonePair.css";
 
 export const PhonePairProps = Schema.Struct({ wsUrl: Schema.String });
 export type PhonePairProps = typeof PhonePairProps.Type;

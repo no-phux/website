@@ -8,7 +8,8 @@ const clients = [
   <div class="comparison-stage" style="--reveal: 38%">
     {clients.map(client => (
       <a class={`client-layer client-${client.id}`} href={client.src} data-product-image aria-label={`Enlarge ${client.label} screenshot`}>
-        <img src={client.src} width="3088" height="1740" alt={client.alt} loading="eager" fetchpriority="high" />
+        {/* Below the hero: the TUI layer shows first, the desktop reveal can wait. */}
+        <img src={client.src} width="3088" height="1740" alt={client.alt} loading={client.id === "tui" ? "eager" : "lazy"} decoding="async" />
       </a>
     ))}
     <div class="comparison-divider" aria-hidden="true"><span>‹ ›</span></div>

@@ -12,7 +12,7 @@ import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { liveSettings } from "../../../components/prototype/vgpu/runtime";
 import { canAct, initialSession, isBusy, LiveSession, MAX_PANES, type Pane, type SessionState } from "../../../components/prototype/vgpu/live/session";
-import { SITE } from "../../../lib/site";
+import { SITE, docsHref } from "../../../lib/site";
 import { engineMount } from "../../engine.ts";
 import { fieldProps, LightField } from "../../vgpu/light-field.ts";
 import { EnvSchema, RuntimeViewSchema } from "../../vgpu/schemas.ts";
@@ -34,6 +34,7 @@ const SessionSchema = Schema.Struct({
   wire: Schema.Boolean,
   awaiting: Schema.Boolean,
   error: Schema.String,
+  ending: Schema.optional(Schema.Literals(["unavailable", "ended", "offline"])),
 });
 const CellSchema = Schema.Struct({ width: Schema.Number, height: Schema.Number });
 
@@ -185,7 +186,7 @@ const LiveTerminal = LiveTerminalDef.make({
           h.p.class("live-title").children(
             h.i.attr("aria-hidden", "true"),
             h.b.children(Wordmark(h)),
-            h.span.children(state.phase === "live" ? state.backend === "native" ? "Linux shell" : "demo shell" : closed ? "ended" : "connecting"),
+            h.span.children(state.phase === "live" ? state.backend === "native" ? "Linux shell" : "demo shell" : closed ? endingLabel(state) : "connecting"),
           ),
           h.nav.class("live-tools").attr("aria-label", "Panes").children(
             h.span.class("live-count").attr("aria-live", "polite").children(count > 1 ? `${count} panes` : ""),
@@ -213,7 +214,13 @@ const LiveTerminal = LiveTerminalDef.make({
           !(state.phase === "live" && count) &&
             h.div.class("live-status").attr("role", "status").children(
               h.p.children(closed ? state.error : "Opening a shell…"),
-              closed && h.button.attr("type", "button").on("click", LiveTerminalMessage.ClickedRetry()).children("Start a fresh shell"),
+              closed && state.ending === "unavailable" &&
+                h.a.attr("href", docsHref("/installation")).children("Install phux to run it yourself"),
+              closed && state.ending !== "unavailable" &&
+                h.button
+                  .attr("type", "button")
+                  .on("click", LiveTerminalMessage.ClickedRetry())
+                  .children(state.ending === "ended" ? "Start a fresh shell" : "Try again"),
             ),
         ),
         h.footer.class("live-foot").children(
@@ -225,6 +232,12 @@ const LiveTerminal = LiveTerminalDef.make({
       );
   },
 });
+
+/** The title bar's word for a closed session: only a shell that ended says "ended". */
+function endingLabel(state: SessionState): string {
+  if (state.ending === "unavailable") return "unavailable";
+  return state.ending === "ended" ? "ended" : "offline";
+}
 
 type Rect = readonly [number, number, number, number];
 

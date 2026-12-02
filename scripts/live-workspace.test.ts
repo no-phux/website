@@ -42,6 +42,13 @@ test("a lost connection ends the session and nothing acts on it afterwards", () 
   expect(isBusy(closed)).toBe(false);
   expect(canAct(closed)).toBe(false);
   expect(step(closed, { type: "live" }).phase).toBe("closed");
+  expect(closed.ending).toBe("offline");
+});
+
+test("a closed session says why: unavailable, ended, or offline", () => {
+  expect(step(live, { type: "fail", error: "none", ending: "unavailable" }).ending).toBe("unavailable");
+  expect(step(live, { type: "fail", error: "bye", ending: "ended" }).ending).toBe("ended");
+  expect(step(initialSession, { type: "fail", error: "unreachable" }).ending).toBe("offline");
 });
 
 // The controller, driven through the events the real client dispatches.

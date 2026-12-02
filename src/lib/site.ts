@@ -55,7 +55,7 @@ export const OVERVIEW = {
   model: "Sessions own resources. Arrangements place them. Views show them.",
   firstRun: [
     { label: "Start", action: "phux", detail: "Open a shell." },
-    { label: "Detach", action: "Ctrl-A, then d", detail: "Leave it running." },
+    { label: "Detach", action: "C-a, then d", detail: "Leave it running." },
     { label: "Return", action: "phux", detail: "Same shell, same output." },
   ],
   paths: [
@@ -93,7 +93,7 @@ export function docsHref(path: string): string {
 export const MARKETING_NAV = [
   { href: docsHref("/overview"), label: "Docs" },
   { href: "/demos", label: "Demos" },
-  { href: docsHref("/clients"), label: "Apps" },
+  { href: docsHref("/clients"), label: "Clients" },
   { href: docsHref("/agents"), label: "Agents" },
   { href: SITE.github, label: "GitHub", external: true },
 ] as const;

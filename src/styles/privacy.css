@@ -67,6 +67,8 @@
 }
 :where(.policy) code {
   font-size: 0.9em;
+  /* A URL in code has no break opportunity; at 320px it must still wrap. */
+  overflow-wrap: anywhere;
 }
 :where(.policy) .table-region {
   /* Fluid's table on its third surface: the policy keeps its tables in the

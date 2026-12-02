@@ -19,7 +19,27 @@ export const DocsCodeCopyProps = Schema.Struct({
 });
 export type DocsCodeCopyProps = typeof DocsCodeCopyProps.Type;
 
-function enhanceCode(pre: HTMLPreElement) {
+/** The block's language for its accessible name, when the markup carries one. */
+function codeLabel(pre: HTMLPreElement): string {
+  const language = pre.dataset.language ?? pre.querySelector("code")?.className.match(/language-(\S+)/)?.[1];
+  return language ? `${language} code` : "Code";
+}
+
+/**
+ * Only a block that scrolls sideways needs to be a tab stop (so the keyboard
+ * can scroll it), and then it has a name; the rest stay out of the tab order.
+ */
+function syncScrollStop(pre: HTMLPreElement, scrolls = pre.scrollWidth > pre.clientWidth) {
+  if (scrolls) {
+    pre.tabIndex = 0;
+    pre.setAttribute("aria-label", codeLabel(pre));
+  } else {
+    pre.tabIndex = -1;
+    pre.removeAttribute("aria-label");
+  }
+}
+
+function enhanceCode(pre: HTMLPreElement, resize: ResizeObserver | undefined) {
   const shell = document.createElement("div");
   shell.className = "docs-code";
   const button = document.createElement("button");
@@ -35,7 +55,10 @@ function enhanceCode(pre: HTMLPreElement) {
   pre.before(shell);
   shell.append(pre, button, status);
   const originalTabIndex = pre.getAttribute("tabindex");
-  pre.tabIndex = 0;
+  const originalLabel = pre.getAttribute("aria-label");
+  // The tab stop is set once every block is in place (see EnhanceCodeBlocks)
+  // and again whenever the block resizes.
+  resize?.observe(pre);
   let disposed = false;
   let timeout: number | undefined;
 
@@ -70,8 +93,11 @@ function enhanceCode(pre: HTMLPreElement) {
     disposed = true;
     clearTimeout(timeout);
     button.removeEventListener("click", copy);
+    resize?.unobserve(pre);
     if (originalTabIndex === null) pre.removeAttribute("tabindex");
     else pre.setAttribute("tabindex", originalTabIndex);
+    if (originalLabel === null) pre.removeAttribute("aria-label");
+    else pre.setAttribute("aria-label", originalLabel);
     shell.replaceWith(pre);
   };
 }
@@ -81,8 +107,24 @@ export const EnhanceCodeBlocks = engineMount(
   "EnhanceCodeBlocks",
   { args: { selector: Schema.String } },
   {
-    acquire: (_marker: HTMLElement, { selector }) => Array.from(document.querySelectorAll<HTMLPreElement>(selector), enhanceCode),
-    release: (cleanups) => cleanups.forEach((cleanup) => cleanup()),
+    acquire: (_marker: HTMLElement, { selector }) => {
+      const resize =
+        typeof ResizeObserver === "undefined"
+          ? undefined
+          : new ResizeObserver((entries) => entries.forEach((entry) => syncScrollStop(entry.target as HTMLPreElement)));
+      const pres = Array.from(document.querySelectorAll<HTMLPreElement>(selector));
+      const cleanups = pres.map((pre) => enhanceCode(pre, resize));
+      // Measure every block, then write: one layout for the page. Measuring
+      // between each block's DOM writes forced a layout per block, 15 seconds
+      // of main thread on the longest reference.
+      const scrolls = pres.map((pre) => pre.scrollWidth > pre.clientWidth);
+      pres.forEach((pre, index) => syncScrollStop(pre, scrolls[index]));
+      return { cleanups, resize };
+    },
+    release: ({ cleanups, resize }) => {
+      cleanups.forEach((cleanup) => cleanup());
+      resize?.disconnect();
+    },
   },
 );
 

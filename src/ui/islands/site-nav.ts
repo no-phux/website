@@ -35,7 +35,7 @@ export const SiteNav = Html.component({
   view: (h) =>
     h.div
       .attr("data-fluid-hover-root", "")
-      .class("site-nav-links relative isolate flex items-center gap-1")
+      .class("site-nav-links relative isolate flex items-center gap-1 max-[379px]:gap-0.5")
       .children(
         h.div
           .attrs({ "data-slot": "fluid-hover-highlight", "aria-hidden": "true" })
@@ -54,7 +54,8 @@ export const SiteNav = Html.component({
             })
             .class(
               cn(
-                "relative z-10 inline-flex h-9 items-center gap-1.5 rounded-lg px-3 whitespace-nowrap",
+                // Tighter below 380px, so all five links fit a 320px phone unscrolled.
+                "relative z-10 inline-flex h-9 items-center gap-1.5 rounded-lg px-3 max-[379px]:px-1.5 whitespace-nowrap",
                 "text-[length:var(--fs-body)] leading-[var(--lh-body)] text-muted-foreground transition-colors duration-80",
                 "hover:text-foreground aria-[current=page]:text-foreground motion-reduce:transition-none",
               ),

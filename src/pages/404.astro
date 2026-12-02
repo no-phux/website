@@ -1,76 +1,48 @@
 ---
-// The not-found page for phux.sh and docs.phux.sh. The site worker
-// (host/index.ts) serves this asset with status 404 for any missing path on
-// either host, so every link is absolute to the host it belongs on.
-import BaseLayout from "../layouts/BaseLayout.astro";
-import { SITE, docsHref } from "../lib/site";
+// The not-found page for phux.sh and docs.phux.sh. The worker serves it with
+// status 404 for a missing page. It wears the docs reader, so the
+// sidebar and search are one keystroke away from wherever the visitor meant.
+import Reader from "../components/docs/Reader.astro";
+import Layout from "../components/docs/layout.astro";
+import { source } from "../lib/source";
+import { SITE, docsHref, pageTitle } from "../lib/site";
 
-const title = `${SITE.name} — Page not found`;
-const description = "This page does not exist. Start from the phux home page or the documentation.";
+const description = "That address has no page. Search the documentation or start from the overview.";
 ---
 
-<BaseLayout {title} {description}>
+<Layout title={pageTitle("Page not found")} description={description} origin={SITE.docsUrl}>
   <meta slot="head" name="robots" content="noindex" />
-  <article class="wrap not-found">
-    <p class="code">404</p>
-    <h1>Page not found</h1>
-    <p class="lede">
-      Nothing lives at this address. It may have moved, or the link may be
-      mistyped.
+  <Reader
+    tree={source.getPageTree()}
+    pathname="/404"
+    title="Page not found"
+    summary=""
+    description={description}
+    stability="stable"
+    protocolVersion=""
+    actions={false}
+  >
+    <p>No page at <code data-missing-path>this address</code>.</p>
+    <p>
+      Search the documentation with <kbd>/</kbd> or <kbd>⌘K</kbd>, or <button type="button" id="not-found-search" class="reader-prose-action" data-docs-search>open search</button>.
     </p>
-    <ul class="paths">
-      <li><a href={SITE.url}>phux home</a><span>Install phux and see what it does.</span></li>
-      <li><a href={docsHref("/overview")}>Documentation</a><span>Start with the overview.</span></li>
-      <li><a href={docsHref("/docs")}>All documentation</a><span>Every page, by topic.</span></li>
-      <li><a href={`${SITE.github}/issues`} target="_blank" rel="noopener">Report a broken link</a><span>Open an issue on GitHub.</span></li>
+    <ul>
+      <li><a href={docsHref("/overview")}>Overview</a>: what phux is and the first five minutes</li>
+      <li><a href={docsHref("/installation")}>Installation</a>: install phux on macOS or Linux</li>
+      <li><a href={docsHref("/docs")}>All documentation</a>: every guide and reference page</li>
+      <li><a href={SITE.url + "/"}>phux.sh</a>: the home page</li>
     </ul>
-  </article>
-</BaseLayout>
+  </Reader>
+</Layout>
 
-<style>
-  .not-found {
-    max-width: calc(var(--reading-width) + 2 * var(--page-gutter));
-    padding-block: clamp(48px, 10vw, 120px) 96px;
+<script is:inline>
+  // The page is static; the missing address is only known in the browser.
+  // A malformed escape (say /%E0%A4%A) cannot be decoded: show it as typed.
+  let missing = location.pathname;
+  try {
+    missing = decodeURI(missing);
+  } catch {}
+  for (const node of document.querySelectorAll("[data-missing-path]")) {
+    node.textContent = missing;
   }
-  .code {
-    font-family: var(--font-code);
-    font-size: var(--phux-type-label-size);
-    color: var(--color-accent);
-    margin: 0 0 8px;
-  }
-  h1 {
-    font-size: clamp(28px, 4vw, 40px);
-    margin: 0 0 12px;
-  }
-  .lede {
-    color: var(--color-muted);
-    margin: 0 0 32px;
-  }
-  .paths {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--color-rule);
-  }
-  .paths li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    align-items: baseline;
-    border-bottom: 1px solid var(--color-rule);
-    padding-block: 14px;
-  }
-  .paths span {
-    color: var(--color-muted);
-  }
-  a {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
-  a:hover,
-  a:focus-visible {
-    text-decoration-thickness: 2px;
-  }
-</style>
+</script>

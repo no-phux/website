@@ -17,7 +17,7 @@ const relativePath = (filePath: string) => path.relative(SYNCED_ROOT, filePath).
 export const source = docsSource(
   (await getCollection("docs")).map((entry: CollectionEntry<"docs">) => ({
     path: relativePath(entry.filePath!),
-    data: { title: entry.data.title, entry },
+    data: { title: entry.data.title, nav: entry.data.nav, entry },
   })),
   (await getCollection("meta")).map((meta: CollectionEntry<"meta">) => ({ path: relativePath(meta.filePath!), data: meta.data })),
 );

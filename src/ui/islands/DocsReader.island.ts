@@ -7,9 +7,11 @@ import {
   ApplyReadingTheme,
   DocsReader,
   DocsReaderMessage,
+  FocusSearchInput,
   OpenSearchResult,
   ReadEnvironment,
   ReadingTheme,
+  SEARCH_INPUT,
   SearchDocs,
 } from "./docs/reader.ts";
 import { takeReaderRequest } from "./docs/reader-events.ts";
@@ -76,6 +78,12 @@ export default defineIsland(
       ),
     ),
     OpenSearchResult.toLayer(({ url }) => Effect.promise(() => navigate(url))),
+    // After the render that removed the error and its Try again button.
+    FocusSearchInput.toLayer(() =>
+      Effect.sync(() => {
+        requestAnimationFrame(() => document.getElementById(SEARCH_INPUT)?.focus());
+      }),
+    ),
     ApplyReadingTheme.toLayer(({ theme }) =>
       Effect.sync(() => {
         try {

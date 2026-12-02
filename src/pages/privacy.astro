@@ -9,12 +9,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import MobileDevicePrivacy from "../components/privacy/MobileDevicePrivacy.astro";
 import WebsitePrivacy from "../components/privacy/WebsitePrivacy.astro";
-import { SITE } from "../lib/site";
+import { SITE, pageTitle } from "../lib/site";
 import "../styles/privacy.css";
 
 const LAST_UPDATED = "2026-11-12";
 const CONTACT = "privacy@phall.io";
-const title = `${SITE.name} — Privacy policy`;
+const title = pageTitle("Privacy policy");
 const description =
   `What ${SITE.name} apps and hosted services collect, how long they keep it, and how to access or delete it.`;
 ---
@@ -34,7 +34,7 @@ const description =
     </header>
 
     <section class="summary" aria-labelledby="summary">
-      <h2 id="summary">in short</h2>
+      <h2 id="summary">In short</h2>
       <ul>
         <li>
           Your terminal traffic goes directly between your device and the phux
@@ -62,7 +62,7 @@ const description =
     </section>
 
     <section aria-labelledby="terminals">
-      <h2 id="terminals">your terminals</h2>
+      <h2 id="terminals">Your terminals</h2>
       <p>
         The apps connect to a phux server that you install and run on your own
         machine. The connection goes directly from your device to that
@@ -89,7 +89,7 @@ const description =
     <MobileDevicePrivacy />
 
     <section aria-labelledby="account">
-      <h2 id="account">optional account</h2>
+      <h2 id="account">Optional account</h2>
       <p>
         An account is optional. Its purpose is to sync your settings across
         devices. It is hosted on Supabase. You can sign in with Apple (iOS) or
@@ -150,7 +150,7 @@ const description =
     </section>
 
     <section aria-labelledby="purchases">
-      <h2 id="purchases">purchases</h2>
+      <h2 id="purchases">Purchases</h2>
       <p>
         Subscriptions bought in the app are sold by Apple (App Store) or
         Google (Google Play), who process payment. We never see your card or
@@ -186,7 +186,7 @@ const description =
     <WebsitePrivacy />
 
     <section aria-labelledby="never">
-      <h2 id="never">what we do not do</h2>
+      <h2 id="never">What we do not do</h2>
       <ul>
         <li>We do not show advertising or use advertising identifiers.</li>
         <li>We do not sell or rent personal data.</li>
@@ -200,7 +200,7 @@ const description =
     </section>
 
     <section aria-labelledby="providers">
-      <h2 id="providers">service providers</h2>
+      <h2 id="providers">Service providers</h2>
       <p>
         These companies process data for us, only for the purposes described
         above. They may process it in the United States and other countries.
@@ -226,7 +226,7 @@ const description =
     </section>
 
     <section aria-labelledby="retention">
-      <h2 id="retention">how long we keep it</h2>
+      <h2 id="retention">How long we keep it</h2>
       <div class="table-region" role="region" tabindex="0" aria-label="Retention periods">
         <table>
           <thead>
@@ -254,7 +254,7 @@ const description =
     </section>
 
     <section aria-labelledby="rights">
-      <h2 id="rights">your choices and rights</h2>
+      <h2 id="rights">Your choices and rights</h2>
       <ul>
         <li>
           <strong>Access and export.</strong> The iOS app can export
@@ -272,8 +272,7 @@ const description =
         </li>
         <li>
           <strong>Analytics.</strong> Optional analytics are off unless you
-          choose "Allow". Change your choice any time with
-          <button type="button" class="privacy-choices" data-consent-open>Privacy choices</button>;
+          choose "Allow". Change your choice any time with <button type="button" class="privacy-choices" data-consent-open>Privacy choices</button>;
           withdrawing erases the linked history. We honor Global Privacy
           Control.
         </li>
@@ -291,7 +290,7 @@ const description =
     </section>
 
     <section aria-labelledby="children">
-      <h2 id="children">children</h2>
+      <h2 id="children">Children</h2>
       <p>
         phux is a developer tool. It is not directed at children under 13,
         and we do not knowingly collect personal data from them. If you
@@ -301,7 +300,7 @@ const description =
     </section>
 
     <section aria-labelledby="changes">
-      <h2 id="changes">changes to this policy</h2>
+      <h2 id="changes">Changes to this policy</h2>
       <p>
         When we change this policy, we update the date at the top of this
         page. If a change affects how we use data you have already given us,
@@ -311,7 +310,7 @@ const description =
     </section>
 
     <section aria-labelledby="contact">
-      <h2 id="contact">contact</h2>
+      <h2 id="contact">Contact</h2>
       <p>
         Questions and requests about privacy: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>

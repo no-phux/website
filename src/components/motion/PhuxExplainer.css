@@ -16,8 +16,7 @@
   margin: 0 0 12px;
 }
 .explainer-heading h2 {
-  font-size: clamp(32px, 4vw, 52px);
-  letter-spacing: -0.045em;
+  font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.1;
   margin: 0;
 }
@@ -127,7 +126,6 @@
 .stage-footnote {
   fill: var(--phux-text-dim);
   font: var(--phux-type-micro-size) var(--font-code);
-  letter-spacing: 1px;
 }
 .host-label {
   font-size: var(--phux-type-micro-size);
@@ -160,7 +158,7 @@
 }
 .node-sub {
   fill: var(--phux-text-dim);
-  font: 10px var(--font-code);
+  font: 0.625rem var(--font-code);
 }
 .node-port {
   fill: var(--phux-text-faint);
@@ -230,7 +228,6 @@
 }
 .explainer-story h3 {
   font-size: var(--phux-type-title-size);
-  letter-spacing: -0.025em;
   margin: 0 0 8px;
 }
 .explainer-story p {

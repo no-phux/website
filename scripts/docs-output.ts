@@ -93,9 +93,18 @@ export function rootNavigation(entries: Entry[], prefixes: Set<string>): string[
   const items = navItems(entries, prefixes);
   return (Object.keys(GROUPS) as Entry["group"][]).flatMap((group) => {
     const pages = items.filter((item) => item.group === group).sort((a, b) => a.order - b.order);
-    return pages.length ? [`---${GROUPS[group]}---`, ...pages.map(({ name }) => name)] : [];
+    const names = pages.flatMap(({ name }) => [name, ...(ROUTES_AFTER[name] ?? [])]);
+    return pages.length ? [`---${GROUPS[group]}---`, ...names] : [];
   });
 }
+
+/**
+ * Astro pages that read in the docs reader but are not collection pages, as
+ * meta.json link entries (src/lib/docs-tree.ts), placed after a catalog page.
+ */
+export const ROUTES_AFTER: Readonly<Record<string, ReadonlyArray<string>>> = {
+  compare: ["[Performance](/performance)"],
+};
 
 async function writeNavigation(outDir: string, entries: Entry[], prefixes: Set<string>): Promise<void> {
   for (const prefix of [...prefixes].sort()) {
@@ -146,6 +155,7 @@ async function writeSitePages(outDir: string, versions: Versions, siteRevision: 
     const fm = [
       "---",
       `title: ${yamlString(page.title)}`,
+      page.nav ? `nav: ${yamlString(page.nav)}` : undefined,
       `summary: ${yamlString(page.summary)}`,
       `description: ${yamlString(page.description)}`,
       `group: ${yamlString(GROUPS[page.group])}`,

@@ -196,7 +196,8 @@ async function handle(request: Request, env: Env, ctx?: WaitUntil): Promise<Resp
     }
     if (asset.status === 404) asset = await notFoundPage(request, asset, env);
     const contentType = asset.headers.get("content-type") ?? "";
-    if (!asset.ok || !contentType.includes("text/html")) {
+    // The HTML 404 can be negotiated as Markdown just like other documents.
+    if (!(asset.ok || asset.status === 404) || !contentType.includes("text/html")) {
       recordEvents(env.TELEMETRY, ctx, classifyRequest(request, asset));
       observe(env, ctx, request, asset);
       return asset;

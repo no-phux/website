@@ -96,7 +96,10 @@
 @media (pointer: coarse) {
   [data-fluid] :is(a, button)[class*="h-9"],
   [data-fluid] :is(a, button)[class*="h-7"],
-  [data-fluid] [role="tab"] {
+  [data-fluid] [role="tab"],
+  [data-fluid] input:not([type="hidden"]),
+  /* InputCopy's whole-row copy button (src/vendor/effect-ui/fluid/input-copy.ts). */
+  [data-fluid] button.group[id$="-button"] {
     min-height: var(--phux-space-touch-min);
   }
 }

@@ -16,6 +16,15 @@ describe("style literal ratchet", () => {
     expect(countLiterals("src/x.css", css)).toBe(11);
   });
 
+  test("pixel font sizes count inside clamp() and the font shorthand", () => {
+    expect(countLiterals("src/x.css", ".h { font-size: clamp(28px, 3vw, 38px); }")).toBe(1);
+    expect(countLiterals("src/x.css", ".t { font: 600 10px var(--font-code); }")).toBe(1);
+    expect(countLiterals("src/x.css", ".p { font: 13px/1.65 var(--font-reading); }")).toBe(1);
+    expect(countLiterals("src/x.css", ".h { font-size: clamp(var(--phux-type-display-size), 5vw, 3rem); }")).toBe(0);
+    expect(countLiterals("src/x.css", ".v { font-variation-settings: 'wght' 500; letter-spacing: 1px; }")).toBe(0);
+    expect(countLiterals("src/x.css", ".i { --font-size: 12px; }")).toBe(0);
+  });
+
   test("token references and logical properties are clean", () => {
     const css = [
       ".a { color: var(--phux-text-text); border-radius: var(--phux-radius-md); }",

@@ -17,7 +17,6 @@ import { engineMount } from "../engine.ts";
 import { PairPanel } from "../terminal/pair-panel.ts";
 import { SessionPairSchema } from "../terminal/session.ts";
 import { Tour } from "../terminal/tour.ts";
-import "../terminal/HeroDemo.css";
 
 const DemoMode = Schema.Literals(["demo", "native"]);
 type DemoMode = typeof DemoMode.Type;

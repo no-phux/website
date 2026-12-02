@@ -40,10 +40,10 @@ function onPage() {
 // a document event (src/ui/islands/consent.ts), starting it first if it has
 // not started yet.
 document.addEventListener("click", (event) => {
-  const opener = (event.target as Element | null)?.closest?.("[data-consent-open]");
+  const opener = (event.target as Element | null)?.closest?.<HTMLElement>("[data-consent-open]");
   if (!opener) return;
   event.preventDefault();
-  requestConsentOpen();
+  requestConsentOpen(opener);
   for (const container of consentIslands()) void startIsland(container);
 });
 

@@ -107,18 +107,18 @@ export const DocsPageActions = Html.component({
         Button(h, {
           ...iconLink,
           disabled: model.copying,
-          ariaLabel: "Copy page as Markdown",
+          ariaLabel: "Copy page for agent",
           children: [model.copied ? CheckIcon(h) : CopyIcon(h)],
         })
-          .attr("title", "Copy page as Markdown")
+          .attr("title", "Copy page for agent")
           .onMount(
             CopyMarkdownOnPress({ url: h.props.markdownUrl }).pipe(
               Mount.map((outcome) => DocsPageActionsMessage.PressedCopy({ outcome })),
             ),
           ),
-        LinkButton(h, { ...iconLink, href: h.props.markdownUrl, ariaLabel: "View as Markdown", children: [MarkdownIcon(h)] }).attr(
+        LinkButton(h, { ...iconLink, href: h.props.markdownUrl, ariaLabel: "Open Markdown", children: [MarkdownIcon(h)] }).attr(
           "title",
-          "View as Markdown",
+          "Open Markdown",
         ),
         h.props.sourceUrl !== null &&
           LinkButton(h, { ...iconLink, href: h.props.sourceUrl, ariaLabel: "View source on GitHub", children: [SourceIcon(h)] }).attrs({
