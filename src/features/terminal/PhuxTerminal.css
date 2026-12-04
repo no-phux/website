@@ -151,6 +151,10 @@
   .pterm-pane-count { padding-inline-start: 2px; }
   .pterm-pane-count-label { display: none; }
 }
+@media (max-width: 360px) {
+  .pterm-pane-controls .pterm-split-primary { padding-inline: 0; }
+  .pterm-split-primary span { display: none; }
+}
 @keyframes terminal-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .pterm-overlay { animation: none; }

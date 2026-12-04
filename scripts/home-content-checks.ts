@@ -14,7 +14,7 @@ export async function verifyHomeContent(page: Page) {
   assert.match(transcripts, /echo \$\?\s+2/, "phux run returns the command's exit code");
   assert.match(await page.locator(".control-copy").innerText(), /gives you exclusive input/);
   assert.equal(await page.locator('.product-fit a[href="https://docs.phux.sh/distros#included-distros"]').count(), 1);
-  assert.equal(await page.locator(".try-link").getAttribute("aria-label"), "Open the browser demo");
+  assert.equal(await page.getByRole("link", { name: "Try the demo", exact: true }).getAttribute("href"), "#live-workspace");
   assert.equal((await page.locator("#workspace-title").innerText()).trim(), "Take the controls.");
   assert.match(await page.locator(".workspace-note").innerText(), /starts a fresh session/);
   assert.equal((await page.locator(".closing-platforms").innerText()).trim(), "All platforms ↗");

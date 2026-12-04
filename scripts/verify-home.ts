@@ -113,10 +113,12 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     const preview = (await page.locator(".stage-window").boundingBox())!;
     assert.ok(preview.y < (width < 600 ? 610 : 600), `the real product begins within the first screen at ${width}px`);
-    assert.ok(await page.locator(".stage-window img").evaluate(async (img: HTMLImageElement) => {
-      await img.decode();
-      return img.currentSrc.endsWith(innerWidth <= 600 ? "rune-review-mobile.webp" : "rune-release-review/poster.webp");
-    }), `an appropriately framed Rune capture loads at ${width}px`);
+    // Picture source selection and decoding happen after the viewport change.
+    const source = width <= 600 ? "rune-review-mobile.webp" : "rune-release-review/poster.webp";
+    await page.waitForFunction((name) => {
+      const image = document.querySelector<HTMLImageElement>(".stage-window img");
+      return image?.complete && image.naturalWidth > 0 && image.currentSrc.endsWith(name);
+    }, source);
     const downloadBox = (await page.locator(".download-primary").boundingBox())!;
     assert.ok(downloadBox.y + downloadBox.height < preview.y, "the primary download is visible before the reveal");
     assert.ok(downloadBox.y + downloadBox.height < (width < 600 ? 500 : 600), "install is reachable without scrolling");
@@ -183,7 +185,7 @@ try {
   await page.waitForFunction(() => !document.querySelector("#home-light iframe"));
   await page.waitForTimeout(250);
   assert.equal(await page.locator("#home-light iframe").count(), 0, "scrolling away releases the iframe, GPU and disposable connection");
-  await page.getByRole("link", { name: "Open the browser demo", exact: true }).click();
+  await page.getByRole("link", { name: "Try the demo", exact: true }).click();
   await page.locator("#home-light iframe").waitFor();
   await page.frameLocator("#home-light iframe").locator(".install-hook").waitFor();
   assert.equal(await page.locator("#home-light iframe").count(), 1, "returning creates exactly one fresh workspace");

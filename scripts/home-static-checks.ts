@@ -37,6 +37,9 @@ export async function verifyStaticHome(browser: Browser, base: string) {
   assert.equal(await staticPage.getByRole("slider").count(), 0, "no-JS does not offer an inert slider");
   assert.ok(await staticPage.locator(".client-tui").isVisible() && await staticPage.locator(".client-gui").isVisible(), "no-JS shows both static client previews");
   assert.equal(await staticPage.locator("iframe").count(), 0, "no-JS never downloads the live app");
+  await staticPage.getByRole("link", { name: "Try the demo", exact: true }).click();
+  assert.equal(new URL(staticPage.url()).hash, "#live-workspace");
+  assert.equal(await staticPage.getByRole("link", { name: "Open full shell", exact: true }).getAttribute("href"), "/embed");
   await staticPage.locator("#connection-details > summary").click();
   assert.equal(await staticPage.getByRole("link", { name: "Open demo", exact: true }).getAttribute("href"), "/embed");
   assert.match(await staticPage.locator(".tour-terminal").innerText(), /Finished/, "no-JS tour shows a settled scene");

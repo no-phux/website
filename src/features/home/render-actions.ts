@@ -27,7 +27,6 @@ export function heroActions(action: Action): Promise<string> {
       LinkButton(h, {
         href: "#live-workspace",
         variant: "ghost",
-        ariaLabel: "Open the browser demo",
         children: ["Try the demo"],
         trailingIcon: h.span.attr("aria-hidden", "true").children("↗"),
         className: "try-link",
