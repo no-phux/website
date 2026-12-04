@@ -27,11 +27,9 @@ export async function verifyStaticHome(browser: Browser, base: string) {
   assert.ok(await staticPage.locator(".stage-window img").isVisible(), "the workspace capture is visible without JavaScript");
   assert.equal((await staticPage.getByRole("heading", { level: 1 }).innerText()).replace(/\s+/g, " ").trim(), HOME.headline);
   assert.equal((await staticPage.locator(".hero-description").innerText()).trim(), HOME.lede);
-  assert.equal(await staticPage.locator(".clip video[controls]").count(), 2, "both recordings have native playback controls");
-  assert.equal(await staticPage.getByRole("link", { name: /Read the walkthrough: Handle an approval/ }).getAttribute("href"), "/demos/rune-release-review");
-  assert.equal(await staticPage.locator(".console pre, .detail pre").count(), 2, "the transcripts do not require hydration");
+  assert.equal(await staticPage.locator(".clip video[controls]").count(), 3, "all recordings retain native playback controls");
+  assert.equal(await staticPage.getByRole("link", { name: "Full demo: Needs you." }).getAttribute("href"), "/demos/rune-release-review");
   assert.ok(await staticPage.getByRole("link", { name: "Set up Crew", exact: true }).isVisible(), "Crew setup works without JavaScript");
-  assert.match(await staticPage.locator(".product-fit").innerText(), /With Crew/);
   await staticPage.locator(".install-options > summary").click();
   assert.ok(await staticPage.locator("#install-cli-copy mark").isVisible(), "the install command is server-rendered");
   assert.equal(await staticPage.getByRole("slider").count(), 0, "no-JS does not offer an inert slider");

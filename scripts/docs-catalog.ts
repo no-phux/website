@@ -42,6 +42,7 @@ export const NAV_LABEL_LIMIT = 32;
  * results, keyed by slug. A source page's own `nav:` frontmatter wins.
  */
 export const NAV_LABELS: Readonly<Record<string, string>> = {
+  compare: "Compare phux",
   plugins: "Plugin API",
   building: "Build on phux",
   "program-protocol": "Status protocol (OSC 7501)",

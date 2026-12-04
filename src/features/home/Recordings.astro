@@ -1,59 +1,133 @@
 ---
-import { getEntry } from "astro:content";
-import { demoDuration } from "../../lib/demos";
-
-const selections = [
-  { id: "rune-release-review", title: "The moment it needs you.", label: "Program status", aspect: "1740 / 810" },
-  { id: "native-resource-rune", title: "A browser, right in a pane.", label: "Live resources", aspect: "1280 / 800" },
-] as const;
-const clips = await Promise.all(selections.map(async (selection) => {
-  const demo = await getEntry("demos", selection.id);
-  if (!demo) throw new Error(`Missing homepage recording: ${selection.id}`);
-  return { ...selection, ...demo.data, title: selection.title, videoLabel: demo.data.title };
-}));
+const clips = [
+  { id: "rune-release-review", file: "approval", title: "Needs you.", detail: "See a blocked workflow and answer it in Rune.", time: "0:06" },
+  { id: "native-resource-rune", file: "browser", title: "Browser in a pane.", detail: "Watch real browser pixels become a read-only pane.", time: "0:08" },
+  { id: "program-status-osc7501", file: "status", title: "Read it from code.", detail: "Get the same program status as JSON.", time: "0:08" },
+];
 ---
-<section class="recordings" id="recordings" aria-labelledby="recordings-title">
-  <header>
-    <div>
-      <p class="chapter">01 / Recordings</p>
-      <h2 id="recordings-title">Watch it work.</h2>
-    </div>
-    <a class="recordings-link" href="/demos">All demos <span aria-hidden="true">↗</span></a>
+<section class="reel" id="recordings" aria-labelledby="recordings-title">
+  <header class="reel-head">
+    <p class="chapter">01 <span> / </span> FIELD RECORDINGS</p>
+    <a href="/demos">All demos <span aria-hidden="true">↗</span></a>
   </header>
-  <div class="recordings-grid">
-    {clips.map(({ id, label, title, videoLabel, summary, aspect, video, poster, duration, captions }) => (
-      <article class="clip" id={id} aria-labelledby={`${id}-title`}>
-        <p class="clip-label"><span>{label}</span><span>{demoDuration(duration)}</span></p>
-        <video controls playsinline preload="none" {poster} src={video} aria-label={videoLabel} style={`--clip-aspect: ${aspect}`}>
-          {captions && <track kind="captions" src={captions} srclang="en" label="English" />}
-          <a href={video}>Download the recording</a>
-        </video>
-        <div class="clip-copy">
-          <h3 id={`${id}-title`}>{title}</h3>
-          <p>{summary}</p>
-          <a href={`/demos/${id}`} aria-label={`Read the walkthrough: ${videoLabel}`}>Read the walkthrough <span aria-hidden="true">↗</span></a>
-        </div>
-      </article>
-    ))}
+  <div class="reel-layout">
+    <div class="reel-index">
+      <h2 id="recordings-title">See it <span>happen.</span></h2>
+      <div class="reel-choices" role="group" aria-label="Choose a demo" hidden>
+        {clips.map(({ id, title, time }, index) => (
+          <button type="button" data-reel-choice={id} aria-controls={id} aria-pressed="false">
+            <span class="reel-number" aria-hidden="true">0{index + 1}</span>
+            <span>{title}</span>
+            <span class="reel-time" aria-hidden="true">{time}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="reel-screen">
+      {clips.map(({ id, file, title, detail, time }) => (
+        <article class="clip" id={id} aria-label={title}>
+          <h3 class="clip-title">{title}</h3>
+          <div class="clip-frame">
+            <video controls playsinline preload="none" poster={`/product/reel/${file}.webp`} src={`/product/reel/${file}.mp4`} aria-label={title}>
+              <track kind="captions" src={`/product/reel/${file}.vtt`} srclang="en" label="English" />
+              <a href={`/product/reel/${file}.mp4`}>Download the recording</a>
+            </video>
+            <button type="button" class="clip-play" aria-label={`Play ${title}`} hidden>
+              <span aria-hidden="true">▶</span><span>{time}</span>
+            </button>
+          </div>
+          <p class="clip-error" role="status" hidden>Video unavailable. Try the full demo below.</p>
+          <div class="clip-caption">
+            <p>{detail}</p>
+            <a href={`/demos/${id}`} aria-label={`Full demo: ${title}`}>Full demo <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
   </div>
 </section>
 
+<script>
+  import { wireReel } from "./reel";
+  wireReel(document.querySelector<HTMLElement>(".reel")!);
+</script>
+
 <style>
-  .recordings { margin-block-start: clamp(72px, 9vw, 144px); scroll-margin-block-start: var(--phux-space-s6); }
-  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--phux-space-s3); margin-block-end: var(--phux-space-s6); }
-  .chapter, .clip-label { margin: 0; color: var(--phux-text-dim); font: var(--phux-type-caption-size) var(--font-code); letter-spacing: .1em; text-transform: uppercase; }
-  h2 { margin: var(--phux-space-s4) 0 0; font-size: clamp(var(--phux-type-display-size), 5vw, 4.5rem); line-height: 1.03; letter-spacing: -.06em; font-weight: var(--phux-weight-semibold); }
-  .recordings-link, .clip-copy a { display: inline-flex; align-items: center; gap: var(--phux-space-s3); min-height: var(--phux-space-touch-min); font-size: var(--phux-type-label-size); color: var(--phux-text-text); }
+  .reel {
+    margin-block-start: var(--home-gap);
+    border-radius: var(--phux-radius-lg);
+    padding: var(--home-pad);
+    background: var(--phux-layer-sidebar);
+    scroll-margin-block-start: var(--phux-space-s3);
+  }
+  .reel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--phux-space-s3); border-block-end: var(--phux-space-hairline) solid var(--phux-border-strong); }
+  .chapter, .reel-number, .reel-time { margin: 0; color: var(--phux-text-dim); font: var(--phux-type-caption-size) var(--font-code); letter-spacing: .1em; }
+  .chapter span { color: var(--home-acid); }
+  a { display: inline-flex; align-items: center; gap: var(--phux-space-s2); min-height: var(--phux-space-touch-min); font-size: var(--phux-type-label-size); }
   a:hover { text-decoration: underline; }
-  .recordings-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--phux-space-s3); }
-  .clip { min-width: 0; padding: var(--phux-space-s4); border-radius: var(--phux-radius-xl); background: var(--phux-layer-sidebar); scroll-margin-block-start: var(--phux-space-s6); }
-  .clip-label { display: flex; justify-content: space-between; gap: var(--phux-space-s2); margin-block-end: var(--phux-space-s4); }
-  video { display: block; width: 100%; aspect-ratio: var(--clip-aspect); background: var(--phux-layer-ground); border-radius: var(--phux-radius-md); }
-  .clip-copy { padding: var(--phux-space-s5) var(--phux-space-s2) 0; }
-  h3 { margin: 0; font-size: clamp(var(--phux-type-title-size), 2.8vw, 2.375rem); line-height: 1.12; letter-spacing: -.045em; font-weight: var(--phux-weight-semibold); }
-  .clip-copy p { margin: var(--phux-space-s3) 0 0; max-width: 46ch; color: var(--phux-text-dim); }
-  @media (max-width: 700px) {
-    .recordings-grid { grid-template-columns: minmax(0, 1fr); }
-    .clip { padding: var(--phux-space-s3); border-radius: var(--phux-radius-lg); }
+  .reel-layout { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.35fr); align-items: center; gap: clamp(var(--phux-space-s5), 4vw, 72px); padding-block-start: var(--phux-space-s8); }
+  h2 { margin: 0 0 var(--phux-space-s8); color: var(--phux-text-text); font-size: var(--home-display); font-weight: 770; letter-spacing: -.067em; line-height: .93; }
+  h2 span { display: block; }
+  .reel-choices:not([hidden]) { display: grid; }
+  .reel-choices button {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--phux-space-s3);
+    min-height: var(--phux-space-touch-min);
+    padding: var(--phux-space-s2) var(--phux-space-s3);
+    border-block-end: var(--phux-space-hairline) solid var(--phux-border-base);
+    color: var(--phux-text-dim);
+    text-align: start;
+    font-size: var(--phux-type-body-size);
+    cursor: pointer;
+  }
+  .reel-choices button:hover { background: var(--phux-wash-hover); color: var(--phux-text-text); }
+  .reel-choices button[aria-pressed="true"] { background: var(--home-acid); color: var(--home-ink); }
+  .reel-choices button[aria-pressed="true"] span { color: inherit; }
+  .reel-screen { min-width: 0; }
+  .clip { scroll-margin-block-start: var(--phux-space-s4); }
+  .clip + .clip { margin-block-start: var(--phux-space-s6); }
+  .reel[data-ready] .clip { margin-block-start: 0; }
+  .reel[data-ready] .clip-title { display: none; }
+  .clip-title { margin-block: 0 var(--phux-space-s3); font-size: var(--phux-type-title-size); }
+  .clip-frame {
+    position: relative;
+    display: grid;
+    align-items: center;
+    padding: clamp(var(--phux-space-s2), 2vw, 30px);
+    border-radius: var(--phux-radius-lg);
+    background:
+      radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--home-indigo), transparent 52%) 1px, transparent 1.5px) 0 0 / 9px 9px,
+      radial-gradient(ellipse at 0 100%, var(--home-indigo), transparent 72%),
+      var(--home-violet);
+  }
+  video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--home-ink); border-radius: var(--phux-radius-sm); }
+  .clip-play:not([hidden]) {
+    position: absolute;
+    inset-inline-end: clamp(var(--phux-space-s4), 3.5vw, 56px);
+    inset-block-end: clamp(var(--phux-space-s4), 3.5vw, 56px);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--phux-space-s3);
+    min-height: var(--phux-space-touch-min);
+    padding-inline: var(--phux-space-s5);
+    border-radius: var(--phux-radius-full);
+    background: var(--home-acid);
+    color: var(--home-ink);
+    font: var(--phux-type-label-size) var(--font-code);
+    cursor: pointer;
+  }
+  .clip-play:hover { background: var(--home-paper); }
+  .clip-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--phux-space-s4); padding-block-start: var(--phux-space-s2); font-size: var(--phux-type-label-size); color: var(--phux-text-dim); }
+  .clip-caption p { margin: 0; }
+  .clip-error { color: var(--phux-status-needs-you); font-size: var(--phux-type-label-size); }
+  @media (max-width: 840px) {
+    .reel-layout { grid-template-columns: minmax(0, 1fr); gap: var(--phux-space-s4); padding-block-start: var(--phux-space-s5); }
+    h2 { margin-block-end: var(--phux-space-s4); }
+    h2 span { display: inline; }
+    .reel-choices:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .reel-choices button { display: flex; min-width: 0; padding-inline: var(--phux-space-s2); font-size: var(--phux-type-caption-size); }
+    .reel-number, .reel-time { display: none; }
   }
 </style>

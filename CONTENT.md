@@ -17,28 +17,24 @@ Site chrome, page titles, demos, and the generated social card read that identit
 Changing it does not rename commands, packages, domains, protocol identifiers,
 or the canonical documentation. A product rename must migrate those deliberately.
 
-The homepage headline is **Run your agents. Stay in control.** The lede names
-the category and explains what that control means. Open with a native Rune
-capture and show real workflows next: an approval in Rune, a live resource, the
-same session in two clients, and a browser shell the visitor can use. Label
-sample data as such. Keep commands and output checkable, and avoid claims the
-recordings or docs cannot back.
+The homepage headline is **The terminal is yours.** One line names the category.
+Lead with real product captures, followed by three short edits, the same
+session in two clients, and a browser shell people can use. Put setup details
+and longer explanations on the linked pages.
 
 The reader runs coding agents in terminals and wants to know which one needs
 them, drive terminals from scripts, and reach other machines. Do not position
 phux as an editor alternative or make editor preference the reason to choose
 it. Editing capabilities remain factual reference information.
 
-Show noticing a blocked agent, running a command in a pane, and adding a
-machine before explaining the server. `HOME` owns this presentation;
+Show a blocked workflow, a live resource, and program status as JSON. `HOME` owns this presentation;
 `SITE.tagline` remains the technical identity used by documentation.
 
 Explain useful behavior before resource kinds and wire layers. Distinguish
 emitted agent lifecycle state from terminal-based detection. Client rendering
 state is not a second running process. Crew requires its documented source-checkout
 setup and a compatible build; it is not a zero-setup autonomous coordinator.
-Surface Crew as the first-party lead-and-workers path, with those requirements
-visible next to its setup link, rather than burying orchestration below terminal UI choices.
+Keep those requirements visible in the linked Crew setup.
 
 ## Readers and language
 

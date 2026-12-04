@@ -51,6 +51,7 @@ try {
   await page.waitForTimeout(350);
   assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuLab\.island)[^/]*\.js|\.wasm|\.mp4|\.glb|\/auth\/session|\/healthz/.test(url)), "first fold does not download video, terminal islands, 3D or WASM or allocate sessions");
   await verifyRecordings(page);
+  await verifySpareTerminal(page);
   await verifyClientComparison(page, artifacts);
   await page.evaluate(() => window.scrollTo(0, 0));
   await capture(page, `${artifacts}/home-desktop.png`);
@@ -111,17 +112,17 @@ try {
     await page.setViewportSize({ width, height: width < 600 ? 740 : 900 });
     await page.locator(".install-options").evaluate((node: HTMLDetailsElement) => { node.open = false; });
     await page.evaluate(() => window.scrollTo(0, 0));
-    const preview = (await page.locator(".stage-window").boundingBox())!;
+    const preview = (await page.locator(".product-stage").boundingBox())!;
     assert.ok(preview.y < (width < 600 ? 610 : 600), `the real product begins within the first screen at ${width}px`);
+    assert.ok(preview.height >= 250, `the angled product scene reserves its layout at ${width}px`);
     // Picture source selection and decoding happen after the viewport change.
-    const source = width <= 600 ? "rune-review-mobile.webp" : "rune-release-review/poster.webp";
+    const source = width <= 600 ? "rune-review-mobile.webp" : "rune-review-light.webp";
     await page.waitForFunction((name) => {
       const image = document.querySelector<HTMLImageElement>(".stage-window img");
       return image?.complete && image.naturalWidth > 0 && image.currentSrc.endsWith(name);
     }, source);
     const downloadBox = (await page.locator(".download-primary").boundingBox())!;
-    assert.ok(downloadBox.y + downloadBox.height < preview.y, "the primary download is visible before the reveal");
-    assert.ok(downloadBox.y + downloadBox.height < (width < 600 ? 500 : 600), "install is reachable without scrolling");
+    assert.ok(downloadBox.y + downloadBox.height < (width < 600 ? 500 : 700), `install is in the first view at ${width}px`);
     await page.locator(".install-options > summary").click();
     for (const name of ["Rune", "CLI"]) {
       await target(name).click();
@@ -206,19 +207,43 @@ try {
 }
 
 async function verifyRecordings(page: Page) {
-  await page.getByRole("link", { name: "See the handoff" }).click();
+  await page.getByRole("link", { name: "See it in action" }).click();
   assert.equal(new URL(page.url()).hash, "#rune-release-review");
-  for (const video of await page.locator(".clip video").all()) {
-    await video.scrollIntoViewIfNeeded();
-    await video.evaluate(async (node: HTMLVideoElement) => {
-      if (!node.paused || node.preload !== "none" || !node.controls || !node.playsInline) throw new Error("Recordings must be opt-in and inline");
-      await node.play();
-    });
+  let previous = page.locator("#rune-release-review video");
+  for (const [title, duration] of [["Needs you.", 6], ["Browser in a pane.", 7.7], ["Read it from code.", 8]] as const) {
+    const choice = page.getByRole("button", { name: title, exact: true });
+    await choice.click();
+    assert.equal(await choice.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".clip:visible").count(), 1, "exactly one visible recording");
+    assert.equal(await previous.evaluate(node => (node as HTMLVideoElement).paused), true, "switching pauses the last clip");
+    const video = page.getByLabel(title, { exact: true }).and(page.locator("video:visible"));
+    assert.ok(await video.evaluate((node: HTMLVideoElement) => node.paused && node.preload === "none" && !node.controls && node.playsInline));
+    await page.getByRole("button", { name: `Play ${title}`, exact: true }).click();
+    const player = await video.elementHandle();
+    await page.waitForFunction(node => node instanceof HTMLVideoElement && node.currentTime > 0, player);
     await video.evaluate((node: HTMLVideoElement) => {
-      node.pause();
-      if (!Number.isFinite(node.duration) || node.videoWidth < 1000 || node.textTracks.length !== 1) throw new Error("Recording or caption track unavailable");
+      if (!node.controls || node.videoWidth < 700 || node.textTracks.length !== 1) throw new Error("Recording or caption track unavailable");
       node.textTracks[0]!.mode = "hidden";
     });
-    await page.waitForFunction(node => node instanceof HTMLVideoElement && (node.textTracks[0]?.cues?.length ?? 0) > 0, await video.elementHandle());
+    assert.ok(Math.abs(await video.evaluate((node: HTMLVideoElement) => node.duration) - duration) < .1);
+    await page.waitForFunction(node => node instanceof HTMLVideoElement && (node.textTracks[0]?.cues?.length ?? 0) > 0, player);
+    previous = page.getByLabel(title, { exact: true }).and(page.locator("video"));
   }
+  await page.getByRole("link", { name: "See it in action" }).click();
+  assert.equal(await page.locator(".clip:visible").getAttribute("id"), "rune-release-review", "the hero can reopen a previously selected clip");
+}
+
+async function verifySpareTerminal(page: Page) {
+  const key = page.getByRole("button", { name: "Open the spare terminal" });
+  await key.focus();
+  await page.keyboard.press("Enter");
+  const shell = page.getByRole("dialog", { name: "localhost / after hours" });
+  const input = shell.getByRole("textbox", { name: "Command" });
+  await input.fill("fox");
+  await input.press("Enter");
+  assert.ok(await shell.getByRole("img", { name: /silver fox/ }).isVisible());
+  await input.fill("exit");
+  await input.press("Enter");
+  assert.equal(await shell.count(), 0);
+  assert.ok(await key.evaluate(node => document.activeElement === node), "closing restores focus to the spare key");
 }

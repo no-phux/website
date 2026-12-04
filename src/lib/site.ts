@@ -18,13 +18,13 @@ export const SITE = {
   designMode: "terminal",
   // Names the /og.png artwork. Link previews cache by URL, so change this
   // whenever src/pages/og.png.ts draws a different picture.
-  previewArtwork: "release-review",
+  previewArtwork: "terminal-is-yours",
   // Set when the WS demo backend is deployed. When empty the terminal island
   // renders the static poster + a "coming online" state instead of dialing out.
   demoWsUrl: import.meta.env.PUBLIC_PHUX_DEMO_WS ?? "",
 } as const;
 
-const heroLines = ["Run your agents.", "Stay in control."] as const;
+const heroLines = ["The terminal", "is yours."] as const;
 
 /**
  * Marketing leads with the job; documentation retains the precise product category.
@@ -34,7 +34,7 @@ const heroLines = ["Run your agents.", "Stay in control."] as const;
 export const HOME = {
   heroLines,
   headline: heroLines.join(" "),
-  lede: "The open-source terminal multiplexer for coding agents. See what needs you, rejoin from another screen, and drive any pane from code.",
+  lede: "The open-source terminal multiplexer for coding agents.",
   title: `${name} — a terminal multiplexer for AI coding agents`,
   description: "A terminal multiplexer for AI coding agents. See which agent is working, idle, or waiting on you, and drive any terminal from code, on your own machines.",
 } as const;

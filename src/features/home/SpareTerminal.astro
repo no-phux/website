@@ -1,0 +1,86 @@
+<button class="spare-key" type="button" aria-label="Open the spare terminal" title="Spare terminal" hidden>~</button>
+<dialog class="spare" aria-labelledby="spare-title">
+  <header>
+    <h2 id="spare-title">localhost / after hours</h2>
+    <form method="dialog"><button type="submit" aria-label="Close the spare terminal">×</button></form>
+  </header>
+  <div class="spare-body">
+    <p class="spare-output" role="status">You found the spare terminal. Type <code>help</code>.</p>
+    <img class="spare-fox" width="1100" height="767" alt="The old phux mascot: a silver fox, still here after hours." hidden />
+    <form class="spare-input">
+      <label for="spare-command" aria-label="Command">❯</label>
+      <input id="spare-command" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48" />
+      <button type="submit">Run</button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  const key = document.querySelector<HTMLButtonElement>(".spare-key")!;
+  const terminal = document.querySelector<HTMLDialogElement>(".spare")!;
+  const form = terminal.querySelector<HTMLFormElement>(".spare-input")!;
+  const input = form.querySelector("input")!;
+  const output = terminal.querySelector(".spare-output")!;
+  const fox = terminal.querySelector<HTMLImageElement>(".spare-fox")!;
+  const responses = new Map([
+    ["help", "help · whoami · fox · clear · exit"],
+    ["whoami", "root of your own damn terminal."],
+    ["fox", "The fox was here first. It still has a key."],
+    ["clear", ""],
+  ]);
+  key.hidden = false;
+  key.addEventListener("click", () => {
+    terminal.showModal();
+    input.focus();
+  });
+  terminal.addEventListener("close", () => key.focus());
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const command = input.value.trim().toLowerCase();
+    input.value = "";
+    if (!command) return;
+    if (command === "exit") return terminal.close();
+    fox.hidden = command !== "fox";
+    if (!fox.hidden && !fox.getAttribute("src")) fox.src = "/fox/mascot.webp";
+    output.textContent = responses.get(command) ?? "Command not found. Try help.";
+  });
+</script>
+
+<style>
+  .spare-key {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--phux-space-touch-min);
+    min-height: var(--phux-space-touch-min);
+    border: var(--phux-space-hairline) solid currentColor;
+    border-radius: var(--phux-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: var(--phux-type-lead-size) var(--font-code);
+    cursor: pointer;
+  }
+  .spare-key:hover { background: var(--home-ink); color: var(--home-acid); }
+  .spare {
+    position: fixed;
+    inset: 0;
+    width: min(34rem, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    border: var(--phux-space-hairline) solid var(--home-acid);
+    border-radius: var(--phux-radius-md);
+    color: var(--home-acid);
+    background: var(--phux-layer-ground);
+    box-shadow: var(--phux-elevation-overlay);
+    font: var(--phux-type-label-size) var(--font-code);
+  }
+  .spare::backdrop { background: var(--phux-layer-scrim); }
+  .spare header, .spare-input { display: flex; align-items: center; gap: var(--phux-space-s3); }
+  .spare header { justify-content: space-between; padding-inline: var(--phux-space-s4); border-block-end: var(--phux-space-hairline) solid var(--phux-border-strong); }
+  .spare h2 { margin: 0; font: inherit; }
+  .spare-body { padding: var(--phux-space-s5); }
+  .spare-output { min-height: 2em; margin: 0 0 var(--phux-space-s4); }
+  .spare-fox { width: min(100%, 17rem); height: auto; margin: 0 auto var(--phux-space-s4); }
+  .spare input { flex: 1; min-width: 0; min-height: var(--phux-space-touch-min); padding-inline: var(--phux-space-s2); border-block-end: var(--phux-space-hairline) solid var(--phux-border-control); font-size: 1rem; color: inherit; background: transparent; }
+  .spare button { min-width: var(--phux-space-touch-min); min-height: var(--phux-space-touch-min); cursor: pointer; }
+  [hidden] { display: none !important; }
+</style>

@@ -1,0 +1,7 @@
+WEBVTT
+
+00:00.000 --> 00:03.000
+The finished check is still visible after returning to the shell.
+
+00:03.000 --> 00:08.000
+Read the same status through the phux CLI as JSON.

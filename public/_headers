@@ -13,6 +13,9 @@
 /product/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
+/product/reel/*.vtt
+  Content-Type: text/vtt; charset=utf-8
+
 # Build-time JSON (the search index, docs manifest): fresh within minutes of a deploy.
 /api/*.json
   Cache-Control: public, max-age=300, stale-while-revalidate=3600

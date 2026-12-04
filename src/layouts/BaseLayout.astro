@@ -43,9 +43,9 @@ const wordmark = await wordmarkHtml({ decorative: true });
 ---
 
 <!doctype html>
-<html lang="en" data-design={SITE.designMode} data-home={minimal || undefined}>
+<html lang="en" data-design={SITE.designMode} data-theme={minimal ? "dark" : undefined} data-home={minimal || undefined}>
   <head>
-    <Head title={title} description={description} type="website" />
+    <Head title={title} description={description} type="website" dark={minimal} />
     <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />
   </head>
@@ -53,7 +53,7 @@ const wordmark = await wordmarkHtml({ decorative: true });
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-frame">
       <nav class="nav" aria-label="Primary navigation">
-        <a class="brand" href="/" aria-label={SITE.name}>{minimal ? <span class="home-wordmark"><picture><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img src={`/brand/images/mark.svg?v=${brand.version}`} width="42" height="42" alt="" /></picture><Fragment set:html={wordmark} /></span> : <><picture><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img class="brand-fox" src={`/brand/images/mark.svg?v=${brand.version}`} alt="" width="32" height="32" /></picture><Fragment set:html={wordmark} /></>}</a>
+        <a class="brand" href="/" aria-label={SITE.name}>{minimal ? <span class="home-wordmark"><img src={`/brand/images/mark.svg?v=${brand.version}`} width="42" height="42" alt="" /><Fragment set:html={wordmark} /></span> : <><picture><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img class="brand-fox" src={`/brand/images/mark.svg?v=${brand.version}`} alt="" width="32" height="32" /></picture><Fragment set:html={wordmark} /></>}</a>
         <div class="links"><Fragment set:html={nav} /></div>
       </nav>
     </header>
@@ -123,13 +123,13 @@ const wordmark = await wordmarkHtml({ decorative: true });
   /* The landing reads the same brand tokens as the rest of marketing; only its
      layout constants differ. */
   :global(html[data-home]) {
-    --content-wide: 1440px;
-    --page-gutter: clamp(16px, 3vw, 48px);
+    --content-wide: 1680px;
+    --page-gutter: clamp(10px, 1.6vw, 28px);
     -webkit-font-smoothing: antialiased;
   }
-  :global(html[data-home]) .nav { height: 68px; border-bottom: var(--phux-space-hairline) solid var(--phux-border-muted); }
+  :global(html[data-home]) .nav { height: 62px; }
   .home-wordmark { display: inline-flex; align-items: center; gap: var(--phux-space-s2); color: var(--color-fg); font-size: var(--phux-type-display-size); font-weight: var(--phux-weight-semibold); letter-spacing: -.05em; }
-  .home-wordmark picture, .home-wordmark img { display: block; width: var(--phux-space-s8); height: var(--phux-space-s8); }
+  .home-wordmark img { display: block; width: var(--phux-space-s8); height: var(--phux-space-s8); }
   .quiet-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--phux-space-s3) var(--phux-space-s6); border-top: var(--phux-space-hairline) solid var(--color-rule); padding-block: var(--phux-space-s5) var(--phux-space-s8); color: var(--color-dim); font-size: var(--phux-type-caption-size); }
   /* 44px targets already space the rows; the gap only separates links. */
   .quiet-foot nav { display: flex; flex-wrap: wrap; gap: 0 var(--phux-space-s5); }
@@ -145,7 +145,7 @@ const wordmark = await wordmarkHtml({ decorative: true });
     :global(html[data-home] .site-nav-links [aria-label="GitHub — phux source code"] span) { display: none; }
   }
   @media (max-width: 360px) {
-    .home-wordmark picture { display: none; }
+    .home-wordmark img { display: none; }
   }
   /* Keep the full primary navigation readable and reachable on small screens. */
   @media (max-width: 560px) {

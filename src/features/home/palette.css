@@ -1,0 +1,21 @@
+/* Homepage campaign inks. Page chrome and interactive states keep brand tokens. */
+html[data-home] {
+  --home-acid: #e2ff5c;
+  --home-ink: #191d16;
+  --home-violet: #a99bfa;
+  --home-indigo: #443382;
+  --home-paper: #eeeee4;
+  --home-gap: var(--phux-space-s2);
+  --home-pad: clamp(var(--phux-space-s5), 3.4vw, 56px);
+  --home-display: clamp(2.85rem, 6.5vw, 7.5rem);
+}
+
+@media (forced-colors: active) {
+  html[data-home] {
+    --home-acid: Canvas;
+    --home-ink: CanvasText;
+    --home-violet: Canvas;
+    --home-indigo: CanvasText;
+    --home-paper: Canvas;
+  }
+}

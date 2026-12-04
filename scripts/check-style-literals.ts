@@ -14,7 +14,7 @@ export type Counts = Record<string, number>;
 const SCANNED = new Set([".css", ".astro", ".ts", ".tsx"]);
 
 /** Token-owning files, where literals are the definition. */
-export const OWNER_PATHS = new Set(["src/styles/brand-tokens.css", "src/features/docs/reader/styles/tokens.css"]);
+export const OWNER_PATHS = new Set(["src/styles/brand-tokens.css", "src/features/docs/reader/styles/tokens.css", "src/features/home/palette.css"]);
 
 /** Illustration scenes may keep literals when they carry this header: the motion
  *  scenes and the vgpu light-lab concept (its own art direction, pinned dark). */

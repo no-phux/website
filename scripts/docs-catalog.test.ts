@@ -99,6 +99,7 @@ describe("flat page frontmatter", () => {
   test("/performance follows the comparison and becomes a sidebar page", async () => {
     await guide("compare.md", { group: "start", order: 4 });
     const { out } = await writeSite();
+    expect(await readFile(join(out, "compare.md"), "utf8")).toContain('nav: "Compare phux"\n');
     const pages: string[] = (await metadata(out)).pages;
     expect(pages.slice(pages.indexOf("compare"), pages.indexOf("compare") + 2)).toEqual(["compare", "[Performance](/performance)"]);
     const tree = docsSource(
