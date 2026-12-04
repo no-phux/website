@@ -28,7 +28,7 @@ export function heroActions(action: Action): Promise<string> {
         href: "#live-workspace",
         variant: "ghost",
         ariaLabel: "Open the browser demo",
-        children: ["Try it first"],
+        children: ["Try the demo"],
         trailingIcon: h.span.attr("aria-hidden", "true").children("↗"),
         className: "try-link",
       }),

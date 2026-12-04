@@ -3,16 +3,15 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { chromium } from "playwright-core";
+import { chromium, type Page } from "playwright-core";
 import { verifyStaticHome } from "./home-static-checks";
 import { declineAnalytics } from "./home-consent-checks";
-import { verifyFox } from "./home-fox-checks";
 import { verifyHomeContent } from "./home-content-checks";
 import { verifyDeviceInstalls, verifyLinuxRune } from "./home-platform-checks";
 import { installTab, verifyInstallDock } from "./home-dock-checks";
 import { platformVisitors } from "./home-platform-fixtures";
 import { homeServer } from "./home-server";
-import { capture, enableDataSaver, localContext } from "./acceptance-browser";
+import { capture, localContext } from "./acceptance-browser";
 import { verifyEmailFallback } from "./home-email-fallback-checks";
 import { verifyClientComparison, verifyHomeAuthReturn, verifyHostedShell, verifyTouchComparison, verifyWorkspaceInstallCopy, verifyWorkspaceResize } from "./home-interaction-checks";
 
@@ -47,22 +46,15 @@ try {
   await declineAnalytics(page);
   await verifyHomeContent(page);
   assert.equal(await page.locator("#home-light iframe").count(), 0, "no live app exists before scrolling");
-  assert.ok(await page.locator(".client-comparison").isVisible(), "real product screenshots lead the page");
+  assert.ok(await page.locator(".stage-window img").isVisible(), "a real product capture leads the page");
   assert.equal(await page.locator(".download-primary").getAttribute("href"), "/download/rune", "the primary action downloads the Rune release");
   await page.waitForTimeout(350);
-  assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuLab\.island)[^/]*\.js|\.wasm|\/auth\/session|\/healthz|phux-architecture\.mp4/.test(url)), "first fold does not download demo islands, GPU, WASM, film or allocate sessions");
-  await verifyFox(page);
+  assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuLab\.island)[^/]*\.js|\.wasm|\.mp4|\.glb|\/auth\/session|\/healthz/.test(url)), "first fold does not download video, terminal islands, 3D or WASM or allocate sessions");
+  await verifyRecordings(page);
   await verifyClientComparison(page, artifacts);
   await page.evaluate(() => window.scrollTo(0, 0));
   await capture(page, `${artifacts}/home-desktop.png`);
   await capture(page, `${artifacts}/home-full.png`, { fullPage: true });
-  // The real 3D behavior was checked above. Keep motion for tour playback,
-  // but stop the software GPU before running the remaining interaction checks.
-  await context.addInitScript(enableDataSaver);
-  await page.evaluate(enableDataSaver);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.locator("[data-fox][data-live]").waitFor({ state: "detached" });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   assert.equal(await page.locator("#how-it-works").count(), 0, "no homepage explainer");
   assert.equal(await page.locator(".hero-headline, .live-invitation, .features").count(), 0, "the landing carries no slogan block");
   await page.locator(".install-options > summary").click();
@@ -78,7 +70,7 @@ try {
   assert.equal(await page.locator("body > header").count(), 1, "the landing carries one top bar");
   assert.deepEqual(
     await page.locator("body > header nav[aria-label='Primary navigation']").getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("aria-label") ?? (link as HTMLElement).innerText)),
-    ["phux", "Docs", "GitHub — phux source code"],
+    ["phux", "Demos", "Docs", "GitHub — phux source code"],
     "the top bar carries a recognizable GitHub source badge",
   );
   assert.equal(await page.locator(".tour-distant-host").count(), 3, "restrained background hosts");
@@ -119,8 +111,12 @@ try {
     await page.setViewportSize({ width, height: width < 600 ? 740 : 900 });
     await page.locator(".install-options").evaluate((node: HTMLDetailsElement) => { node.open = false; });
     await page.evaluate(() => window.scrollTo(0, 0));
-    const preview = (await page.locator(".client-comparison").boundingBox())!;
-    assert.ok(preview.y < (width < 600 ? 740 : 650), `the fox and real product begin within the first screen at ${width}px`);
+    const preview = (await page.locator(".stage-window").boundingBox())!;
+    assert.ok(preview.y < (width < 600 ? 610 : 600), `the real product begins within the first screen at ${width}px`);
+    assert.ok(await page.locator(".stage-window img").evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      return img.currentSrc.endsWith(innerWidth <= 600 ? "rune-review-mobile.webp" : "rune-release-review/poster.webp");
+    }), `an appropriately framed Rune capture loads at ${width}px`);
     const downloadBox = (await page.locator(".download-primary").boundingBox())!;
     assert.ok(downloadBox.y + downloadBox.height < preview.y, "the primary download is visible before the reveal");
     assert.ok(downloadBox.y + downloadBox.height < (width < 600 ? 500 : 600), "install is reachable without scrolling");
@@ -205,4 +201,22 @@ try {
 } finally {
   await browser.close();
   server.stop(true);
+}
+
+async function verifyRecordings(page: Page) {
+  await page.getByRole("link", { name: "See the handoff" }).click();
+  assert.equal(new URL(page.url()).hash, "#rune-release-review");
+  for (const video of await page.locator(".clip video").all()) {
+    await video.scrollIntoViewIfNeeded();
+    await video.evaluate(async (node: HTMLVideoElement) => {
+      if (!node.paused || node.preload !== "none" || !node.controls || !node.playsInline) throw new Error("Recordings must be opt-in and inline");
+      await node.play();
+    });
+    await video.evaluate((node: HTMLVideoElement) => {
+      node.pause();
+      if (!Number.isFinite(node.duration) || node.videoWidth < 1000 || node.textTracks.length !== 1) throw new Error("Recording or caption track unavailable");
+      node.textTracks[0]!.mode = "hidden";
+    });
+    await page.waitForFunction(node => node instanceof HTMLVideoElement && (node.textTracks[0]?.cues?.length ?? 0) > 0, await video.elementHandle());
+  }
 }

@@ -2,13 +2,13 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AuthReturn from "../features/terminal/AuthReturn.astro";
 import ClientComparison from "../features/home/ClientComparison.astro";
-import Fox from "../features/home/fox/Fox.astro";
+import ProductStage from "../features/home/ProductStage.astro";
+import Recordings from "../features/home/Recordings.astro";
 import LiveWorkspaceSection from "../features/home/LiveWorkspaceSection.astro";
 import Exhibits from "../features/home/Exhibits.astro";
 import { HOME, SITE, docsHref } from "../lib/site";
 import { cliInstall, desktopInstall, installTargets, linuxArchLabels, linuxArches, runeDockNote, runeDownload, runeInstall, runeLinuxDownload } from "../features/install/install";
 import release from "../lib/release.json";
-import brand from "../../brand.lock.json";
 import { installActions } from "../features/install/platform";
 import { iosDownload } from "../features/install/install";
 import { heroActions, deviceInstall } from "../features/home/render-actions";
@@ -48,8 +48,7 @@ const dock = await renderInstallDock({
   <div class="home">
     <section class="hero" aria-labelledby="product-name">
       <div class="hero-intro">
-        <div class="hero-copy">
-        <h1 id="product-name">{HOME.headline}</h1>
+        <h1 id="product-name">{HOME.heroLines[0]} <span>{HOME.heroLines[1]}</span></h1>
         <div class="hero-decision">
           <p class="hero-description">{HOME.lede}</p>
           <div class="download-actions"><Fragment set:html={hero} /></div>
@@ -62,29 +61,40 @@ const dock = await renderInstallDock({
             </p>
             <p class="linux-rune-status" data-linux-status role="status" aria-live="polite"></p>
           </div>
-      <details class="install-options" id="install-options"><summary>All platforms</summary>
-      <Fragment set:html={dock} />
-        <p class="release-links">
-          {release.url && <a href={release.url}>CLI {release.tag}</a>}
-          {release.rune?.url && <a href={release.rune.url}>Rune {String(release.rune.tag ?? "").replace("rune-", "")}</a>}
-          <a href={docsHref("/installation")}>Installation guide ↗</a>
-        </p>
-      </details>
+          <details class="install-options" id="install-options">
+            <summary>All platforms</summary>
+            <Fragment set:html={dock} />
+            <p class="release-links">
+              {release.url && <a href={release.url}>CLI {release.tag}</a>}
+              {release.rune?.url && <a href={release.rune.url}>Rune {String(release.rune.tag ?? "").replace("rune-", "")}</a>}
+              <a href={docsHref("/installation")}>Installation guide ↗</a>
+            </p>
+          </details>
         </div>
-        </div>
-        <div class="hero-art"><Fox /></div>
+      </div>
+      <ProductStage />
+    </section>
+
+    <Recordings />
+
+    <section class="clients" aria-labelledby="clients-title">
+      <div class="clients-heading">
+        <p class="chapter">02 / Clients</p>
+        <h2 id="clients-title">Change clients. Keep the session.</h2>
+        <p>Switch from your terminal to Rune without restarting the work. Compare two real captures of the same workspace.</p>
       </div>
       <ClientComparison />
     </section>
-
-    <Exhibits />
   </div>
 
   <LiveWorkspaceSection />
 
+  <div class="home"><Exhibits /></div>
+
   <section class="closing home" aria-labelledby="closing-title">
     <div class="closing-copy">
-      <h2 id="closing-title">Start with one command.</h2>
+      <p class="chapter">Open source / Apache-2.0</p>
+      <h2 id="closing-title">Put phux to work.</h2>
       <div class="closing-command">
         <div data-closing-variant="cli"><Fragment set:html={closingCli} /></div>
         <div data-closing-variant="rune" hidden><Fragment set:html={closingRune} /></div>
@@ -92,7 +102,6 @@ const dock = await renderInstallDock({
       <Fragment set:html={closingInstall} />
       <a class="closing-platforms" href={docsHref("/installation")}>All platforms ↗</a>
     </div>
-    <picture class="closing-fox" aria-hidden="true"><source srcset={`/brand/images/mark-dark.svg?v=${brand.version}`} media="(prefers-color-scheme: light)" /><img src={`/brand/images/mark.svg?v=${brand.version}`} width="340" height="340" alt="" loading="lazy" /></picture>
   </section>
 
   <details class="connection-details home" id="connection-details">
@@ -133,17 +142,18 @@ const dock = await renderInstallDock({
 <style>
   /* Every value comes from the brand tokens (src/styles/brand-tokens.css). The
      hero download is the one metal control in view; the closing one is flat. */
-  .home { width: min(100%, 1240px); margin-inline: auto; padding-inline: var(--phux-space-s10); box-sizing: border-box; }
-  .hero { padding-top: 28px; }
-  .hero-intro { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: var(--phux-space-s3); margin-bottom: var(--phux-space-s8); }
-  .hero-copy { position: relative; z-index: 1; padding-block: 22px; }
-  .hero-art { margin-block: -24px -20px; margin-inline: -36px -38px; pointer-events: none; overflow: clip; }
-  h1 { margin: 0 0 22px; max-width: 17ch; color: var(--phux-text-text); font-size: clamp(var(--phux-type-display-size), 4.5vw, 3rem); line-height: 1.08; font-weight: var(--phux-weight-semibold); text-wrap: balance; }
-  .hero-description { margin: 0 0 26px; max-width: 44ch; color: var(--phux-text-dim); font-size: clamp(var(--phux-type-lead-size), 1.4vw, 1.125rem); line-height: 1.55; }
+  .home { width: min(100%, var(--content-wide)); margin-inline: auto; padding-inline: var(--page-gutter); }
+  .hero { padding-block-start: clamp(var(--phux-space-s8), 5vw, 76px); }
+  .hero-intro { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: var(--phux-space-s8); margin-block-end: var(--phux-space-s6); }
+  h1 { margin: 0; color: var(--phux-text-text); font-size: clamp(var(--phux-type-display-size), 6.05vw, 6rem); line-height: .99; letter-spacing: -.073em; font-weight: var(--phux-weight-semibold); }
+  h1 span { display: block; color: var(--phux-text-dim); }
+  .hero-decision { padding-block-start: var(--phux-space-s2); max-width: 29rem; justify-self: end; min-width: 0; }
+  .hero-description { margin: 0 0 var(--phux-space-s5); max-width: 40ch; color: var(--phux-text-dim); font-size: clamp(var(--phux-type-lead-size), 1.4vw, 1.1875rem); line-height: 1.5; text-wrap: pretty; }
   .download-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--phux-space-s3) var(--phux-space-s5); }
   /* The hero download is Fluid's primary button at hero height, in the one
      metal finish in view; the closing download stays flat. */
   .download-actions :global(.download-primary), .closing-copy :global(.download-final) { height: auto; min-height: 3.5rem; padding-inline: var(--phux-space-s6); gap: var(--phux-space-s6); font-weight: 550; }
+  .download-actions :global(.try-link) { min-height: var(--phux-space-touch-min); padding-inline: var(--phux-space-s3); }
   .download-actions :global(.download-primary > span[aria-hidden]:first-child) { background: var(--phux-metal); box-shadow: var(--phux-elevation-raised); }
   .download-actions :global([data-device-icon]), .closing-copy :global([data-device-icon]) { font-size: var(--fs-title); }
   .install-options :global(.install) { position: relative; width: 100%; box-sizing: border-box; padding: var(--phux-space-s3) var(--phux-space-s4) 0; border-radius: var(--radius-xl); background: var(--surface-2); box-shadow: var(--shadow-2); }
@@ -180,11 +190,15 @@ const dock = await renderInstallDock({
   .install-options :global(.copy-status) { min-height: var(--phux-space-s5); margin: 3px 0 0; color: var(--phux-text-dim); font-size: var(--phux-type-micro-size); line-height: var(--phux-type-micro-line-height); }
   .release-links { display: flex; flex-wrap: wrap; gap: var(--phux-space-s1) 14px; margin: 10px 0 0; color: var(--phux-text-faint); font-size: var(--phux-type-micro-size); }
   .release-links a { display: inline-flex; align-items: center; min-height: var(--phux-space-s8); }
-  .closing { display: flex; align-items: center; justify-content: space-between; gap: var(--phux-space-s10); margin-top: 100px; padding-block: 62px; border-top: var(--phux-space-hairline) solid var(--phux-border-base); border-bottom: var(--phux-space-hairline) solid var(--phux-border-base); }
-  .closing h2 { margin: 0; color: var(--phux-text-text); font-size: clamp(var(--phux-type-display-size), 3.6vw, 2.75rem); line-height: 1.1; font-weight: var(--phux-weight-semibold); }
+  .clients { margin-block-start: clamp(72px, 9vw, 144px); }
+  .clients-heading { margin-block-end: var(--phux-space-s8); }
+  .clients-heading p:last-child { max-width: 56ch; margin-block-start: var(--phux-space-s3); color: var(--phux-text-dim); }
+  .chapter { margin: 0 0 var(--phux-space-s4); color: var(--phux-text-dim); font: var(--phux-type-caption-size) var(--font-code); letter-spacing: .1em; text-transform: uppercase; }
+  .clients h2, .closing h2 { margin: 0; color: var(--phux-text-text); font-size: clamp(var(--phux-type-display-size), 5vw, 4.5rem); line-height: 1.03; letter-spacing: -.06em; font-weight: var(--phux-weight-semibold); text-wrap: balance; }
+  .clients h2 { max-width: 17ch; }
+  .closing { margin-block-start: clamp(72px, 9vw, 144px); }
+  .closing-copy { padding: clamp(var(--phux-space-s6), 7vw, 100px); border-radius: var(--phux-radius-xl); background: radial-gradient(ellipse at 100% 0, var(--phux-wash-selected), transparent 70%), var(--phux-layer-sidebar); }
   .closing-platforms { display: inline-flex; align-items: center; min-height: var(--phux-space-touch-min); margin-inline-start: var(--phux-space-s6); color: var(--phux-text-dim); font-size: var(--phux-type-caption-size); }
-  .closing-fox { flex: none; width: 280px; height: 280px; }
-  .closing-fox img { display: block; width: 100%; height: 100%; object-fit: contain; }
   .connection-details { margin-top: 28px; margin-bottom: var(--phux-space-s12); }
   .connection-details > summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; color: var(--phux-text-faint); font-size: var(--phux-type-caption-size); list-style: none; cursor: pointer; }
   .connection-details > summary::-webkit-details-marker { display: none; }
@@ -192,35 +206,17 @@ const dock = await renderInstallDock({
   .connection-details[open] > summary > span { transform: rotate(45deg); }
   .terminal { margin-top: var(--phux-space-s4); }
   [hidden] { display: none !important; }
-  @media (max-width: 900px) {
-    .home { padding-inline: 28px; }
-    .hero-intro { gap: 0; grid-template-columns: 1.1fr 1fr; }
-    .hero-art { margin-inline: -36px -20px; }
-    h1 { font-size: clamp(var(--phux-type-display-size), 4.8vw, 3rem); }
-    .closing-fox { width: 220px; height: 220px; }
-  }
-  @media (max-width: 650px) {
-    .home { padding-inline: var(--phux-space-s5); }
-    .hero { padding-top: 18px; }
-    .hero-intro { grid-template-columns: 1fr; gap: 0; margin-bottom: var(--phux-space-s6); }
-    .hero-copy { padding-block: var(--phux-space-s3) 0; }
-    .hero-art { width: min(100%, 340px); margin: -28px auto -24px; }
-    h1 { max-width: none; margin-bottom: var(--phux-space-s3); font-size: clamp(var(--phux-type-display-size), 8.4vw, 2.625rem); }
-    .hero-description { margin-bottom: var(--phux-space-s4); font-size: var(--phux-type-lead-size); line-height: 1.5; }
-    .download-actions { gap: var(--phux-space-s3); }
-    .download-actions :global(.download-primary) { min-height: 3.25rem; gap: var(--phux-space-s4); padding-inline: var(--phux-space-s4); }
+  @media (max-width: 760px) {
+    .hero-intro { grid-template-columns: 1fr; gap: var(--phux-space-s4); margin-block-end: var(--phux-space-s4); }
+    .hero-decision { justify-self: start; padding: 0; }
+    h1 { font-size: clamp(2.125rem, 10.5vw, 4.625rem); }
+    .hero-description { margin-block-end: var(--phux-space-s4); }
+    .download-actions { gap: var(--phux-space-s2) var(--phux-space-s1); }
+    .download-actions :global(.download-primary) { min-height: 3.25rem; gap: var(--phux-space-s3); padding-inline: var(--phux-space-s3); }
+    .download-actions :global(.try-link) { min-height: var(--phux-space-touch-min); padding-inline: var(--phux-space-s1); }
     .download-note { margin-top: 10px; }
-    .closing { position: relative; margin-top: var(--phux-space-s16); padding-block: var(--phux-space-s10); overflow: hidden; }
-    .closing h2 { font-size: clamp(var(--phux-type-display-size), 8vw, 2.125rem); }
-    .closing-fox { display: none; }
     .closing-platforms { margin: 10px 0 0; display: flex; width: fit-content; }
     .connection-details { margin-top: 18px; }
-  }
-  /* A 320px phone wraps the headline and lede onto more lines (more so with
-     Linux font rasterising), so a smaller fox keeps the real product in the
-     first screen. */
-  @media (max-width: 360px) {
-    .hero-art { width: min(100%, 13.5rem); }
   }
   @media (scripting: none) { .install-options :global([role="tablist"]) { display: none; } }
 </style>

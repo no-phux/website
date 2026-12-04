@@ -1,24 +1,23 @@
 ---
 const clients = [
-  { id: "tui", label: "TUI", src: "/product/tui-workspace.webp", alt: "Real phux TUI showing coding agents and sessions in the default workspace." },
-  { id: "gui", label: "Desktop", src: "/product/desktop-workspace.webp", alt: "Real phux desktop showing the same default workspace, session sidebar, and agent tabs." },
+  { id: "tui", label: "TUI", src: "/product/tui-release-review.webp", alt: "The phux terminal UI showing the storefront session waiting for release approval." },
+  { id: "gui", label: "Rune", src: "/product/rune-review-light.webp", alt: "Phux Rune showing the same storefront session and release prompt in its light theme." },
 ];
 ---
-<figure class="client-comparison" data-comparison aria-label="Compare the real phux TUI and Desktop workspace">
-  <div class="comparison-stage" style="--reveal: 38%">
+<figure class="client-comparison" data-comparison aria-label="Compare the storefront session in the terminal UI and Rune">
+  <div class="comparison-stage" style="--reveal: 33%">
     {clients.map(client => (
       <a class={`client-layer client-${client.id}`} href={client.src} data-product-image aria-label={`Enlarge ${client.label} screenshot`}>
-        {/* Below the hero: the TUI layer shows first, the desktop reveal can wait. */}
-        <img src={client.src} width="3088" height="1740" alt={client.alt} loading={client.id === "tui" ? "eager" : "lazy"} decoding="async" />
+        <img src={client.src} width="1740" height="810" alt={client.alt} loading="lazy" decoding="async" />
       </a>
     ))}
     <div class="comparison-divider" aria-hidden="true"><span>‹ ›</span></div>
-    <input class="comparison-range" type="range" min="0" max="100" value="38" step="1" aria-label="Reveal desktop client" aria-valuetext="38% desktop client" hidden />
+    <input class="comparison-range" type="range" min="0" max="100" value="33" step="1" aria-label="Reveal desktop client" aria-valuetext="33% desktop client" hidden />
   </div>
   <figcaption>
     <button type="button" data-client-position="0" hidden>TUI</button>
     <span class="comparison-hint">Drag to compare</span>
-    <button type="button" data-client-position="100" hidden>Desktop</button>
+    <button type="button" data-client-position="100" hidden>Rune desktop</button>
   </figcaption>
 </figure>
 <dialog class="product-image" aria-label="Product screenshot">
@@ -63,7 +62,7 @@ const clients = [
 </script>
 <style>
   .client-comparison { width: 100%; margin: 0; text-align: start; }
-  .comparison-stage { position: relative; aspect-ratio: 3088 / 1740; overflow: hidden; isolation: isolate; border: var(--phux-space-hairline) solid var(--phux-border-base); border-radius: var(--phux-radius-lg); background: var(--phux-layer-raised); box-shadow: var(--phux-elevation-floating); }
+  .comparison-stage { position: relative; aspect-ratio: 1740 / 810; overflow: hidden; isolation: isolate; border: var(--phux-space-hairline) solid var(--phux-border-base); border-radius: var(--phux-radius-lg); background: var(--phux-layer-raised); box-shadow: var(--phux-elevation-floating); }
   .client-layer { position: absolute; inset: 0; display: block; cursor: zoom-in; }
   .client-layer img { display: block; width: 100%; height: 100%; object-fit: contain; }
   .client-gui { clip-path: inset(0 0 0 calc(100% - var(--reveal))); }
@@ -74,9 +73,9 @@ const clients = [
   .comparison-range::-moz-range-thumb { width: 44px; height: 44px; background: transparent; border: 0; }
   .comparison-range:focus-visible { outline: none; }
   .comparison-stage:has(.comparison-range:focus-visible) .comparison-divider > span { outline: var(--phux-focus-ring-width) solid var(--phux-border-focus); outline-offset: var(--phux-focus-ring-offset); }
-  figcaption { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 4px; }
-  figcaption button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--phux-text-dim); font: var(--phux-type-caption-size) var(--font-reading); cursor: pointer; }
-  figcaption button[aria-pressed=true] { color: var(--phux-text-text); text-decoration: underline; text-underline-offset: 4px; }
+  figcaption { display: flex; justify-content: space-between; align-items: center; gap: var(--phux-space-s2); margin-block-start: var(--phux-space-s2); }
+  figcaption button { min-height: var(--phux-space-touch-min); padding-inline: var(--phux-space-s4); border: 0; border-radius: var(--phux-radius-full); background: var(--phux-layer-sidebar); color: var(--phux-text-dim); font: var(--phux-type-caption-size) var(--font-reading); cursor: pointer; }
+  figcaption button:is(:hover, [aria-pressed=true]) { background: var(--phux-wash-selected); color: var(--phux-text-text); }
   .comparison-hint { color: var(--phux-text-faint); font-size: var(--phux-type-micro-size); }
   .product-image { width: min(1600px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 44px 12px 12px; border: var(--phux-space-hairline) solid var(--phux-border-base); border-radius: var(--phux-radius-lg); background: var(--phux-layer-overlay); color: var(--phux-text-text); box-shadow: var(--phux-elevation-overlay); }
   .product-image::backdrop { background: var(--phux-layer-scrim); }

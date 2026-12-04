@@ -51,7 +51,7 @@ kept over Fluid, and what intentionally stays native HTML, and why.
   text uses `accent.accent_text`.
 - **Type** is the seven roles (`micro`, `caption`, `label`, `body`, `lead`,
   `title`, `display`) in `rem`, so browser text size applies. Marketing
-  headlines may be fluid between `display` and 3rem with `clamp()`. Emphasis
+  headlines use `clamp()` to scale across viewports. Emphasis
   comes from weight or ink, never opacity. Inter is self-hosted
   (`public/fonts/InterVariable.woff2`, preloaded on the landing) and answers the
   token stack's first family; Paper Mono is the mono family.
@@ -117,27 +117,18 @@ appending a theme override to `global.css`.
 
 ## Landing and live shell
 
-The homepage opens with a two-column hero: headline, description and download
-on the left; an alert, lean silver fox on the right (`src/features/home/fox/Fox.astro`,
-a site illustration, not a change to the identity kit). Its halo is
-`--fox-halo`, a token wash. Keep the silhouette still: only the eyes and a
-sub-two-degree head response follow the pointer, bounded and damped; reduced
-motion, hidden tabs and offscreen art settle to a static pose. On phones the fox
-sits below the download, above the real product comparison.
+The homepage opens with a headline and device-aware install beside one
+paragraph, above a full-width native Rune capture. The first screen includes
+the install action and the start of the workspace. On small screens the stage
+uses a crop of the approval pane; the image still links to the full capture.
+`HOME` in `src/lib/site.ts` owns the headline, lede and metadata;
+`SITE.tagline` keeps the technical identity for documentation.
 
-The headline is the joke: **Oh good, another terminal multiplexer for agents.**
-One paragraph (`HOME.lede`) owns up to it and then says what phux does. There is
-no eyebrow and no second slogan. `HOME` in `src/lib/site.ts` owns the headline,
-lede and metadata; `SITE.tagline` keeps the technical category for
-documentation. Keep the download and the start of the product screenshot within
-the first screen.
-
-`Exhibits.astro` shows what phux does as four rows: a short statement and two
-or three plain sentences on the left, and on the right what phux prints,
-captured from a real server and set in one panel recipe in Paper Mono. At most
-one line per panel takes the `needs_you` tone: the line the row is about. No
-window chrome, typing animation or invented activity. Do not add a competitor
-pitch or feature matrix, and never use “keep your editor” as the proposition.
+The recordings show the real app. Native controls and captions stay available
+without JavaScript, and only an explicit play loads video. Each clip has a
+written walkthrough. The client comparison and live workspace follow the
+recordings. `Exhibits.astro` pairs scripting claims with CLI output and
+documents the boundaries for remote machines and Crew.
 
 The primary install action follows the visitor's OS, not viewport width.
 macOS keeps the Mac download; Linux opens the CLI installer; Windows leads to
@@ -148,8 +139,8 @@ Email remains an explicit, viewport-safe alternative. The closing action follows
 the same selection. Static/no-JavaScript HTML uses a real installation-guide
 link; detection is client-side only.
 
-The landing carries a short top bar (mark, wordmark, Docs, the GitHub source
-link with its mark), drawn by the `SiteNav` island. The headline, install action and fox lead a draggable TUI/GUI
+The landing carries a short top bar (mark, wordmark, Demos, Docs, the GitHub source
+link with its mark), drawn by the `SiteNav` island. The client section has a draggable TUI/GUI
 comparison of real captures, with a native range input for pointer, touch and
 keyboard. Without JavaScript, show both previews and hide the inert controls.
 The "All platforms" disclosure (a native `<details>`, so it opens without
@@ -173,11 +164,10 @@ the grid is fitted in whole cells, at one fixed height per breakpoint so
 connecting does not move the page. An untouched demo runs its intro and makes one
 split when there is room; the first pointer or key press ends all automation.
 
-Below the workspace, the illustrated tour shows a server, clients and signals
-travelling along connections. It autoplays only while on screen, with pause and
-chapter controls; reduced motion shows settled chapters. The live-demo
-invitation is always visible as a bottom chip. `/more` retains its opt-in,
-pausable, scrubbable explainer.
+The optional connection walkthrough shows a server, clients and signals
+travelling along connections. After its disclosure opens it plays only while
+on screen, with pause and chapter controls; reduced motion shows settled
+chapters. `/more` retains its opt-in, scrubbable explainer.
 
 The live shell's dialog offers **Pair your phone**: a line that expands into a
 QR (a light tile, the only light surface in the dialog) with the status beneath.
@@ -307,8 +297,7 @@ key, and drawer checks.
   `scripts/style-literals.baseline.json` and a new file may not add any. Only
   `brand-tokens.css` and `reader/tokens.css` own literals; the vendored Fluid
   sources under `src/vendor/` are upstream's and not counted. Illustrations under
-  `src/features/motion/`, the vgpu light lab (`src/features/light-lab/`)
-  and the 3D fox's lighting (`src/features/home/fox/`) may opt out with a
+  `src/features/motion/` and the vgpu light lab (`src/features/light-lab/`) may opt out with a
   `style-literals: illustration` header; product chrome never does. The baseline
   is empty: new code reads `var(--phux-*)`, and raster or `<meta>` values read
   `brandToken()`/`brandRgb()` from `src/lib/brand-tokens.ts`.

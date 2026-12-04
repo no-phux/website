@@ -1,0 +1,59 @@
+---
+import { getEntry } from "astro:content";
+import { demoDuration } from "../../lib/demos";
+
+const selections = [
+  { id: "rune-release-review", title: "The moment it needs you.", label: "Program status", aspect: "1740 / 810" },
+  { id: "native-resource-rune", title: "A browser, right in a pane.", label: "Live resources", aspect: "1280 / 800" },
+] as const;
+const clips = await Promise.all(selections.map(async (selection) => {
+  const demo = await getEntry("demos", selection.id);
+  if (!demo) throw new Error(`Missing homepage recording: ${selection.id}`);
+  return { ...selection, ...demo.data, title: selection.title, videoLabel: demo.data.title };
+}));
+---
+<section class="recordings" id="recordings" aria-labelledby="recordings-title">
+  <header>
+    <div>
+      <p class="chapter">01 / Recordings</p>
+      <h2 id="recordings-title">Watch it work.</h2>
+    </div>
+    <a class="recordings-link" href="/demos">All demos <span aria-hidden="true">↗</span></a>
+  </header>
+  <div class="recordings-grid">
+    {clips.map(({ id, label, title, videoLabel, summary, aspect, video, poster, duration, captions }) => (
+      <article class="clip" id={id} aria-labelledby={`${id}-title`}>
+        <p class="clip-label"><span>{label}</span><span>{demoDuration(duration)}</span></p>
+        <video controls playsinline preload="none" {poster} src={video} aria-label={videoLabel} style={`--clip-aspect: ${aspect}`}>
+          {captions && <track kind="captions" src={captions} srclang="en" label="English" />}
+          <a href={video}>Download the recording</a>
+        </video>
+        <div class="clip-copy">
+          <h3 id={`${id}-title`}>{title}</h3>
+          <p>{summary}</p>
+          <a href={`/demos/${id}`} aria-label={`Read the walkthrough: ${videoLabel}`}>Read the walkthrough <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .recordings { margin-block-start: clamp(72px, 9vw, 144px); scroll-margin-block-start: var(--phux-space-s6); }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--phux-space-s3); margin-block-end: var(--phux-space-s6); }
+  .chapter, .clip-label { margin: 0; color: var(--phux-text-dim); font: var(--phux-type-caption-size) var(--font-code); letter-spacing: .1em; text-transform: uppercase; }
+  h2 { margin: var(--phux-space-s4) 0 0; font-size: clamp(var(--phux-type-display-size), 5vw, 4.5rem); line-height: 1.03; letter-spacing: -.06em; font-weight: var(--phux-weight-semibold); }
+  .recordings-link, .clip-copy a { display: inline-flex; align-items: center; gap: var(--phux-space-s3); min-height: var(--phux-space-touch-min); font-size: var(--phux-type-label-size); color: var(--phux-text-text); }
+  a:hover { text-decoration: underline; }
+  .recordings-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--phux-space-s3); }
+  .clip { min-width: 0; padding: var(--phux-space-s4); border-radius: var(--phux-radius-xl); background: var(--phux-layer-sidebar); scroll-margin-block-start: var(--phux-space-s6); }
+  .clip-label { display: flex; justify-content: space-between; gap: var(--phux-space-s2); margin-block-end: var(--phux-space-s4); }
+  video { display: block; width: 100%; aspect-ratio: var(--clip-aspect); background: var(--phux-layer-ground); border-radius: var(--phux-radius-md); }
+  .clip-copy { padding: var(--phux-space-s5) var(--phux-space-s2) 0; }
+  h3 { margin: 0; font-size: clamp(var(--phux-type-title-size), 2.8vw, 2.375rem); line-height: 1.12; letter-spacing: -.045em; font-weight: var(--phux-weight-semibold); }
+  .clip-copy p { margin: var(--phux-space-s3) 0 0; max-width: 46ch; color: var(--phux-text-dim); }
+  @media (max-width: 700px) {
+    .recordings-grid { grid-template-columns: minmax(0, 1fr); }
+    .clip { padding: var(--phux-space-s3); border-radius: var(--phux-radius-lg); }
+  }
+</style>

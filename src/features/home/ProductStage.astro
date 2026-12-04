@@ -1,0 +1,62 @@
+<figure class="product-stage" data-theme="dark" aria-labelledby="stage-caption">
+  <div class="stage-top">
+    <span>Phux Rune</span>
+    <a href="#rune-release-review">See the handoff <span aria-hidden="true">↓</span></a>
+  </div>
+  <a class="stage-window" href="/demos/rune-release-review/poster.webp" aria-label="Enlarge the Phux Rune workspace screenshot">
+    <picture>
+      <source media="(max-width: 600px)" srcset="/product/rune-review-mobile.webp" width="832" height="648" />
+      <img src="/demos/rune-release-review/poster.webp" width="1740" height="810" alt="In a Phux Rune workspace, a release review is marked Needs you. Tests and a staging preview are visible in the other panes." fetchpriority="high" decoding="async" />
+    </picture>
+  </a>
+  <figcaption id="stage-caption">
+    <span class="stage-label"><span aria-hidden="true"></span>Approval needed</span>
+    <span>Sample release review</span>
+  </figcaption>
+</figure>
+
+<style>
+  .product-stage {
+    --stage-gutter: clamp(var(--phux-space-s3), 4.5vw, 70px);
+    margin: 0;
+    padding-inline: var(--stage-gutter);
+    border: var(--phux-space-hairline) solid var(--phux-border-base);
+    border-radius: var(--phux-radius-xl);
+    color: var(--phux-text-text);
+    background:
+      radial-gradient(ellipse at 92% 4%, color-mix(in oklab, var(--phux-status-working) 44%, transparent), transparent 64%),
+      radial-gradient(ellipse at 5% 105%, color-mix(in oklab, var(--phux-status-done) 35%, transparent), transparent 60%),
+      repeating-linear-gradient(116deg, color-mix(in oklab, var(--phux-border-muted) 50%, transparent) 0 1px, transparent 1px 9px),
+      var(--phux-layer-ground);
+  }
+  .stage-top, figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 var(--phux-space-s4);
+    font: var(--phux-type-caption-size) var(--font-code);
+  }
+  .stage-top { padding-block: var(--phux-space-s1); }
+  .stage-top > span { letter-spacing: .1em; text-transform: uppercase; }
+  .stage-top a { display: inline-flex; align-items: center; gap: var(--phux-space-s2); min-height: var(--phux-space-touch-min); color: inherit; }
+  .stage-top a:hover { text-decoration: underline; }
+  .stage-window {
+    display: block;
+    border: var(--phux-space-hairline) solid var(--phux-border-strong);
+    border-radius: var(--phux-radius-lg);
+    overflow: hidden;
+    background: var(--phux-layer-raised);
+    box-shadow: var(--phux-elevation-overlay);
+    cursor: zoom-in;
+  }
+  .stage-window img { display: block; width: 100%; height: auto; }
+  figcaption { padding-block: var(--phux-space-s4); row-gap: var(--phux-space-s2); }
+  .stage-label { display: inline-flex; align-items: center; gap: var(--phux-space-s2); }
+  .stage-label > span { width: var(--phux-space-s2); height: var(--phux-space-s2); border-radius: var(--phux-radius-full); background: var(--phux-status-needs-you); }
+  @media (max-width: 600px) {
+    .product-stage { border-radius: var(--phux-radius-lg); }
+    .stage-window { border-radius: var(--phux-radius-sm); }
+    figcaption { padding-block: var(--phux-space-s3); }
+  }
+</style>

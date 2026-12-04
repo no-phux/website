@@ -10,4 +10,4 @@
 3. **Compress** for the web:
    `npx @gltf-transform/cli optimize fox-rigged.glb fox-sculpted.glb --compress meshopt --texture-compress webp --texture-size 1024 --simplify false`.
 
-The mascot's head is turned toward the viewer, and the model keeps that turn; `src/features/home/fox/scene.ts` yaws it back at runtime (`HEAD_TURN_WALK`, `HEAD_TURN_REST`).
+The mascot's head is turned toward the viewer, and the model keeps that turn.

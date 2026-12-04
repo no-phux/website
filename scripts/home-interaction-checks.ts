@@ -5,15 +5,18 @@ import { capture } from "./acceptance-browser";
 
 export async function verifyClientComparison(page: Page, artifacts: string) {
   const images = page.locator("[data-product-image] img");
+  await page.locator(".comparison-stage").scrollIntoViewIfNeeded();
   assert.equal(await images.count(), 2, "two real client captures");
   for (const image of await images.all()) {
-    assert.ok(await image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth >= 1400), "the full-resolution capture loaded");
+    assert.ok(await image.evaluate(async (node: HTMLImageElement) => {
+      await node.decode();
+      return node.naturalWidth >= 1400;
+    }), "the full-resolution capture loaded");
   }
   const slider = page.getByRole("slider", { name: "Reveal desktop client" });
   await slider.focus();
   await slider.press("ArrowLeft");
-  // The default reveal sits on the captures' shared pane gutter, so neither shows a cut pane.
-  assert.equal(await slider.inputValue(), "39", "the native slider supports keyboard adjustment");
+  assert.equal(await slider.inputValue(), "34", "the native slider supports keyboard adjustment");
   assert.equal(await page.locator(".comparison-divider > span").evaluate(node => getComputedStyle(node).outlineWidth), "2px", "keyboard focus is visible on the drag handle");
   await slider.press("Home");
   assert.equal(await slider.inputValue(), "0", "Home reveals the terminal client");
@@ -45,10 +48,10 @@ export async function verifyClientComparison(page: Page, artifacts: string) {
   await slider.fill("100");
   assert.equal(await page.locator(".client-tui").getAttribute("inert"), "", "a covered capture cannot receive keyboard focus");
   await capture(page.locator(".comparison-stage"), `${artifacts}/reveal-desktop.png`);
-  await verifyScreenshotEnlargement(page, "Desktop");
+  await verifyScreenshotEnlargement(page, "Rune", "rune-review-light.webp");
   await slider.fill("0");
   await capture(page.locator(".comparison-stage"), `${artifacts}/reveal-tui.png`);
-  await verifyScreenshotEnlargement(page, "TUI");
+  await verifyScreenshotEnlargement(page, "TUI", "tui-release-review.webp");
   await slider.fill("50");
   await slider.evaluate(node => node.blur());
 }
@@ -58,6 +61,7 @@ export async function verifyTouchComparison(page: Page, base: string, artifacts:
   await page.goto(base);
   await capture(page, `${artifacts}/home-mobile.png`);
   const slider = page.getByRole("slider", { name: "Reveal desktop client" });
+  await slider.scrollIntoViewIfNeeded();
   const box = (await slider.boundingBox())!;
   const cdp = await page.context().newCDPSession(page);
   const touch = (x: number) => [{ x, y: box.y + box.height / 2 }];
@@ -71,13 +75,13 @@ export async function verifyTouchComparison(page: Page, base: string, artifacts:
   }
 }
 
-async function verifyScreenshotEnlargement(page: Page, client: "Desktop" | "TUI") {
+async function verifyScreenshotEnlargement(page: Page, client: "Rune" | "TUI", filename: string) {
   const link = page.getByRole("link", { name: `Enlarge ${client} screenshot` });
   await link.focus();
   await link.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Product screenshot" });
   assert.ok(await dialog.isVisible(), `${client}: keyboard opens the full-size capture`);
-  assert.ok((await dialog.locator("img").getAttribute("src"))?.endsWith(`${client.toLowerCase()}-workspace.webp`));
+  assert.ok((await dialog.locator("img").getAttribute("src"))?.endsWith(filename));
   await page.keyboard.press("Escape");
   assert.equal(await dialog.isVisible(), false);
   assert.ok(await link.evaluate(node => node === document.activeElement), "closing restores focus");

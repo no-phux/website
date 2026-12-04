@@ -63,7 +63,6 @@ describe("style literal ratchet", () => {
     write("src/features/motion/Scene.css", `/* ${ART_HEADER} */\n.s { fill: #abc; }`);
     write("src/features/motion/Plain.css", ".s { fill: #abc; }");
     write("src/features/light-lab/lab.css", `/* ${ART_HEADER} */\n.l { color: #abc; }`);
-    write("src/features/home/fox/scene.ts", `// ${ART_HEADER}\nlight("#fff");`);
     // The header only exempts files under an art root.
     write("src/components/Card.css", `/* ${ART_HEADER} */\n.c { color: #abc; }`);
     write("src/lib/x.test.ts", 'expect("#fff")');

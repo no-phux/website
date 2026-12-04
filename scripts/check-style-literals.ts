@@ -17,10 +17,9 @@ const SCANNED = new Set([".css", ".astro", ".ts", ".tsx"]);
 export const OWNER_PATHS = new Set(["src/styles/brand-tokens.css", "src/features/docs/reader/styles/tokens.css"]);
 
 /** Illustration scenes may keep literals when they carry this header: the motion
- *  scenes, the vgpu light-lab concept (its own art direction, pinned dark), and the
- *  3D fox's physical lighting. */
+ *  scenes and the vgpu light-lab concept (its own art direction, pinned dark). */
 export const ART_HEADER = "style-literals: illustration";
-export const ART_ROOTS = ["src/features/motion/", "src/features/light-lab/", "src/features/home/fox/"];
+export const ART_ROOTS = ["src/features/motion/", "src/features/light-lab/"];
 
 /** Third-party sources copied verbatim from their registries (the Fluid Effect UI
  *  components in src/vendor/effect-ui/). Their values are the upstream contract;
