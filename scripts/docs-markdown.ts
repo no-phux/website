@@ -193,7 +193,7 @@ export function createPageRenderer(entries: Entry[], revision: string, versions:
     const { body, title, summary, description, stability } = pageMetadata(raw, entry);
     const extended = entry.repoPath === "docs/compare.md" ? extendComparePage(body, revision) : body;
     const sourceMtime = sourceCommitDate(entry.abs);
-    const nav = navLabel(entry);
+    const nav = navLabel(entry, title);
     const fm = [
       "---",
       `title: ${yamlString(title)}`,

@@ -52,9 +52,31 @@ export const NAV_LABELS: Readonly<Record<string, string>> = {
   "architecture-qualification-evidence": "Qualification evidence",
 };
 
-/** The sidebar label of a page: its `nav`, the site's short label, or nothing (the title). */
-export function navLabel(entry: Pick<Entry, "slug" | "nav">): string | undefined {
-  return entry.nav ?? NAV_LABELS[entry.slug];
+/**
+ * The sidebar label of a page: its `nav`, the site's short label, or nothing
+ * (the title). Any of those longer than the column is cut to fit, so a long
+ * title phux adds cannot overflow the sidebar (and fail the deploy's reader
+ * check) before someone writes it a short label.
+ */
+export function navLabel(entry: Pick<Entry, "slug" | "nav">, title?: string): string | undefined {
+  const label = entry.nav ?? NAV_LABELS[entry.slug] ?? title;
+  if (label === undefined || label.length <= NAV_LABEL_LIMIT) return label === title ? undefined : label;
+  return fitLabel(label);
+}
+
+const DANGLING_WORD = /[\s,;:—-]+(?:and|or|the|a|an|to|of|for|with|in|on)?$/i;
+
+/** A label cut to fit the column: the text before a colon, else its leading whole words. */
+export function fitLabel(label: string): string {
+  const head = label.split(":")[0]!.trim() || label;
+  if (head.length <= NAV_LABEL_LIMIT) return head;
+  const words = head.split(/\s+/);
+  let fitted = words[0]!.slice(0, NAV_LABEL_LIMIT);
+  for (const word of words.slice(1)) {
+    if (fitted.length + 1 + word.length > NAV_LABEL_LIMIT) break;
+    fitted = `${fitted} ${word}`;
+  }
+  return fitted.replace(DANGLING_WORD, "") || fitted;
 }
 
 // ── frontmatter ──────────────────────────────────────────────────────────

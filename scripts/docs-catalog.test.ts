@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { mkdir, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { NAV_LABEL_LIMIT, NAV_LABELS, discover } from "./docs-catalog";
+import { NAV_LABEL_LIMIT, NAV_LABELS, discover, fitLabel } from "./docs-catalog";
 import { loadSitePages } from "./site-pages";
 import { docsSource } from "../src/features/docs/docs-tree";
 import { writeDocumentation } from "./docs-output";
@@ -94,6 +94,27 @@ describe("flat page frontmatter", () => {
     expect(await readFile(join(out, "terminal-mcp.md"), "utf8")).toContain('nav: "MCP for agents"\n');
     const tree = docsSource([{ path: "plugins.md", data: { title: "Plugin API: build extensions", nav: "Plugin API" } }], []).getPageTree();
     expect(tree.children[0]).toMatchObject({ type: "page", name: "Plugin API", url: "/plugins" });
+  });
+
+  test("a long title with no short label is cut to fit, so it cannot fail the deploy", async () => {
+    await guide("lua.md", { group: "customize", order: 8, title: '"Lua: run Rex configuration, plugins, and scripts on phux"' });
+    await guide("extension-platform.md", { group: "internals", order: 0.65, title: '"Extension platform materialization"' });
+    await guide("short.md", { group: "customize", order: 9, title: '"Themes"' });
+    const { out } = await writeSite();
+    expect(await readFile(join(out, "lua.md"), "utf8")).toContain('title: "Lua: run Rex configuration, plugins, and scripts on phux"\nnav: "Lua"\n');
+    expect(await readFile(join(out, "extension-platform.md"), "utf8")).toContain('nav: "Extension platform"\n');
+    expect(await readFile(join(out, "short.md"), "utf8")).not.toContain("\nnav:");
+  });
+
+  test("fitLabel keeps whole words and drops a dangling joiner", () => {
+    expect(fitLabel("Split, swap, and move tmux-style panes from a script")).toBe("Split, swap, and move tmux-style");
+    expect(fitLabel("Running many coding agents on one machine with phux")).toBe("Running many coding agents");
+    expect(fitLabel("Watch agents, approve requests, and ship work, fast")).toBe("Watch agents, approve requests");
+    expect(fitLabel(`${"x".repeat(40)} tail`)).toBe("x".repeat(NAV_LABEL_LIMIT));
+    expect(fitLabel(": a title that starts with a colon and runs long")).toBe(": a title that starts with");
+    for (const label of ["Lua: run Rex configuration, plugins, and scripts on phux", "Extension platform materialization"]) {
+      expect(fitLabel(label).length).toBeLessThanOrEqual(NAV_LABEL_LIMIT);
+    }
   });
 
   test("/performance follows the comparison and becomes a sidebar page", async () => {
