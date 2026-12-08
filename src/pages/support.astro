@@ -61,15 +61,20 @@ const description =
       <pre><code>curl -fsSL https://phux.sh/install | sh</code></pre>
       <p>
         Then, on that machine, run <code>phux pair --qr</code> and scan the QR
-        code from the app, or open the pairing link it prints on your phone.
+        code from the app. <code>--qr</code> prints only the code. To open the
+        pairing link on your phone instead, run <code>phux pair</code>, which
+        prints the link with the code beneath it.
         The <a href={docsHref("/installation")}>install guide</a> covers
         other platforms, and <a href={docsHref("/remote")}>remote access</a> covers reaching
         your server from outside your local network.
       </p>
       <p>
         If the app cannot connect, check that the server is running, that your
-        phone can reach it on the network, and that the pairing link has not
-        been revoked. Run <code>phux pair --qr</code> again for a fresh link.
+        phone can reach it on the network, and that the pairing link is fresh:
+        it works once and expires unused after ten minutes.
+        Run <code>phux pair --qr</code> again for a new one. A phone that paired
+        before keeps working until its credential is revoked:
+        run <code>phux pair ls</code> to see each credential's status.
         See <a href={docsHref("/troubleshooting")}>troubleshooting</a> for more.
       </p>
     </section>
