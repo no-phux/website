@@ -18,25 +18,20 @@ export const SITE = {
   designMode: "terminal",
   // Names the /og.png artwork. Link previews cache by URL, so change this
   // whenever src/pages/og.png.ts draws a different picture.
-  previewArtwork: "terminal-is-yours",
+  previewArtwork: "terminal-rift",
   // Set when the WS demo backend is deployed. When empty the terminal island
   // renders the static poster + a "coming online" state instead of dialing out.
   demoWsUrl: import.meta.env.PUBLIC_PHUX_DEMO_WS ?? "",
 } as const;
 
-const heroLines = ["The terminal", "is yours."] as const;
-
 /**
- * Marketing leads with the job; documentation retains the precise product category.
- * `title` is the document title (og:title and twitter:title mirror it). The visible
- * h1 stays `headline`.
+ * Landing copy and document metadata.
  */
 export const HOME = {
-  heroLines,
-  headline: heroLines.join(" "),
-  lede: "The open-source terminal multiplexer for coding agents.",
-  title: `${name} — a terminal multiplexer for AI coding agents`,
-  description: "A terminal multiplexer for AI coding agents. See which agent is working, idle, or waiting on you, and drive any terminal from code, on your own machines.",
+  headline: name,
+  lede: "Sessions run on your machine. Reattach from another device over SSH or Tailscale.",
+  title: `${name} — terminal multiplexer`,
+  description: "An open-source terminal multiplexer. Reattach to running shells across your own machines over SSH or Tailscale. No phux account.",
 } as const;
 
 /** Content-page <title>: the topic leads (it is what people search); the brand trails once. */

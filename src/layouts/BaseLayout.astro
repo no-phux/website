@@ -23,7 +23,7 @@ const path = Astro.url.pathname;
 // The landing carries a short top bar of its own; the rest of the site uses
 // the full marketing nav.
 const navigation = minimal ? [
-  { href: "#recordings", label: "Demos" },
+  { href: "#live-workspace", label: "Live shell" },
   { href: docsHref("/overview"), label: "Docs" },
 ] : NAV;
 const isExternal = (item: (typeof navigation)[number]) => "external" in item && item.external;
@@ -123,13 +123,13 @@ const wordmark = await wordmarkHtml({ decorative: true });
   /* The landing reads the same brand tokens as the rest of marketing; only its
      layout constants differ. */
   :global(html[data-home]) {
-    --content-wide: 1680px;
-    --page-gutter: clamp(10px, 1.6vw, 28px);
+    --content-wide: 1280px;
+    --page-gutter: clamp(20px, 4vw, 64px);
     -webkit-font-smoothing: antialiased;
   }
-  :global(html[data-home]) .nav { height: 62px; }
+  :global(html[data-home]) .nav { height: 68px; }
   .home-wordmark { display: inline-flex; align-items: center; gap: var(--phux-space-s2); color: var(--color-fg); font-size: var(--phux-type-display-size); font-weight: var(--phux-weight-semibold); letter-spacing: -.05em; }
-  .home-wordmark img { display: block; width: var(--phux-space-s8); height: var(--phux-space-s8); }
+  .home-wordmark img { display: block; width: var(--phux-space-s6); height: var(--phux-space-s6); }
   .quiet-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--phux-space-s3) var(--phux-space-s6); border-top: var(--phux-space-hairline) solid var(--color-rule); padding-block: var(--phux-space-s5) var(--phux-space-s8); color: var(--color-dim); font-size: var(--phux-type-caption-size); }
   /* 44px targets already space the rows; the gap only separates links. */
   .quiet-foot nav { display: flex; flex-wrap: wrap; gap: 0 var(--phux-space-s5); }

@@ -13,7 +13,7 @@ import { platformVisitors } from "./home-platform-fixtures";
 import { homeServer } from "./home-server";
 import { capture, localContext } from "./acceptance-browser";
 import { verifyEmailFallback } from "./home-email-fallback-checks";
-import { verifyClientComparison, verifyHomeAuthReturn, verifyHostedShell, verifyTouchComparison, verifyWorkspaceInstallCopy, verifyWorkspaceResize } from "./home-interaction-checks";
+import { verifyHomeAuthReturn, verifyHostedShell, verifyWorkspaceInstallCopy, verifyWorkspaceResize } from "./home-interaction-checks";
 
 const root = resolve(import.meta.dir, "../dist");
 const artifacts = resolve(import.meta.dir, "../.home-check");
@@ -46,66 +46,31 @@ try {
   await declineAnalytics(page);
   await verifyHomeContent(page);
   assert.equal(await page.locator("#home-light iframe").count(), 0, "no live app exists before scrolling");
-  assert.ok(await page.locator(".stage-window img").isVisible(), "a real product capture leads the page");
+  assert.ok(await page.getByRole("figure", { name: "Illustration of the same shell on two devices" }).isVisible(), "the shared shell leads the page");
+  assert.equal(await page.locator(".product-stage img").count(), 0, "hero artwork never uses screenshots");
   assert.equal(await page.locator(".download-primary").getAttribute("href"), "/download/rune", "the primary action downloads the Rune release");
   await page.waitForTimeout(350);
   assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuLab\.island)[^/]*\.js|\.wasm|\.mp4|\.glb|\/auth\/session|\/healthz/.test(url)), "first fold does not download video, terminal islands, 3D or WASM or allocate sessions");
-  await verifyRecordings(page);
   await verifySpareTerminal(page);
-  await verifyClientComparison(page, artifacts);
   await page.evaluate(() => window.scrollTo(0, 0));
   await capture(page, `${artifacts}/home-desktop.png`);
   await capture(page, `${artifacts}/home-full.png`, { fullPage: true });
-  assert.equal(await page.locator("#how-it-works").count(), 0, "no homepage explainer");
+  assert.equal(await page.locator("main video, .reel, .client-details, .tour, #connection-details").count(), 0, "no homepage videos or explainers");
   assert.equal(await page.locator(".hero-headline, .live-invitation, .features").count(), 0, "the landing carries no slogan block");
   await page.locator(".install-options > summary").click();
   // The dock is an Effect UI island: wait until Fluid's tabs are live.
   await page.locator("#install [role=tab][aria-selected=true]").waitFor();
   const installBox = await page.locator("#install").boundingBox();
-  const comparisonBox = await page.locator(".client-comparison").boundingBox();
-  assert.ok(installBox && comparisonBox && installBox.y < comparisonBox.y, "install controls lead into the real product");
-  assert.equal(await page.locator(".tour").isVisible(), false, "the optional walkthrough stays closed initially");
+  const shellBox = await page.locator("#live-workspace").boundingBox();
+  assert.ok(installBox && shellBox && installBox.y < shellBox.y, "install controls lead into the live shell");
   assert.equal(await page.locator("#install .install-request").isHidden(), true, "the hero opens on a command, not the request form");
   assert.equal(await page.locator(".beta, #testflight").count(), 0, "the landing carries no separate TestFlight band");
-  assert.equal(await page.locator(".tour").count(), 1, "one product tour");
   assert.equal(await page.locator("body > header").count(), 1, "the landing carries one top bar");
   assert.deepEqual(
     await page.locator("body > header nav[aria-label='Primary navigation']").getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("aria-label") ?? (link as HTMLElement).innerText)),
-    ["phux", "Demos", "Docs", "GitHub — phux source code"],
+    ["phux", "Live shell", "Docs", "GitHub — phux source code"],
     "the top bar carries a recognizable GitHub source badge",
   );
-  assert.equal(await page.locator(".tour-distant-host").count(), 3, "restrained background hosts");
-  await page.locator("#connection-details > summary").click();
-  const entry = page.getByRole("link", { name: "Open demo", exact: true });
-  await page.locator(".tour").scrollIntoViewIfNeeded();
-  await page.locator(".tour[data-started] .tour-entry").waitFor();
-  assert.equal(await page.locator(".tour").getAttribute("data-pace"), "quick", "opens with the quick lap");
-  await page.getByRole("button", { name: "Pause tour" }).click();
-  const pausedProgress = await page.locator('.tour-chapters button[aria-pressed="true"]').getAttribute("style");
-  await page.waitForTimeout(300);
-  assert.equal(await page.locator('.tour-chapters button[aria-pressed="true"]').getAttribute("style"), pausedProgress, "pause freezes the quick lap");
-  await page.getByRole("button", { name: "Play tour" }).click();
-  await page.locator('.tour[data-pace="walkthrough"]').waitFor({ timeout: 12_000 });
-  assert.equal(await page.locator('.tour-chapters button[aria-pressed="true"]').innerText(), "01 Attach", "quick lap restarts as an explanatory walkthrough");
-  // The playback checks used the mouse. Exercise actual keyboard navigation
-  // before asserting :focus-visible, rather than relying on browser modality.
-  await entry.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
-  await page.waitForFunction(() => getComputedStyle(document.querySelector(".tour-open")!).opacity === "1");
-  assert.equal(await page.locator(".tour-open").evaluate((node) => getComputedStyle(node).opacity), "1", "keyboard focus reveals the demo");
-  assert.equal(await page.locator(".tour-open").evaluate((node) => getComputedStyle(node).backdropFilter), "none", "the invitation never blurs or covers the illustration");
-  assert.equal((await page.locator(".tour-open").innerText()).trim(), "Open demo");
-  assert.equal(await page.locator("dialog[open]").count(), 0, "discovery does not launch a session");
-  await entry.hover();
-  assert.equal(await page.locator("dialog[open]").count(), 0, "hover only prepares the client");
-  const chapters = page.getByRole("group", { name: "Tour chapters" }).getByRole("button");
-  assert.equal(await chapters.count(), 4, "four tour chapters");
-  await chapters.nth(2).click();
-  assert.equal(await chapters.nth(2).getAttribute("aria-pressed"), "true", "chapter selection");
-  assert.equal(await page.locator(".tour").getAttribute("data-pace"), "walkthrough", "manual chapter selection uses readable pacing");
-  await page.getByRole("button", { name: "Pause tour" }).click();
-  assert.ok(await page.getByRole("button", { name: "Play tour" }).isVisible(), "tour pauses");
   await verifyInstallDock(page, beta);
   const target = (name: string) => installTab(page, name);
   for (const width of [320, 390, 768, 1280]) {
@@ -113,14 +78,9 @@ try {
     await page.locator(".install-options").evaluate((node: HTMLDetailsElement) => { node.open = false; });
     await page.evaluate(() => window.scrollTo(0, 0));
     const preview = (await page.locator(".product-stage").boundingBox())!;
-    assert.ok(preview.y < (width < 600 ? 610 : 600), `the real product begins within the first screen at ${width}px`);
-    assert.ok(preview.height >= 250, `the angled product scene reserves its layout at ${width}px`);
-    // Picture source selection and decoding happen after the viewport change.
-    const source = width <= 600 ? "rune-review-mobile.webp" : "rune-review-light.webp";
-    await page.waitForFunction((name) => {
-      const image = document.querySelector<HTMLImageElement>(".stage-window img");
-      return image?.complete && image.naturalWidth > 0 && image.currentSrc.endsWith(name);
-    }, source);
+    assert.ok(preview.y < (width < 600 ? 610 : 600), `the workflow begins within the first screen at ${width}px`);
+    assert.ok(preview.height >= 250, `the illustrated workflow reserves its layout at ${width}px`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no closed-state overflow at ${width}px`);
     const downloadBox = (await page.locator(".download-primary").boundingBox())!;
     assert.ok(downloadBox.y + downloadBox.height < (width < 600 ? 500 : 700), `install is in the first view at ${width}px`);
     await page.locator(".install-options > summary").click();
@@ -134,12 +94,16 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await capture(page, `${artifacts}/home-${width}.png`);
   }
-  await page.getByRole("link", { name: "Open demo", exact: true }).click();
-  await page.locator("dialog[open]").waitFor();
-  assert.equal(await page.locator(".tour").getAttribute("data-playing"), "false", "live demo suspends the illustrated tour");
-  await page.getByRole("button", { name: "Close live terminal" }).click();
-  assert.equal(await page.locator("dialog[open]").count(), 0);
-  assert.ok(await page.getByRole("link", { name: "Open demo", exact: true }).evaluate((link) => link === document.activeElement), "closing restores focus");
+  await page.goto(`${base}/demos`);
+  const demoCovers = page.locator(".demo-card img");
+  assert.ok(await demoCovers.count() >= 4, "the demo library remains intact");
+  for (const cover of await demoCovers.all()) {
+    assert.match((await cover.getAttribute("src")) ?? "", /^\/demos\/[^/]+\/cover\.svg$/);
+    assert.equal(await cover.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      return img.naturalWidth;
+    }), 1280, "the illustrated cover decodes without a screenshot fallback");
+  }
   await page.goto(`${base}/more`);
   assert.equal(await page.locator("#testflight > h2").innerText(), "phux on iPhone");
   assert.equal(await page.locator("#testflight > p").first().innerText(), "Drive the same terminals from your iPhone. In beta on TestFlight.");
@@ -186,12 +150,11 @@ try {
   await page.waitForFunction(() => !document.querySelector("#home-light iframe"));
   await page.waitForTimeout(250);
   assert.equal(await page.locator("#home-light iframe").count(), 0, "scrolling away releases the iframe, GPU and disposable connection");
-  await page.getByRole("link", { name: "Try the demo", exact: true }).click();
+  await page.getByRole("link", { name: "Try a live shell", exact: true }).click();
   await page.locator("#home-light iframe").waitFor();
   await page.frameLocator("#home-light iframe").locator(".install-hook").waitFor();
   assert.equal(await page.locator("#home-light iframe").count(), 1, "returning creates exactly one fresh workspace");
 
-  await verifyTouchComparison(page, base, artifacts);
   await verifyHostedShell(page, base, artifacts);
   await verifyHomeAuthReturn(page, base);
   assert.deepEqual(errors, [], "no browser exceptions");
@@ -200,37 +163,10 @@ try {
   await verifyLinuxRune(browser, base, artifacts);
   await verifyEmailFallback(browser, base);
   await verifyStaticHome(browser, base);
-  console.log("PASS home: workspace previews, pointer/touch/keyboard, install and beta, tour playback, lazy workspace, shell, responsive layouts, reduced motion, no-JS, idle budget.");
+  console.log("PASS home: no videos or explainers, device installs and beta, lazy live shell, responsive layouts, no-JS, idle budget, legacy auth.");
 } finally {
   await browser.close();
   server.stop(true);
-}
-
-async function verifyRecordings(page: Page) {
-  await page.getByRole("link", { name: "See it in action" }).click();
-  assert.equal(new URL(page.url()).hash, "#rune-release-review");
-  let previous = page.locator("#rune-release-review video");
-  for (const [title, duration] of [["Needs you.", 6], ["Browser in a pane.", 7.7], ["Read it from code.", 8]] as const) {
-    const choice = page.getByRole("button", { name: title, exact: true });
-    await choice.click();
-    assert.equal(await choice.getAttribute("aria-pressed"), "true");
-    assert.equal(await page.locator(".clip:visible").count(), 1, "exactly one visible recording");
-    assert.equal(await previous.evaluate(node => (node as HTMLVideoElement).paused), true, "switching pauses the last clip");
-    const video = page.getByLabel(title, { exact: true }).and(page.locator("video:visible"));
-    assert.ok(await video.evaluate((node: HTMLVideoElement) => node.paused && node.preload === "none" && !node.controls && node.playsInline));
-    await page.getByRole("button", { name: `Play ${title}`, exact: true }).click();
-    const player = await video.elementHandle();
-    await page.waitForFunction(node => node instanceof HTMLVideoElement && node.currentTime > 0, player);
-    await video.evaluate((node: HTMLVideoElement) => {
-      if (!node.controls || node.videoWidth < 700 || node.textTracks.length !== 1) throw new Error("Recording or caption track unavailable");
-      node.textTracks[0]!.mode = "hidden";
-    });
-    assert.ok(Math.abs(await video.evaluate((node: HTMLVideoElement) => node.duration) - duration) < .1);
-    await page.waitForFunction(node => node instanceof HTMLVideoElement && (node.textTracks[0]?.cues?.length ?? 0) > 0, player);
-    previous = page.getByLabel(title, { exact: true }).and(page.locator("video"));
-  }
-  await page.getByRole("link", { name: "See it in action" }).click();
-  assert.equal(await page.locator(".clip:visible").getAttribute("id"), "rune-release-review", "the hero can reopen a previously selected clip");
 }
 
 async function verifySpareTerminal(page: Page) {

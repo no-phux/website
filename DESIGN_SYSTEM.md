@@ -69,7 +69,7 @@ kept over Fluid, and what intentionally stays native HTML, and why.
   convention, not a UI spring.
 - **Materials.** The live shell is `material.glass` (`--phux-glass-tint`, blur
   `--phux-glass-blur-floating`, falling back to `--phux-glass-fallback` without
-  backdrop blur). The landing's install button uses a solid fill on the bright hero panel.
+  backdrop blur). The landing's primary install button uses a high-contrast solid fill.
 - **States.** One focus ring for every focusable element: an `outline` (never a
   shadow, so forced colours keep it) in `border.focus`. Hover adds `wash.hover`,
   press uses `wash.press` instead, invalid fields take a `status.failed` border.
@@ -80,7 +80,7 @@ kept over Fluid, and what intentionally stays native HTML, and why.
 
 | Surface | Selector | Mode |
 |---|---|---|
-| Landing (`/`) | `data-home`, `data-theme="dark"` | dark chrome around high-contrast campaign panels |
+| Landing (`/`) | `data-home`, `data-theme="dark"` | dark canvas with a warm rift illustration |
 | Other marketing, `/embed`, `/connect` | `data-design="terminal"`, no `data-theme` | the house look in the system appearance (`prefers-color-scheme`); `theme-color` follows it too |
 | Concepts (`/concepts/vgpu`) | `data-theme="dark"` | the vgpu light lab, an illustration with its own art direction, pinned dark |
 | Fixed-mode specimens (`/brand` surfaces) | `data-theme="dark"` or `"light"` on the element | the brand tokens of that mode, whatever the page's mode |
@@ -116,17 +116,15 @@ appending a theme override to `global.css`.
 
 ## Landing and live shell
 
-The homepage opens with a one-line description and device-aware install next
-to an angled desktop and phone composition. The diagonal views are for the
-opening illustration. Playback and the client comparison keep the product
-front-on. On small screens the illustration uses a crop of the approval pane.
+The homepage opens with the project name, a device-aware install action,
+and an illustrated rift connecting two views of the same shell. The remote
+setup link leads to the real pairing prerequisites; the illustration does not
+claim the demo connects to the visitor’s machine.
 `HOME` in `src/lib/site.ts` owns the headline, lede and metadata.
 
-The reel uses short close-up edits from real recordings. Choosing a clip
-pauses the previous one; Play hands over to native controls. No video loads
-at initial paint, and all clips have captions and full-demo links. Without
-JavaScript they show as separate native players. The client comparison and
-live shell follow; a narrow row of links takes readers to deeper guides.
+The homepage does not embed recordings, screenshot comparisons or walkthroughs.
+Recordings remain in `/demos`; the standalone `/concepts/workspace` tour also
+handles legacy native sign-in returns.
 
 The primary install action follows the visitor's OS, not viewport width.
 macOS keeps the Mac download; Linux opens the CLI installer; Windows leads to
@@ -137,10 +135,8 @@ Email remains an explicit, viewport-safe alternative. The closing action follows
 the same selection. Static/no-JavaScript HTML uses a real installation-guide
 link; detection is client-side only.
 
-The landing carries a short top bar (mark, wordmark, Demos, Docs, the GitHub source
-link with its mark), drawn by the `SiteNav` island. The client section has a draggable TUI/GUI
-comparison of real captures, with a native range input for pointer, touch and
-keyboard. Without JavaScript, show both previews and hide the inert controls.
+The landing carries a short top bar (mark, wordmark, Live shell, Docs, the GitHub
+source link with its mark), drawn by the `SiteNav` island.
 The "All platforms" disclosure (a native `<details>`, so it opens without
 JavaScript) holds the `InstallDock` island: Fluid tabs for CLI, Rune and Mobile
 on surface 2. Each installer is Fluid's copy control; Rune adds its downloads;

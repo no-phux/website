@@ -1,123 +1,76 @@
-<figure class="product-stage">
-  <svg class="signal-field" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-    <defs>
-      <pattern id="coordinates" width="28" height="28" patternUnits="userSpaceOnUse">
-        <path d="M0 28V0H28" stroke="currentColor" />
-      </pattern>
-    </defs>
-    <path fill="url(#coordinates)" d="M0 0h900v620H0z" opacity=".25"/>
-    <g transform="rotate(-34 450 310)" stroke="currentColor" opacity=".56">
-      {[0, 1, 2, 3, 4, 5, 6, 7].map(i => <ellipse cx="510" cy="310" rx={252 + i * 23} ry={100 + i * 23}/>)}
-    </g>
-    <path stroke="currentColor" stroke-dasharray="3 7" d="M0 310h900M450 0v620" opacity=".65"/>
-    <circle cx="160" cy="133" r="5" fill="currentColor" />
-    <circle cx="726" cy="96" r="4" fill="currentColor" />
-    <circle cx="177" cy="481" r="4" fill="currentColor" />
-  </svg>
-  <figcaption><span>FIG. 01</span> THE PHUX WORKSPACE</figcaption>
-  <div class="equipment">
-    <picture class="stage-window">
-      <source media="(max-width: 600px)" srcset="/product/rune-review-mobile.webp" width="832" height="648" />
-      <img src="/product/rune-review-light.webp" width="1740" height="810" alt="Phux Rune showing a release awaiting approval alongside a test run and preview." fetchpriority="high" decoding="async" />
-    </picture>
-    <img class="pocket" src="/product/browser-phone.webp" width="400" height="867" alt="The phux web shell on a phone, with touch keys below the terminal." decoding="async" />
+---
+import { docsHref } from "../../lib/site";
+import { riftArtwork } from "./rift-art";
+
+const artwork = riftArtwork({
+  void: "var(--home-rift-void)",
+  rock: "var(--home-rift-rock)",
+  ember: "var(--home-rift-ember)",
+  heat: "var(--home-signature)",
+});
+---
+<figure class="product-stage" aria-label="Illustration of the same shell on two devices">
+  <div class="stage-mount">
+    <div class="rift" aria-hidden="true" set:html={artwork}></div>
+    <div class="terminal-card origin">
+      <p>01 <span>At home</span></p>
+      <pre><code><span>$</span> pwd
+/home/me</code></pre>
+    </div>
+    <div class="terminal-card remote">
+      <p>02 <span>On another device</span></p>
+      <pre><code><span>$</span> phux attach home
+<span>$</span> pwd
+/home/me</code></pre>
+    </div>
   </div>
-  <a class="stage-reel" href="#rune-release-review"><span aria-hidden="true">▶</span> See it in action</a>
+  <figcaption>
+    <span>Two devices. One running shell.</span>
+    <a href={docsHref("/remote")}>Set up remote access <span aria-hidden="true">↗</span></a>
+  </figcaption>
 </figure>
 
 <style>
-  .product-stage {
+  .product-stage { margin: 0; min-width: 0; }
+  .stage-mount {
     position: relative;
     isolation: isolate;
-    min-width: 0;
-    min-height: clamp(28rem, 45vw, 46rem);
-    margin: 0;
-    border-radius: var(--phux-radius-lg);
-    overflow: clip;
-    background:
-      radial-gradient(ellipse at 78% 26%, var(--home-paper), transparent 39%),
-      radial-gradient(ellipse at 20% 80%, var(--home-indigo), transparent 66%),
-      var(--home-violet);
-    color: var(--home-ink);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: var(--phux-space-s4);
+    min-height: clamp(19rem, 34vw, 29rem);
+    padding: clamp(var(--phux-space-s4), 3.7vw, 3rem);
+    overflow: hidden;
+    border: var(--phux-space-hairline) solid var(--phux-border-strong);
+    border-radius: var(--phux-radius-md);
+    background: var(--home-rift-rock);
   }
-  .signal-field { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--home-indigo); }
-  figcaption {
-    position: absolute;
-    inset-block-start: var(--phux-space-s5);
-    inset-inline-start: var(--phux-space-s5);
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: var(--phux-space-s3);
-    font: var(--phux-type-caption-size) var(--font-code);
-    letter-spacing: .105em;
+  .rift { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+  .rift :global(svg) { display: block; width: 100%; height: 100%; }
+  .terminal-card {
+    width: min(100%, 14.5rem);
+    padding: var(--phux-space-s3) var(--phux-space-s4);
+    border: var(--phux-space-hairline) solid var(--phux-border-strong);
+    border-radius: var(--phux-radius-sm);
+    background: var(--phux-layer-ground);
+    color: var(--phux-text-text);
+    box-shadow: var(--phux-elevation-floating);
+    font: var(--phux-type-caption-size)/1.6 var(--font-code);
   }
-  figcaption span { padding: var(--phux-space-s1) var(--phux-space-s2); border: var(--phux-space-hairline) solid currentColor; }
-  .equipment {
-    position: absolute;
-    inset: 0;
-    perspective: 1400px;
-    perspective-origin: 50% 38%;
-    pointer-events: none;
+  .terminal-card p { display: flex; gap: var(--phux-space-s2); margin: 0 0 var(--phux-space-s2); padding-block-end: var(--phux-space-s2); border-block-end: var(--phux-space-hairline) solid var(--phux-border-base); color: var(--phux-text-dim); }
+  .terminal-card p span { color: var(--phux-text-text); }
+  .terminal-card pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .terminal-card code { font: inherit; }
+  .terminal-card code span { color: var(--home-signature); }
+  .remote { align-self: start; justify-self: end; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--phux-space-s4); padding-block-start: var(--phux-space-s1); color: var(--phux-text-dim); font: var(--phux-type-caption-size) var(--font-code); }
+  figcaption a { display: inline-flex; align-items: center; gap: var(--phux-space-s2); min-height: var(--phux-space-touch-min); color: var(--phux-text-text); }
+  figcaption a:hover { text-decoration: underline; }
+  @media (max-width: 520px) {
+    .stage-mount { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; min-height: 26rem; }
+    .origin { align-self: start; }
+    .remote { grid-row: 3; align-self: end; }
   }
-  .stage-window, .pocket {
-    position: absolute;
-    border: var(--phux-space-hairline) solid var(--home-paper);
-    box-shadow: var(--phux-elevation-overlay);
-  }
-  .stage-window {
-    display: block;
-    inset-block-start: 20%;
-    inset-inline-start: 8%;
-    width: 86%;
-    border: var(--phux-space-s2) solid var(--home-ink);
-    border-radius: var(--phux-radius-lg);
-    background: var(--home-ink);
-    transform: rotateX(23deg) rotateY(-21deg) rotateZ(-14deg);
-  }
-  .stage-window img { display: block; width: 100%; height: auto; border-radius: var(--phux-radius-sm); }
-  .pocket {
-    inset-inline-end: 10%;
-    inset-block-start: 43%;
-    width: 19%;
-    height: auto;
-    border: var(--phux-space-s2) solid var(--home-ink);
-    border-radius: var(--phux-radius-xl);
-    background: var(--home-ink);
-    transform: rotateX(8deg) rotateY(-17deg) rotateZ(10deg);
-  }
-  .stage-reel {
-    position: absolute;
-    inset-inline-start: var(--phux-space-s5);
-    inset-block-end: var(--phux-space-s5);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--phux-space-s3);
-    min-height: var(--phux-space-touch-min);
-    padding-inline: var(--phux-space-s4);
-    border-radius: var(--phux-radius-full);
-    background: var(--home-acid);
-    color: var(--home-ink);
-    font: var(--phux-weight-semibold) var(--phux-type-label-size) var(--font-reading);
-  }
-  .stage-reel:hover { color: var(--home-ink); text-decoration: underline; }
-  @media (min-width: 901px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .stage-window, .pocket { transition: transform var(--phux-motion-select-duration) var(--phux-motion-select-easing); }
-    .product-stage:is(:hover, :focus-within) .stage-window { transform: translateX(-2%) rotateX(17deg) rotateY(-13deg) rotateZ(-10deg); }
-    .product-stage:is(:hover, :focus-within) .pocket { transform: translateY(-5%) rotateX(4deg) rotateY(-9deg) rotateZ(6deg); }
-  }
-  @media (max-width: 900px) {
-    /* Give the grid row a height even when every layer inside the scene is positioned. */
-    .product-stage { min-height: 0; block-size: clamp(24rem, 60vw, 35rem); }
-    .stage-window { width: 76%; inset-inline-start: 10%; }
-    .pocket { width: 16%; inset-block-start: 39%; }
-  }
-  @media (max-width: 600px) {
-    .product-stage { block-size: clamp(17rem, 92vw, 35rem); }
-    .stage-window { width: 78%; inset-inline-start: 6%; inset-block-start: 20%; transform: rotateX(17deg) rotateY(-19deg) rotateZ(-9deg); }
-    .pocket { width: 24%; inset-inline-end: 7%; inset-block-start: 41%; border-width: var(--phux-space-s1); }
-    figcaption { inset-block-start: var(--phux-space-s3); }
-    .stage-reel { inset-block-end: var(--phux-space-s3); }
-    figcaption, .stage-reel { inset-inline-start: var(--phux-space-s3); }
-  }
+  @media (forced-colors: active) { .rift { display: none; } }
 </style>

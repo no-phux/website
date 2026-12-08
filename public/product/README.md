@@ -17,11 +17,8 @@ The drag reveal pairs the light Rune capture `rune-review-light.webp` with
 `tui-release-review.webp`, captured with `phux rec --composited storefront`.
 Both show the same release review fixture.
 
-The homepage composition uses the light Rune capture and a phone capture of
-the browser shell from phux commit `b71edf615` (`docs/assets/phone.webp`).
-`browser-workspace.webp` comes from `docs/assets/web.webp` at the same commit.
-The `reel/` assets are close-up edits of the original clips in
-`../demos/rune-release-review`, `../demos/native-resource-rune`, and
-`../demos/program-status-osc7501`. Each has a poster and captions timed to
-the edit. The original recordings and written walkthroughs are on their
-demo pages.
+The homepage illustrates remote attach without embedding video or screenshots. The `reel/` videos are close-up
+edits of the original recordings in `../demos/rune-release-review`,
+`../demos/native-resource-rune`, and `../demos/program-status-osc7501`.
+Captions are timed to each edit. The site serves illustrated `/demos/<slug>/cover.svg`
+posters and keeps the original recordings and written walkthroughs on the demo pages.

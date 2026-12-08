@@ -75,14 +75,12 @@ async function liveTerminal(page: Page) {
 }
 
 /**
- * Open the hosted shell from the classic landing page. The dialog is opened by
+ * Open the hosted shell from the standalone workspace tour. The dialog is opened by
  * a hydrated island's document listener, so the click has to come after
  * hydration: before that the link falls through to its href (/embed).
  */
 async function openHostedShell(page: Page) {
-  await page.goto(BASE);
-  // The tour sits in the closed "How your workspace stays connected" disclosure.
-  await page.locator("#connection-details > summary").click();
+  await page.goto(`${BASE}/concepts/workspace`);
   await page.locator(".tour[data-started] .tour-entry").waitFor({ timeout: 20_000 });
   await page.locator(".tour-entry").click();
   await page.locator("dialog[open]").waitFor({ timeout: 10_000 });

@@ -42,7 +42,7 @@ const hasCast = existsSync(`public${cast}`);
             controls
             playsinline
             preload="metadata"
-            poster={demo.data.poster}
+            poster={`/demos/${demo.id}/cover.svg`}
             src={demo.data.video}
             aria-label={demo.data.title}
             aria-describedby="playback-help"

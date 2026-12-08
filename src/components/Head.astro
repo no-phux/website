@@ -36,7 +36,7 @@ const previewIdentity = encodeURIComponent(
 const ogUrl = new URL(image ?? "/og.png", image ? origin : SITE.url);
 ogUrl.searchParams.set("v", previewIdentity);
 const ogImage = ogUrl.href;
-const ogAlt = image ? title : `${SITE.name}: ${HOME.headline} Phux Rune and the mobile browser shell.`;
+const ogAlt = image ? title : `${HOME.title}. Two terminals, one running shell.`;
 const jsonLd = softwareApplicationJson();
 ---
 

@@ -1,21 +1,15 @@
-/* Homepage campaign inks. Page chrome and interactive states keep brand tokens. */
+/* Landing type, section rhythm, and the rift illustration palette. */
 html[data-home] {
-  --home-acid: #e2ff5c;
-  --home-ink: #191d16;
-  --home-violet: #a99bfa;
-  --home-indigo: #443382;
-  --home-paper: #eeeee4;
-  --home-gap: var(--phux-space-s2);
-  --home-pad: clamp(var(--phux-space-s5), 3.4vw, 56px);
-  --home-display: clamp(2.85rem, 6.5vw, 7.5rem);
+  --home-signature: #ffae73;
+  --home-rift-void: #0c0708;
+  --home-rift-rock: #211415;
+  --home-rift-ember: #ca5934;
+  --home-gap: clamp(3.5rem, 9vw, 8rem);
+  --home-pad: clamp(1.5rem, 4vw, 3.5rem);
+  --home-display: clamp(5rem, 13vw, 11rem);
+  --home-heading: clamp(2rem, 4.4vw, 3.75rem);
 }
 
 @media (forced-colors: active) {
-  html[data-home] {
-    --home-acid: Canvas;
-    --home-ink: CanvasText;
-    --home-violet: Canvas;
-    --home-indigo: CanvasText;
-    --home-paper: Canvas;
-  }
+  html[data-home] { --home-signature: CanvasText; }
 }

@@ -1,0 +1,26 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AuthReturn from "../../features/terminal/AuthReturn.astro";
+import { renderHeroDemo } from "../../features/terminal/server";
+import { SITE, pageTitle } from "../../lib/site";
+import "../../features/terminal/HeroDemo.css";
+import "../../features/terminal/tour/tour.css";
+import "../../features/terminal/PhuxTerminal.css";
+
+// The standalone walkthrough also receives returns from legacy native sign-in flows.
+const terminal = await renderHeroDemo(SITE.demoWsUrl);
+---
+
+<BaseLayout title={pageTitle("Workspace tour")} description="An illustrated phux workspace and a browser terminal.">
+  <AuthReturn slot="head" />
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="wrap workspace-tour" aria-labelledby="workspace-tour-title">
+    <h1 id="workspace-tour-title">Workspace tour</h1>
+    <Fragment set:html={terminal} />
+  </section>
+</BaseLayout>
+
+<style>
+  .workspace-tour { padding-block: var(--phux-space-s8); }
+  h1 { margin-block: 0 var(--phux-space-s5); font-size: var(--phux-type-display-size); }
+</style>

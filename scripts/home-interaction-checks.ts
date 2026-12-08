@@ -3,90 +3,6 @@ import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
 import { capture } from "./acceptance-browser";
 
-export async function verifyClientComparison(page: Page, artifacts: string) {
-  const images = page.locator("[data-product-image] img");
-  await page.locator(".comparison-stage").scrollIntoViewIfNeeded();
-  assert.equal(await images.count(), 2, "two real client captures");
-  for (const image of await images.all()) {
-    assert.ok(await image.evaluate(async (node: HTMLImageElement) => {
-      await node.decode();
-      return node.naturalWidth >= 1400;
-    }), "the full-resolution capture loaded");
-  }
-  const slider = page.getByRole("slider", { name: "Reveal desktop client" });
-  await slider.focus();
-  await slider.press("ArrowLeft");
-  assert.equal(await slider.inputValue(), "34", "the native slider supports keyboard adjustment");
-  assert.equal(await page.locator(".comparison-divider > span").evaluate(node => getComputedStyle(node).outlineWidth), "2px", "keyboard focus is visible on the drag handle");
-  await slider.press("Home");
-  assert.equal(await slider.inputValue(), "0", "Home reveals the terminal client");
-  await slider.press("End");
-  assert.equal(await slider.inputValue(), "100", "End reveals the desktop client");
-  await page.locator('[data-client-position="0"]').click();
-  assert.equal(await slider.inputValue(), "0", "the TUI shortcut reveals the full terminal");
-  await page.locator('[data-client-position="100"]').click();
-  assert.equal(await slider.inputValue(), "100", "the GUI shortcut reveals the full desktop");
-  await slider.fill("50");
-  const track = (await slider.boundingBox())!;
-  await page.mouse.move(track.x + track.width / 2, track.y + track.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(track.x + track.width * .75, track.y + track.height / 2, { steps: 12 });
-  await page.mouse.up();
-  assert.ok(Number(await slider.inputValue()) < 35, "dragging the divider changes the reveal");
-  assert.equal(await slider.getAttribute("aria-valuetext"), `${await slider.inputValue()}% desktop client`, "assistive text tracks the actual reveal");
-  // The visible divider and native thumb must agree away from the midpoint.
-  // Native thumbs have half-thumb end insets; a full-width visual rule does not.
-  await slider.fill("90");
-  const stage = (await page.locator(".comparison-stage").boundingBox())!;
-  const handleX = stage.x + 1 + (stage.width - 2) * .1;
-  await page.mouse.move(handleX - 14, track.y + track.height / 2);
-  await page.mouse.down();
-  assert.equal(await slider.inputValue(), "90", "grabbing the visible handle never jumps onto the range track");
-  await page.mouse.move(handleX + 20, track.y + track.height / 2, { steps: 6 });
-  await page.mouse.up();
-  assert.ok(Number(await slider.inputValue()) < 90, "the off-center handle remains draggable");
-  await slider.fill("100");
-  assert.equal(await page.locator(".client-tui").getAttribute("inert"), "", "a covered capture cannot receive keyboard focus");
-  await capture(page.locator(".comparison-stage"), `${artifacts}/reveal-desktop.png`);
-  await verifyScreenshotEnlargement(page, "Rune", "rune-review-light.webp");
-  await slider.fill("0");
-  await capture(page.locator(".comparison-stage"), `${artifacts}/reveal-tui.png`);
-  await verifyScreenshotEnlargement(page, "TUI", "tui-release-review.webp");
-  await slider.fill("50");
-  await slider.evaluate(node => node.blur());
-}
-
-export async function verifyTouchComparison(page: Page, base: string, artifacts: string) {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(base);
-  await capture(page, `${artifacts}/home-mobile.png`);
-  const slider = page.getByRole("slider", { name: "Reveal desktop client" });
-  await slider.scrollIntoViewIfNeeded();
-  const box = (await slider.boundingBox())!;
-  const cdp = await page.context().newCDPSession(page);
-  const touch = (x: number) => [{ x, y: box.y + box.height / 2 }];
-  try {
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: touch(box.x + box.width / 2) });
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: touch(box.x + box.width * .25) });
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    assert.ok(Number(await slider.inputValue()) > 60, "the comparison responds to a real touch gesture");
-  } finally {
-    await cdp.detach();
-  }
-}
-
-async function verifyScreenshotEnlargement(page: Page, client: "Rune" | "TUI", filename: string) {
-  const link = page.getByRole("link", { name: `Enlarge ${client} screenshot` });
-  await link.focus();
-  await link.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Product screenshot" });
-  assert.ok(await dialog.isVisible(), `${client}: keyboard opens the full-size capture`);
-  assert.ok((await dialog.locator("img").getAttribute("src"))?.endsWith(filename));
-  await page.keyboard.press("Escape");
-  assert.equal(await dialog.isVisible(), false);
-  assert.ok(await link.evaluate(node => node === document.activeElement), "closing restores focus");
-}
-
 export async function verifyHostedShell(page: Page, base: string, artifacts: string) {
   await page.goto(`${base}/embed`);
   if (await page.locator(".embed-frame").getAttribute("data-configured") !== "true") {
@@ -148,6 +64,7 @@ export async function verifyWorkspaceInstallCopy(page: Page) {
 
 export async function verifyHomeAuthReturn(page: Page, base: string) {
   await page.goto(`${base}/?auth=error&auth_error=cancelled&hero=light`);
+  await page.waitForURL(url => url.pathname === "/concepts/workspace" && !url.searchParams.has("auth"));
   await page.getByRole("dialog").waitFor();
   assert.match(await page.getByRole("alert").innerText(), /Sign-in was cancelled/, "OAuth returns wake the lazy terminal and retain the error");
   assert.equal(await page.locator("#home-light iframe").count(), 0, "OAuth returns do not also allocate a glass workspace");

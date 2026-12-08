@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { demoDate, demoDuration } from "../lib/demos";
-import { badge } from "../ui/fluid";
 
 interface Props {
   demo: CollectionEntry<"demos">;
@@ -11,26 +10,25 @@ interface Props {
 const { demo, featured = false } = Astro.props;
 const Heading = featured ? "h2" : "h3";
 const duration = demoDuration(demo.data.duration);
-const durationBadge = await badge(duration, { ariaLabel: `Duration ${duration}`, className: "tabular-nums" });
 ---
 
 <a class:list={["demo-card", { featured }]} href={`/demos/${demo.id}`}>
   <div class="poster">
     <img
-      src={demo.data.poster}
+      src={`/demos/${demo.id}/cover.svg`}
       alt=""
-      width="1600"
-      height="900"
+      width="1280"
+      height="720"
       loading={featured ? "eager" : "lazy"}
       decoding="async"
     />
-    <span class="duration"><Fragment set:html={durationBadge} /></span>
   </div>
   <div class="copy">
     {featured && <p class="label">Latest demo</p>}
     <Heading>{demo.data.title}</Heading>
     <p class="summary">{demo.data.summary}</p>
     <p class="meta">
+      <span>{duration} runtime</span>
       <time datetime={demo.data.publishedAt}>{demoDate(demo.data.publishedAt)}</time>
       {demo.data.version && <span>phux {demo.data.version}</span>}
     </p>
@@ -56,7 +54,6 @@ const durationBadge = await badge(duration, { ariaLabel: `Duration ${duration}`,
     box-shadow: var(--shadow-5);
   }
   .poster {
-    position: relative;
     aspect-ratio: 16 / 9;
     background: var(--color-bg);
     border-bottom: 1px solid var(--color-rule);
@@ -66,11 +63,6 @@ const durationBadge = await badge(duration, { ariaLabel: `Duration ${duration}`,
     width: 100%;
     height: 100%;
     object-fit: contain;
-  }
-  .duration {
-    position: absolute;
-    bottom: 10px;
-    inset-inline-end: 10px;
   }
   .copy {
     display: flex;
