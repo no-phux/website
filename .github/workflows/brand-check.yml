@@ -1,7 +1,11 @@
 name: brand-check
 on:
+  schedule:
+    # Nightly at 08:00 UTC (03:00 America/Bogota); main lands direct via ~/fleet/land.sh.
+    - cron: "0 8 * * *"
+  workflow_dispatch:
   pull_request:
-    paths: &brand_paths
+    paths:
       - "brand.*"
       - "phux-design.lock.json"
       - "public/brand/**"
@@ -9,9 +13,6 @@ on:
       - "scripts/phux-design.py"
       - "scripts/check-brand-kit.py"
       - ".github/workflows/brand-check.yml"
-  push:
-    branches: [main]
-    paths: *brand_paths
 permissions:
   contents: read
 jobs:

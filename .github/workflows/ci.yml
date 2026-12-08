@@ -4,9 +4,11 @@ name: ci
 # on PRs and main, with the exact documentation revision it will serve.
 
 on:
+  schedule:
+    # Nightly at 08:00 UTC (03:00 America/Bogota); main lands direct via ~/fleet/land.sh.
+    - cron: "0 8 * * *"
+  workflow_dispatch:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
