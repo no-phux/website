@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ProductStage from "../features/home/ProductStage.astro";
 import LiveWorkspaceSection from "../features/home/LiveWorkspaceSection.astro";
 import SpareTerminal from "../features/home/SpareTerminal.astro";
+import PlateSheet from "../features/home/PlateSheet.astro";
 import "../features/home/palette.css";
 import { HOME, SITE, docsHref } from "../lib/site";
 import { cliInstall, desktopInstall, installTargets, linuxArchLabels, linuxArches, runeDockNote, runeDownload, runeInstall, runeLinuxDownload } from "../features/install/install";
@@ -79,6 +80,8 @@ const dock = await renderInstallDock({
   </div>
 
   <LiveWorkspaceSection />
+
+  <PlateSheet />
 
   <section class="closing home" aria-labelledby="closing-title">
     <nav class="field-links" aria-label="Explore the phux docs">
