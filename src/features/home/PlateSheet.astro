@@ -111,6 +111,7 @@ const plates = [
     background: none;
     color: inherit;
     text-align: start;
+    min-width: 0;
     cursor: pointer;
     transform: rotate(var(--tilt));
     transition: transform var(--phux-motion-control-duration) var(--phux-motion-control-easing);
@@ -146,12 +147,13 @@ const plates = [
     vertical-align: text-bottom;
     background: var(--still-accent);
   }
-  .still-caption { display: grid; gap: 2px; }
+  .still-caption { display: grid; gap: 2px; min-width: 0; }
   .still-name { font-weight: var(--phux-weight-semibold); }
   .still-meta {
     color: var(--phux-text-dim);
     font: var(--phux-type-micro-size) var(--font-code);
     letter-spacing: .04em;
+    overflow-wrap: anywhere;
   }
   @media (prefers-reduced-motion: reduce) {
     .still { transform: none; transition: none; }
