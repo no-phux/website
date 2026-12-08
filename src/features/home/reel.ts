@@ -44,7 +44,6 @@ export function wireReel(root: HTMLElement) {
   choose(clips[0]!.panel.id);
   followHash();
   addEventListener("hashchange", followHash);
-  document.querySelector(".stage-reel")?.addEventListener("click", () => choose(clips[0]!.panel.id));
   root.querySelector<HTMLElement>(".reel-choices")!.hidden = false;
   root.dataset.ready = "";
 }

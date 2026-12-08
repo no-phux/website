@@ -1,14 +1,10 @@
 <section class="workspace-section" id="live-workspace" aria-labelledby="workspace-title">
   <div class="workspace-heading">
-    <div>
-      <p class="chapter">03 / LIVE SHELL</p>
-      <h2 id="workspace-title">Your turn<span aria-hidden="true">_</span></h2>
-    </div>
+    <h2 id="workspace-title">Live shell</h2>
     <a href="/embed">Open full shell <span aria-hidden="true">↗</span></a>
   </div>
   <div id="home-light" class="workspace-frame" aria-label="phux browser demo">
-    <div class="workspace-placeholder" data-theme="dark">
-      <img src="/product/browser-workspace.webp" width="1460" height="778" alt="Preview of the two-pane browser shell" loading="lazy" decoding="async" />
+    <div class="workspace-placeholder">
       <a href="/embed">Open the demo shell ↗</a>
     </div>
   </div>
@@ -71,18 +67,15 @@
   }
 </script>
 <style>
-  .workspace-section { width: min(100%, var(--content-wide)); margin-inline: auto; padding-inline: var(--page-gutter); margin-block-start: var(--home-gap); scroll-margin-block-start: var(--phux-space-s3); }
-  .workspace-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: var(--phux-space-s3); padding: var(--home-pad); border-radius: var(--phux-radius-lg) var(--phux-radius-lg) 0 0; background: var(--home-violet); color: var(--home-ink); }
-  h2 { margin: 0; font-size: var(--home-display); font-weight: 770; line-height: .88; letter-spacing: -.08em; }
-  h2 span { color: var(--home-indigo); }
-  .workspace-heading .chapter { margin: 0 0 var(--phux-space-s6); font: var(--phux-type-caption-size) var(--font-code); letter-spacing: .105em; }
+  .workspace-section { width: min(100%, var(--content-wide)); margin-inline: auto; padding-inline: var(--page-gutter); margin-block-start: var(--home-pad); scroll-margin-block-start: var(--phux-space-s3); }
+  .workspace-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: var(--phux-space-s3); padding-block: var(--phux-space-s3); border-block-start: var(--phux-space-hairline) solid var(--phux-border-base); }
+  h2 { margin: 0; font-size: var(--home-heading); font-weight: 630; line-height: 1; letter-spacing: -.055em; }
   .workspace-heading > a { display: inline-flex; align-items: center; gap: var(--phux-space-s3); min-height: var(--phux-space-touch-min); color: inherit; font-size: var(--phux-type-label-size); }
   .workspace-heading > a:hover { text-decoration: underline; }
-  .workspace-frame { position: relative; height: 620px; border-radius: 0 0 var(--phux-radius-lg) var(--phux-radius-lg); outline: var(--phux-space-hairline) solid var(--phux-border-strong); outline-offset: calc(-1 * var(--phux-space-hairline)); background: var(--phux-layer-ground); overflow: hidden; contain: layout paint; }
+  .workspace-frame { position: relative; height: 620px; border-radius: var(--phux-radius-md); outline: var(--phux-space-hairline) solid var(--phux-border-strong); outline-offset: calc(-1 * var(--phux-space-hairline)); background: var(--phux-layer-ground); overflow: hidden; contain: layout paint; }
   .workspace-frame :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .workspace-placeholder { position: relative; height: 100%; display: grid; place-items: center; background: var(--phux-layer-ground); }
-  .workspace-placeholder img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 18% center; }
-  .workspace-placeholder a { position: relative; align-self: end; margin: var(--phux-space-s5); min-height: var(--phux-space-touch-min); display: inline-flex; align-items: center; padding-inline: var(--phux-space-s4); border-radius: var(--phux-radius-full); background: var(--phux-layer-raised); color: var(--phux-accent-accent-text); font-size: var(--phux-type-label-size); }
+  .workspace-placeholder { height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--phux-space-s4); padding: var(--phux-space-s4); background: var(--phux-layer-raised); text-align: center; }
+  .workspace-placeholder a { min-height: var(--phux-space-touch-min); display: inline-flex; align-items: center; font-size: var(--phux-type-label-size); }
   .workspace-placeholder a:hover { text-decoration: underline; }
   .workspace-frame[data-connected] .workspace-placeholder { visibility: hidden; }
   .workspace-note { margin: 14px auto 0; color: var(--phux-text-faint); font-size: var(--phux-type-micro-size); text-align: center; }

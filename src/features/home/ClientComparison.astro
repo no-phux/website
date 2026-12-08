@@ -74,9 +74,9 @@ const clients = [
   .comparison-range:focus-visible { outline: none; }
   .comparison-stage:has(.comparison-range:focus-visible) .comparison-divider > span { outline: var(--phux-focus-ring-width) solid var(--phux-border-focus); outline-offset: var(--phux-focus-ring-offset); }
   figcaption { display: flex; justify-content: space-between; align-items: center; gap: var(--phux-space-s2); margin-block-start: var(--phux-space-s2); }
-  figcaption button { min-height: var(--phux-space-touch-min); padding-inline: var(--phux-space-s4); border: var(--phux-space-hairline) solid var(--home-ink); border-radius: var(--phux-radius-full); background: transparent; color: var(--home-ink); font: var(--phux-type-caption-size) var(--font-reading); cursor: pointer; }
-  figcaption button:is(:hover, [aria-pressed=true]) { background: var(--home-ink); color: var(--home-paper); }
-  .comparison-hint { color: var(--home-ink); font-size: var(--phux-type-micro-size); }
+  figcaption button { min-height: var(--phux-space-touch-min); padding-inline: var(--phux-space-s4); border: var(--phux-space-hairline) solid var(--phux-border-control); border-radius: var(--phux-radius-full); background: transparent; color: var(--phux-text-text); font: var(--phux-type-caption-size) var(--font-reading); cursor: pointer; }
+  figcaption button:is(:hover, [aria-pressed=true]) { background: var(--phux-text-text); color: var(--phux-layer-ground); }
+  .comparison-hint { color: var(--phux-text-text); font-size: var(--phux-type-micro-size); }
   .product-image { width: min(1600px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 44px 12px 12px; border: var(--phux-space-hairline) solid var(--phux-border-base); border-radius: var(--phux-radius-lg); background: var(--phux-layer-overlay); color: var(--phux-text-text); box-shadow: var(--phux-elevation-overlay); }
   .product-image::backdrop { background: var(--phux-layer-scrim); }
   .product-image img { display: block; max-width: 100%; max-height: calc(100dvh - 104px); margin: auto; object-fit: contain; }

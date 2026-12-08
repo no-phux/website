@@ -126,10 +126,9 @@ async function scenario(dpr: number) {
     });
   });
   try {
-    await page.goto("https://phux.sh/");
+    await page.goto("https://phux.sh/concepts/workspace");
     // The illustrative tour hydrates only when scrolled into view. Keep this
     // acceptance on its real dialog path, not the separate glass workspace.
-    await page.locator("#connection-details > summary").click();
     await page.locator(".tour[data-started]").waitFor();
     await page.getByRole("link", { name: "Open demo", exact: true }).click();
     await page.locator('.pterm[data-status="live"]').waitFor({ timeout: 30_000 });

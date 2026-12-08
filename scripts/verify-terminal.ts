@@ -41,12 +41,11 @@ async function context(scenario = "live", authenticated = false, mobile = false)
   ctx.on("page", (page) => page.on("pageerror", (error) => errors.push(error.message)));
   return ctx;
 }
-/** The landing's tour entry, in the "How your workspace stays connected" disclosure. */
+/** The standalone workspace tour’s terminal entry. */
 const entry = (page: Page) => page.getByRole("link", { name: "Open demo", exact: true });
 async function open(page: Page) {
-  await page.goto(base);
+  await page.goto(`${base}/concepts/workspace`);
   assert.equal(await page.evaluate(() => window.__terminalFixture?.starts ?? 0), 0, "idle page allocates nothing");
-  await page.locator("#connection-details > summary").click();
   // The tour's island starts once it is on screen; until then the entry is a plain link to /embed.
   await page.locator(".tour[data-started]").waitFor();
   await entry(page).focus();
