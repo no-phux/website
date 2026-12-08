@@ -80,7 +80,7 @@ kept over Fluid, and what intentionally stays native HTML, and why.
 
 | Surface | Selector | Mode |
 |---|---|---|
-| Landing (`/`) | `data-home`, `data-theme="dark"` | dark canvas with a warm rift illustration |
+| Landing (`/`) | `data-home`, `data-theme="dark"` | dark canvas with the dither plate illustration |
 | Other marketing, `/embed`, `/connect` | `data-design="terminal"`, no `data-theme` | the house look in the system appearance (`prefers-color-scheme`); `theme-color` follows it too |
 | Concepts (`/concepts/vgpu`) | `data-theme="dark"` | the vgpu light lab, an illustration with its own art direction, pinned dark |
 | Fixed-mode specimens (`/brand` surfaces) | `data-theme="dark"` or `"light"` on the element | the brand tokens of that mode, whatever the page's mode |
@@ -117,7 +117,13 @@ appending a theme override to `global.css`.
 ## Landing and live shell
 
 The homepage opens with the project name, a device-aware install action,
-and an illustrated rift connecting two views of the same shell. The remote
+and two views of the same shell on the dither plate: Bayer 4x4 ordered
+dither over a silt gradient, the texture language the product's
+texture-pack themes and Rune's window ground share. Below the live shell,
+the contact sheet prints the ten themes as stills; picking one re-plates
+the hero in that theme's ink and accent. The plate colours live in
+`src/features/home/palette.css` (campaign palette, not product tokens);
+the art is original and procedural (`dither-art.ts`). The remote
 setup link leads to the real pairing prerequisites; the illustration does not
 claim the demo connects to the visitor’s machine.
 `HOME` in `src/lib/site.ts` owns the headline, lede and metadata.

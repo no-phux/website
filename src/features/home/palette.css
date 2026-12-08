@@ -1,13 +1,61 @@
-/* Landing type, section rhythm, and the rift illustration palette. */
+/* Landing type, section rhythm, and the dither plate palette.
+   Sampled from the texture pack the product themes ship with:
+   graphite plate ground, silt ink, arena accent, grid-signal icy. */
 html[data-home] {
-  --home-signature: #ffae73;
-  --home-rift-void: #0c0708;
-  --home-rift-rock: #211415;
-  --home-rift-ember: #ca5934;
+  --home-signature: #ff8a3d;
+  --home-plate-void: #08080a;
+  --home-plate: #111113;
+  --home-plate-ink: #e8e7e2;
+  --home-plate-icy: #9fdcec;
   --home-gap: clamp(3.5rem, 9vw, 8rem);
   --home-pad: clamp(1.5rem, 4vw, 3.5rem);
   --home-display: clamp(5rem, 13vw, 11rem);
   --home-heading: clamp(2rem, 4.4vw, 3.75rem);
+}
+
+/* The ten plates: theme stills for the contact sheet. Each still's
+   colours are the catalog theme's own (crates/phux-design themes.json). */
+html[data-home] {
+  --plate-silt-grain-bg: #181814;
+  --plate-silt-grain-ink: #e8e7e2;
+  --plate-silt-grain-accent: #b8b06a;
+  --plate-silt-grain-icy: #9abcb2;
+  --plate-arena-glyph-bg: #07181c;
+  --plate-arena-glyph-ink: #eef6ff;
+  --plate-arena-glyph-accent: #ff8a3d;
+  --plate-arena-glyph-icy: #7feadd;
+  --plate-flare-stipple-bg: #121212;
+  --plate-flare-stipple-ink: #ffffff;
+  --plate-flare-stipple-accent: #a8c8ff;
+  --plate-flare-stipple-icy: #9af0ff;
+  --plate-code-mist-bg: #fff0e6;
+  --plate-code-mist-ink: #40202a;
+  --plate-code-mist-accent: #e04a24;
+  --plate-code-mist-icy: #2e9aa6;
+  --plate-sky-lattice-bg: #fdf8dc;
+  --plate-sky-lattice-ink: #070c24;
+  --plate-sky-lattice-accent: #2e5f9e;
+  --plate-sky-lattice-icy: #2e9aa6;
+  --plate-stardust-rim-bg: #08080a;
+  --plate-stardust-rim-ink: #d0e8f8;
+  --plate-stardust-rim-accent: #ff6a3d;
+  --plate-stardust-rim-icy: #a8e4f5;
+  --plate-jumbotron-bg: #030308;
+  --plate-jumbotron-ink: #ffffff;
+  --plate-jumbotron-accent: #c8ccd8;
+  --plate-jumbotron-icy: #8af0ff;
+  --plate-grid-signal-bg: #d7e3ec;
+  --plate-grid-signal-ink: #0d1b22;
+  --plate-grid-signal-accent: #1e6a4a;
+  --plate-grid-signal-icy: #2e8a96;
+  --plate-bit-plate-bg: #f4f2ed;
+  --plate-bit-plate-ink: #0b0b0c;
+  --plate-bit-plate-accent: #516a88;
+  --plate-bit-plate-icy: #2e9aa6;
+  --plate-graphite-plate-bg: #000000;
+  --plate-graphite-plate-ink: #ffffff;
+  --plate-graphite-plate-accent: #c8c8c8;
+  --plate-graphite-plate-icy: #bce8e8;
 }
 
 @media (forced-colors: active) {
