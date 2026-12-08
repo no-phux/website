@@ -43,6 +43,7 @@ export const DOCS_PREFIXES = [
   "/omarchy",
   "/scripting",
   "/pane-command",
+  "/arrange-panes",
   "/agent-quickstart",
   "/agent-waiting",
   "/terminal-mcp",

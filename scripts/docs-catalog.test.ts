@@ -68,7 +68,7 @@ describe("flat page frontmatter", () => {
     expect((await metadata(out)).pages).toEqual([
       "---Get started---", "overview", "started",
       "---Customize---", "first", "second", "third",
-      "---Automate---", "pane-command", "agent-waiting", "terminal-mcp",
+      "---Automate---", "pane-command", "arrange-panes", "agent-waiting", "terminal-mcp",
       "---Machines and clients---", "tailscale",
       "---Work on phux---", "internals",
     ]);
@@ -81,7 +81,7 @@ describe("flat page frontmatter", () => {
     const { out } = await writeSite();
     const pages: string[] = (await metadata(out)).pages;
     const automate = pages.slice(pages.indexOf("---Automate---") + 1, pages.indexOf("---Machines and clients---"));
-    expect(automate).toEqual(["agent-quickstart", "scripting", "pane-command", "agents", "agent-waiting", "terminal-mcp"]);
+    expect(automate).toEqual(["agent-quickstart", "scripting", "pane-command", "arrange-panes", "agents", "agent-waiting", "terminal-mcp"]);
   });
 
   test("long titles get a short sidebar label; the title stays", async () => {

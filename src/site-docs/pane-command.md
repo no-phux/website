@@ -52,4 +52,5 @@ The other flags are in [Driving terminals from scripts](/scripting).
 ## Next
 
 - [Driving terminals from scripts](/scripting)
+- [Split, swap, and move panes from a script](/arrange-panes)
 - [Know when Claude Code or Codex is waiting for you](/agent-waiting)

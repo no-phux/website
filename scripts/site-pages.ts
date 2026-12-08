@@ -8,6 +8,7 @@ const DESCRIPTION_LIMIT = 160;
 
 export const SITE_PAGE_CATALOG = [
   { file: "pane-command.md", slug: "pane-command", group: "automate", order: 1.5 },
+  { file: "arrange-panes.md", slug: "arrange-panes", group: "automate", order: 1.6 },
   { file: "agent-waiting.md", slug: "agent-waiting", group: "automate", order: 4 },
   { file: "terminal-mcp.md", slug: "terminal-mcp", group: "automate", order: 5 },
   { file: "tailscale.md", slug: "tailscale", group: "connect", order: -1 },

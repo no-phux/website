@@ -140,6 +140,7 @@ sourcePath: "docs/orphan.md"
     }
     for (const file of [
       "src/site-docs/agent-waiting.md",
+      "src/site-docs/arrange-panes.md",
       "src/site-docs/pane-command.md",
       "src/site-docs/tailscale.md",
       "src/site-docs/terminal-mcp.md",

@@ -9,7 +9,7 @@ function urlOn(host: string, path: string): URL {
 
 describe("published documentation boundaries", () => {
   test("published pages stay on the docs host for every page suffix", () => {
-    for (const page of ["acp", "embedding", "organization", "chat", "installation", "substrate", "public-api", "building", "build-a-client", "forwarding", "onepassword", "design-language", "agent-shims", "plugin-actions", "protocol-changes", "any-program-status", "program-protocol", "program-sequences", "host-services", "pane-command", "agent-waiting", "terminal-mcp", "tailscale", "agent-quickstart", "libghostty", "architecture-target", "architecture-end-state", "architecture-materialization", "architecture-qualification", "architecture-qualification-evidence", "chief-of-staff"]) {
+    for (const page of ["acp", "embedding", "organization", "chat", "installation", "substrate", "public-api", "building", "build-a-client", "forwarding", "onepassword", "design-language", "agent-shims", "plugin-actions", "protocol-changes", "any-program-status", "program-protocol", "program-sequences", "host-services", "pane-command", "arrange-panes", "agent-waiting", "terminal-mcp", "tailscale", "agent-quickstart", "libghostty", "architecture-target", "architecture-end-state", "architecture-materialization", "architecture-qualification", "architecture-qualification-evidence", "chief-of-staff"]) {
       const retired = `/${page}` in DOC_REDIRECTS;
       for (const suffix of ["", "/", ".html", ".md", "/index.html"]) {
         const path = `/${page}${suffix}`;

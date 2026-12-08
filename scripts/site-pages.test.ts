@@ -18,9 +18,9 @@ const FORBIDDEN = [
 ];
 
 describe("website task guides", () => {
-  test("publishes four guides ahead of the deeper pages they link", async () => {
+  test("publishes five guides ahead of the deeper pages they link", async () => {
     const pages = await loadSitePages();
-    expect(pages.map(({ slug }) => slug)).toEqual(["pane-command", "agent-waiting", "terminal-mcp", "tailscale"]);
+    expect(pages.map(({ slug }) => slug)).toEqual(["pane-command", "arrange-panes", "agent-waiting", "terminal-mcp", "tailscale"]);
     for (const page of pages) {
       expect(page.description.length).toBeLessThanOrEqual(160);
       expect(page.description.endsWith("...")).toBe(false);
@@ -33,7 +33,7 @@ describe("website task guides", () => {
     }
     expect(rootNavigation([], new Set())).toEqual([
       "---Get started---", "overview",
-      "---Automate---", "pane-command", "agent-waiting", "terminal-mcp",
+      "---Automate---", "pane-command", "arrange-panes", "agent-waiting", "terminal-mcp",
       "---Machines and clients---", "tailscale",
     ]);
     expect(SITE_PAGE_CATALOG.map(({ slug }) => slug)).not.toContain("mcp");

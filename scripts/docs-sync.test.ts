@@ -76,7 +76,7 @@ describe("collection output interface", () => {
     const { entries } = await discover(state.docs);
     const out = join(state.root, "out");
     await mkdir(out);
-    expect(await writeDocumentation(out, entries, revision, versions, siteRevision)).toEqual({ written: 12, failed: [] });
+    expect(await writeDocumentation(out, entries, revision, versions, siteRevision)).toEqual({ written: 13, failed: [] });
     expect(await readFile(join(out, "config.md"), "utf8")).toContain('sourcePath: "docs/config.md"');
     expect(await readFile(join(out, "reference/index.md"), "utf8")).toContain('sourcePath: "docs/reference/README.md"');
     expect(await metadata(out, "reference")).toEqual({ title: "Reference", pages: ["index", "cli", "config", "zebra"] });
@@ -84,7 +84,7 @@ describe("collection output interface", () => {
     expect(await metadata(out)).toEqual({
       pages: [
         "---Get started---", "overview", "installation", "docs", "---Customize---", "config",
-        "---Automate---", "pane-command", "agent-waiting", "terminal-mcp",
+        "---Automate---", "pane-command", "arrange-panes", "agent-waiting", "terminal-mcp",
         "---Machines and clients---", "tailscale",
         "---Reference---", "...reference",
       ],
@@ -105,7 +105,7 @@ describe("collection output interface", () => {
     const out = join(state.root, "out");
     await mkdir(out);
     const missing = { ...entry, abs: join(state.root, "missing.md") };
-    expect(await writeDocumentation(out, [missing], revision, versions, siteRevision)).toEqual({ written: 5, failed: ["docs/clients.md"] });
+    expect(await writeDocumentation(out, [missing], revision, versions, siteRevision)).toEqual({ written: 6, failed: ["docs/clients.md"] });
     expect(state.warning).toHaveBeenCalledWith("  fail (read):    docs/clients.md");
     const notDirectory = join(state.root, "not-a-directory");
     await writeFile(notDirectory, "occupied");

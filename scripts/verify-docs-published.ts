@@ -47,7 +47,7 @@ export async function verifyDiscovery() {
     "/compare", "/config", "/performance",
     "/program-protocol", "/program-sequences", "/plugins",
     "/embedding", "/protocol", "/agent-waiting",
-    "/pane-command", "/terminal-mcp", "/tailscale",
+    "/pane-command", "/arrange-panes", "/terminal-mcp", "/tailscale",
   ]) {
     assert.ok(llms.includes(`https://${DOCS_HOST}${path}`), `llms.txt indexes ${path}`);
   }
