@@ -1,13 +1,13 @@
 {
-  "rev": "fdc14dca21041cb379f13d71c9cecb2ffc38044f",
+  "rev": "bf54a515cd83a2be1bc6a05468673b09c02d44a6",
   "files": {
     "clients/phux-web/assets/phux-tokens.css": {
       "dest": "src/styles/brand-tokens.css",
-      "sha256": "0b41a2e620c5cedeb4fc914892818e98db8756cb57331c2f9acc187d54a9b4ff"
+      "sha256": "f1a8720cb8fecad85430fecb4e767fc442878d433606ce5386f275d2add1f7a2"
     },
     "crates/phux-design/tokens/src/vocabulary.json": {
       "dest": "src/data/vocabulary.json",
-      "sha256": "9834329807ad96296861b02157f414610b4a8cf65c78ae7b39201d114d8b5079"
+      "sha256": "bac19773ca942e77aa3c5e783342701c6678c33bd881744ba24f4a3f5e11f10c"
     }
   }
 }
