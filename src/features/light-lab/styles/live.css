@@ -93,7 +93,12 @@ a.install-hook-copy { display: inline-flex; align-items: center; justify-content
 .install-hook-request input::placeholder { color: #7f99a7; }
 .install-hook-request .install-hook-trap { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
 
-@media (max-width: 700px) {
+/* Phone layout. The homepage frames this page in an iframe inset by its
+   gutter: a 768px tablet frame is only ~690-707px wide (a classic 15px
+   scrollbar on Linux/Windows takes the low end), a 700px page's frame is
+   at most ~644px. Sit between the two, so tablets get the full 408px
+   terminal and phones the compact one. */
+@media (max-width: 660px) {
   .vibe-stage.live-stage { padding: 20px 12px; }
   .live-screen { height: 296px; padding: 10px; }
   .live-count, .live-foot > span { display: none; }
