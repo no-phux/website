@@ -30,6 +30,7 @@
   "/keys",
   "/libghostty",
   "/lua",
+  "/machine-policy",
   "/organization",
   "/organization-store",
   "/plugins",
