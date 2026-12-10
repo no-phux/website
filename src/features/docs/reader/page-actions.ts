@@ -22,11 +22,11 @@ export const DocsPageActionsProps = Schema.Struct({
 });
 export type DocsPageActionsProps = typeof DocsPageActionsProps.Type;
 
-const CopyOutcome = Schema.Literals(["started", "copied", "failed"]);
-type CopyOutcome = typeof CopyOutcome.Type;
+const CopyEvent = Schema.Literals(["ready", "started", "copied", "failed"]);
+type CopyEvent = typeof CopyEvent.Type;
 
 const DocsPageActionsMessage = UiSchema.TaggedEnum({
-  PressedCopy: { outcome: CopyOutcome },
+  UpdatedCopy: { event: CopyEvent },
   CompletedWaitBeforeReset: {},
 });
 
@@ -48,7 +48,7 @@ export const CopyMarkdownOnPress = engineMount(
   "CopyMarkdownOnPress",
   { args: { url: Schema.String } },
   {
-    acquire: (button: HTMLButtonElement, args, emit: (outcome: CopyOutcome) => void) => {
+    acquire: (button: HTMLButtonElement, args, emit: (event: CopyEvent) => void) => {
       const state = { url: args.url, live: true };
       const press = () => {
         emit("started");
@@ -64,6 +64,7 @@ export const CopyMarkdownOnPress = engineMount(
         );
       };
       button.addEventListener("click", press);
+      emit("ready");
       return { state, stop: () => button.removeEventListener("click", press) };
     },
     update: (handle, { url }) => {
@@ -81,14 +82,16 @@ const iconLink = { variant: "ghost", buttonSize: "icon", className: "reader-icon
 export const DocsPageActions = Html.component({
   name: "DocsPageActions",
   props: DocsPageActionsProps,
-  model: Schema.Struct({ copying: Schema.Boolean, copied: Schema.Boolean, status: Schema.String }),
+  model: Schema.Struct({ ready: Schema.Boolean, copying: Schema.Boolean, copied: Schema.Boolean, status: Schema.String }),
   message: DocsPageActionsMessage,
   restore: false,
 }).make({
-  init: () => ({ copying: false, copied: false, status: "" }),
+  init: () => ({ ready: false, copying: false, copied: false, status: "" }),
   update: {
-    PressedCopy: ($, { outcome }) => {
-      switch (outcome) {
+    UpdatedCopy: ($, { event }) => {
+      switch (event) {
+        case "ready":
+          return $.evolve({ ready: true });
         case "started":
           return $.evolve({ copying: true, status: "" });
         case "copied":
@@ -106,14 +109,14 @@ export const DocsPageActions = Html.component({
       .children(
         Button(h, {
           ...iconLink,
-          disabled: model.copying,
+          disabled: !model.ready || model.copying,
           ariaLabel: "Copy page for agent",
           children: [model.copied ? CheckIcon(h) : CopyIcon(h)],
         })
           .attr("title", "Copy page for agent")
           .onMount(
             CopyMarkdownOnPress({ url: h.props.markdownUrl }).pipe(
-              Mount.map((outcome) => DocsPageActionsMessage.PressedCopy({ outcome })),
+              Mount.map((event) => DocsPageActionsMessage.UpdatedCopy({ event })),
             ),
           ),
         LinkButton(h, { ...iconLink, href: h.props.markdownUrl, ariaLabel: "Open Markdown", children: [MarkdownIcon(h)] }).attr(

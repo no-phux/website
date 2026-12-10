@@ -181,7 +181,7 @@ describe("reader server render", () => {
       HtmlServer.renderToHtml(DocsPageActions, { markdownUrl: "/config.md", sourceUrl: "https://github.com/x" }),
     );
     expect(html).toContain('href="/config.md"');
-    expect(html).toContain('aria-label="Copy page for agent"');
+    expect(html).toMatch(/<button\b(?=[^>]*\baria-label="Copy page for agent")(?=[^>]*\bdisabled\b)[^>]*>/);
     expect(html).toContain('role="status"');
   });
 
