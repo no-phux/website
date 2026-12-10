@@ -94,5 +94,7 @@ export async function verifyPlayground(page: Page, base: string, artifacts: stri
   assert.deepEqual(sockets, [], "no hosted demo connection");
   assert.ok(!requests.some(url => /\.(?:wasm|glb)(?:$|\?)/.test(url) || url.includes("/concepts/vgpu")), "neither route loads the graphics lab or terminal engine");
   assert.ok(!requests.slice(standaloneStart).some(url => url.includes("/fonts/")), "the standalone playground uses system fonts");
-  assert.deepEqual(requests.slice(readyRequests), [], "interactions request no assets or APIs");
+  // Chromium can request the document's icon after the controls are already usable.
+  const interactionRequests = requests.slice(readyRequests).filter(url => new URL(url).pathname !== "/favicon.svg");
+  assert.deepEqual(interactionRequests, [], "interactions request no assets or APIs");
 }
