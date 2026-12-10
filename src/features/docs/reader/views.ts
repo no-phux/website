@@ -54,7 +54,7 @@ export function OverviewLead<M>(h: Html.H<M>) {
       .class("overview-actions")
       .children(
         h.a.class("overview-primary").attr("href", "/installation").children("Install phux ", arrow(h, "→")),
-        h.a.attr("href", `${SITE.url}/try`).children("Try in your browser ", arrow(h, "↗")),
+        h.a.attr("href", `${SITE.url}/#live-workspace`).children("Try in your browser ", arrow(h, "↗")),
         h.a.attr("href", "#use-an-agent").children("Use with an agent ", arrow(h, "↓")),
       ),
     h.section

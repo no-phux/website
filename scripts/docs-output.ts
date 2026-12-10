@@ -183,7 +183,7 @@ ${summary}
 
 ${pitch.text}
 
-[Install phux](/installation) · [Try in your browser](${SITE.url}/try) · [Use an agent](#use-an-agent)
+[Install phux](/installation) · [Try in your browser](${SITE.url}/#live-workspace) · [Use an agent](#use-an-agent)
 
 ## Try it
 

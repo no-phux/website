@@ -23,8 +23,8 @@ const path = Astro.url.pathname;
 // The landing carries a short top bar of its own; the rest of the site uses
 // the full marketing nav.
 const navigation = minimal ? [
-  { href: path === "/" ? "#live-workspace" : "/try", label: "Try phux" },
   { href: docsHref("/overview"), label: "Docs" },
+  { href: "/demos", label: "Demos" },
 ] : NAV;
 const isExternal = (item: (typeof navigation)[number]) => "external" in item && item.external;
 // The links are an Effect UI island (src/features/navigation/site-nav.ts): Fluid's

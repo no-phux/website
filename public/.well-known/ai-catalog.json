@@ -57,6 +57,16 @@
         "what APIs does phux.sh expose",
         "where is the phux MCP endpoint"
       ]
+    },
+    {
+      "identifier": "urn:air:phux.sh:playground:hero",
+      "displayName": "phux browser playground manifest",
+      "type": "application/json",
+      "url": "https://phux.sh/playground.json",
+      "representativeQueries": [
+        "try phux interactively in the browser",
+        "drive the phux hero multiplexer from code or WebMCP"
+      ]
     }
   ]
 }

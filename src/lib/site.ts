@@ -28,8 +28,8 @@ export const SITE = {
  * Landing copy and document metadata.
  */
 export const HOME = {
-  headline: name,
-  lede: "Sessions run on your machine. Reattach from another device over SSH or Tailscale.",
+  headline: "The multiplexer for humans and agents.",
+  lede: "Sessions run on your machine. Reattach over SSH or Tailscale, or drive any pane from code.",
   title: `${name} — terminal multiplexer`,
   description: "An open-source terminal multiplexer. Reattach to running shells across your own machines over SSH or Tailscale. No phux account.",
 } as const;

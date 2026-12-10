@@ -22,7 +22,7 @@ export const types: Record<string, string> = {
 };
 export async function asset(request: Request) {
   const pathname = new URL(request.url).pathname;
-  let path = resolve(root, `.${pathname}`);
+  let path = pathname === "/" ? resolve(root, "index.html") : resolve(root, `.${pathname}`);
   if (!path.startsWith(`${root}/`)) return new Response(null, { status: 403 });
   if (!extname(path)) path += ".html";
   const file = Bun.file(path);

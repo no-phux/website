@@ -156,10 +156,11 @@ Crew exhibit keeps its concrete example task and its setup requirements next to
 the setup link. Existing technical comparison documents stay separate from the
 landing.
 
-The homepage and `/try` share the browser-local **Try phux** playground.
+The homepage hero hosts the browser-local interactive phux multiplexer directly.
 Keep the sample commands and agent output labelled as simulated. Show a job
-running in the agent's pane without interrupting the human pane, and keep the
-link to the hosted shell visible.
+running in the agent's pane without interrupting the human pane, expose the
+agent manifest at `/playground.json`, and keep the link to the hosted shell
+visible.
 
 The `HeroDemo` Effect UI island (`src/features/terminal/hero-demo.ts`) renders the product tour on `/concepts/workspace` and owns the hosted
 terminal dialog. The tour (`src/features/terminal/tour/`) is a scripted

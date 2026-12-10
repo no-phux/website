@@ -168,6 +168,7 @@ export function markdownFallbackPath(host: string, pathname: string): string | u
 export function isMarketingOnlyPath(pathname: string): boolean {
   const path = stripPageSuffix(pathname);
   return isVgpuConceptPath(path) || isEmbedPath(path) ||
+    path === "/playground.json" ||
     path === "/try" || path.startsWith("/try/") ||
     /^\/install(?:$|[./-])/.test(path) ||
     path === "/demos" || path.startsWith("/demos/");
@@ -196,6 +197,14 @@ export function routeRequest(host: string, url: URL): HostRoute {
   if (path === "/sitemap.xml") {
     const destinationHost = isDocsHost(host) ? DOCS_HOST : isSiteHost(host) ? SITE_HOST : hostnameOf(host);
     return redirectOn(destinationHost, "/sitemap-index.xml", url.search);
+  }
+
+  // The interactive playground now lives directly on the homepage hero.
+  if (path === "/try" || path === "/try/" || path === "/try.html") {
+    return redirectOn(SITE_HOST, "/", url.search, "#live-workspace");
+  }
+  if (path === "/try/manifest.json") {
+    return redirectOn(SITE_HOST, "/playground.json", url.search);
   }
 
   if (isDocsHost(host)) return routeDocsHost(url);
@@ -235,9 +244,10 @@ export function isVgpuConceptPath(pathname: string): boolean {
   return path === "/concepts/vgpu" || path.startsWith("/concepts/vgpu/");
 }
 
-function redirectOn(host: string, path: string, search: string): HostRoute {
+function redirectOn(host: string, path: string, search: string, hash = ""): HostRoute {
   const location = new URL(path, `https://${host}`);
   location.search = search;
+  if (hash) location.hash = hash;
   return { kind: "redirect", location: location.href, status: 301 };
 }
 

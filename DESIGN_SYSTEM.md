@@ -114,19 +114,14 @@ appending a theme override to `global.css`.
   System is the default. next-themes owns persistence; a head script applies the
   saved preference before paint and across Astro document swaps.
 
-## Landing and browser playground
+## Landing and hero playground
 
-The homepage opens with the project name, a device-aware install action,
-and two views of the same shell on the dither plate: Bayer 4x4 ordered
-dither over a silt gradient, the texture language the product's
-texture-pack themes and Rune's window ground share. Below the playground,
-the contact sheet prints the ten themes as stills; picking one re-plates
-the hero in that theme's ink and accent. The plate colours live in
-`src/features/home/palette.css` (campaign palette, not product tokens);
-the art is original and procedural (`dither-art.ts`). The remote
-setup link leads to the real pairing prerequisites; the illustration does not
-claim the demo connects to the visitor’s machine.
-`HOME` in `src/lib/site.ts` owns the headline, lede and metadata.
+The homepage opens with a centered editorial header (trust line, headline,
+lede, device-aware install action, and `All platforms` disclosure) leading
+directly into the interactive browser-local phux multiplexer (`#live-workspace`)
+above the fold. There is no separate `/try` page; legacy `/try` requests
+redirect to `/#live-workspace`. `HOME` in `src/lib/site.ts` owns the headline,
+lede and metadata.
 
 The homepage does not embed recordings, screenshot comparisons or walkthroughs.
 Recordings remain in `/demos`; the standalone `/concepts/workspace` tour also
@@ -141,7 +136,7 @@ Email remains an explicit, viewport-safe alternative. The closing action follows
 the same selection. Static/no-JavaScript HTML uses a real installation-guide
 link; detection is client-side only.
 
-The landing carries a short top bar (mark, wordmark, Try phux, Docs, the GitHub
+The landing carries a short top bar (mark, wordmark, Docs, Demos, the GitHub
 source link with its mark), drawn by the `SiteNav` island.
 The "All platforms" disclosure (a native `<details>`, so it opens without
 JavaScript) holds the `InstallDock` island: Fluid tabs for CLI, Rune and Mobile
@@ -150,19 +145,15 @@ Mobile swaps the command line for native access and optional email, whose
 outcome is announced inside that panel. Without JavaScript the tabs are hidden
 and the CLI command shows. The quiet footer keeps Demos, More, Privacy and Support.
 
-Try phux stays inline below the fold and also has a standalone `/try` page.
-Both show the same server-rendered session with a human pane and an agent pane.
-On wide screens they sit side by side; on phones labelled buttons switch the
-visible pane. The orange action sends the sample test job to the agent pane
-without moving focus or altering the human pane. The pane-state inspector
-updates from the same state. Split adds a scratch pane, and Reset starts the
-scenario over. Scrolling does not reset the sample.
-
-The playground uses semantic HTML and tab-local state, never a shell, iframe,
-GPU, terminal WASM, or hosted session. Keep the simulation label and the
-separate hosted-shell link visible. Without JavaScript, show the initial
-transcript and pane state and hide the interactive controls. The standalone
-page links the versioned scenario manifest for agents.
+The hero multiplexer (`#live-workspace`) renders an anodized two-pane workspace
+(`@1 shell` and `@2 claude`) with an inline command prompt, real `phux`
+command shortcuts, live pane-state JSON inspection, split panes (`@3 logs`),
+and four dark anodized finishes. Running `phux run @2 cargo test` drives pane
+`@2` without stealing focus from `@1`. It uses semantic HTML and tab-local
+state — never an iframe, GPU, terminal WASM, or hosted session. Keep the
+simulation note, agent manifest link (`/playground.json`), and hosted Linux
+shell link (`/embed`) visible. Without JavaScript, show the initial two-pane
+transcript cleanly and hide interactive controls.
 
 The optional connection walkthrough shows a server, clients and signals
 travelling along connections. After its disclosure opens it plays only while

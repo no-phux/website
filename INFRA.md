@@ -1,7 +1,7 @@
 # phux-site — live demo infrastructure spec
 
-How the hosted phux terminal works. The homepage and `/try` use a local
-playground and do not connect to this backend. All infra code (terminal
+How the hosted phux terminal works. The homepage hero uses a browser-local
+playground and does not connect to this backend. All infra code (terminal
 island, the edge server, Worker/DO) builds against this. If the code and this
 file disagree, fix this file first.
 

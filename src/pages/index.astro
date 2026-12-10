@@ -1,27 +1,47 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ProductStage from "../features/home/ProductStage.astro";
-import LiveWorkspaceSection from "../features/home/LiveWorkspaceSection.astro";
+import Playground from "../features/playground/Playground.astro";
 import { PLAYGROUND } from "../features/playground/scenario";
 import SpareTerminal from "../features/home/SpareTerminal.astro";
-import PlateSheet from "../features/home/PlateSheet.astro";
 import "../features/home/palette.css";
+import "../features/home/home.css";
 import { HOME, SITE, docsHref } from "../lib/site";
-import { cliInstall, desktopInstall, installTargets, linuxArchLabels, linuxArches, runeDockNote, runeDownload, runeInstall, runeLinuxDownload } from "../features/install/install";
+import {
+  cliInstall,
+  desktopInstall,
+  installTargets,
+  iosDownload,
+  linuxArchLabels,
+  linuxArches,
+  runeDockNote,
+  runeDownload,
+  runeInstall,
+  runeLinuxDownload,
+} from "../features/install/install";
 import release from "../lib/release.json";
 import { installActions } from "../features/install/platform";
-import { iosDownload } from "../features/install/install";
-import { heroActions, deviceInstall } from "../features/home/render-actions";
+import { deviceInstall, heroActions } from "../features/home/render-actions";
 import { renderCopyCommand, renderInstallDock } from "../features/install/server";
 import "../features/install/mobile-access.css";
+
 const fallback = installActions.unknown;
-// Effect UI: the actions are Fluid buttons; the dock and the copy controls
-// are install islands. The device-aware labels are wired below.
 const hero = await heroActions(fallback);
 const closingInstall = await deviceInstall(fallback, "download-final");
-const linuxCopy = await renderCopyCommand({ id: "linux-rune-copy", value: runeInstall, accessibleLabel: "Copy the Rune install command for Linux" });
-const closingCli = await renderCopyCommand({ id: "closing-cli-copy", value: cliInstall, accessibleLabel: "Copy install command" });
-const closingRune = await renderCopyCommand({ id: "closing-rune-copy", value: runeInstall, accessibleLabel: "Copy the Rune install command" });
+const linuxCopy = await renderCopyCommand({
+  id: "linux-rune-copy",
+  value: runeInstall,
+  accessibleLabel: "Copy the Rune install command for Linux",
+});
+const closingCli = await renderCopyCommand({
+  id: "closing-cli-copy",
+  value: cliInstall,
+  accessibleLabel: "Copy install command",
+});
+const closingRune = await renderCopyCommand({
+  id: "closing-rune-copy",
+  value: runeInstall,
+  accessibleLabel: "Copy the Rune install command",
+});
 const dock = await renderInstallDock({
   targets: installTargets.map((target) => ({
     id: target.id,
@@ -35,10 +55,34 @@ const dock = await renderInstallDock({
   ],
   testflight: iosDownload,
 });
+
+const pillars = [
+  {
+    index: "01",
+    title: "Sessions survive everything",
+    body: "Detach and close the lid. Builds, dev servers, and agents keep running on your machine until you stop them.",
+    href: docsHref("/concepts"),
+    link: "How sessions work",
+  },
+  {
+    index: "02",
+    title: "Every device, zero cloud",
+    body: "Reattach from your terminal, Rune desktop, or iPhone over SSH and Tailscale. Your machine is the server.",
+    href: docsHref("/remote"),
+    link: "Remote machines",
+  },
+  {
+    index: "03",
+    title: "Driven from code",
+    body: "Target any pane by ID via CLI --json, built-in MCP, or the public wire protocol — without stealing focus.",
+    href: docsHref("/agents"),
+    link: "Coding agents",
+  },
+] as const;
 ---
 
 <BaseLayout minimal title={HOME.title} description={HOME.description}>
-  <link slot="head" rel="alternate" href={PLAYGROUND.manifest} type="application/json" title="Try phux scenario" />
+  <link slot="head" rel="alternate" href={PLAYGROUND.manifest} type="application/json" title="phux hero playground" />
   <script is:inline slot="head">
     // Older in-flight OAuth flows may still return to the landing page.
     const params = new URLSearchParams(location.search);
@@ -46,154 +90,119 @@ const dock = await renderInstallDock({
       location.replace(`/concepts/workspace?${params}`);
     }
   </script>
+
   <div class="home">
     <section class="hero" aria-labelledby="product-name">
       <div class="hero-intro">
-        <div>
-          <p class="chapter hero-kicker">Terminal multiplexer</p>
-          <h1 id="product-name">{HOME.headline}</h1>
-        </div>
-        <div class="hero-decision">
-          <p class="hero-description">{HOME.lede}</p>
-          <p class="hero-trust">No phux account. No hosted service.</p>
+        <p class="hero-trust"><span class="trust-dot" aria-hidden="true"></span>No phux account. No hosted service.</p>
+        <h1 id="product-name">{HOME.headline}</h1>
+        <p class="hero-description">{HOME.lede}</p>
+
+        <div class="hero-cta">
           <div class="download-actions"><Fragment set:html={hero} /></div>
           <p class="download-note">{fallback.note}</p>
-          <div class="linux-rune" id="linux-rune" data-linux-rune hidden>
-            <p class="linux-rune-title">Phux Rune for Linux · desktop app</p>
-            <div class="linux-rune-line"><Fragment set:html={linuxCopy} /></div>
-            <p class="linux-rune-archives">Or download:{" "}
-              {linuxArches.map(arch => <a data-linux-archive={arch} href={runeLinuxDownload(arch)}>Linux {linuxArchLabels[arch]} .tar.gz ↓</a>)}
-            </p>
-            <p class="linux-rune-status" data-linux-status role="status" aria-live="polite"></p>
-          </div>
-          <details class="install-options" id="install-options">
-            <summary>All platforms</summary>
+        </div>
+
+        <div class="linux-rune" id="linux-rune" data-linux-rune hidden>
+          <p class="linux-rune-title">Phux Rune for Linux · desktop app</p>
+          <div class="linux-rune-line"><Fragment set:html={linuxCopy} /></div>
+          <p class="linux-rune-archives">Or download:{" "}
+            {linuxArches.map((arch) => (
+              <a data-linux-archive={arch} href={runeLinuxDownload(arch)}>Linux {linuxArchLabels[arch]} .tar.gz ↓</a>
+            ))}
+          </p>
+          <p class="linux-rune-status" data-linux-status role="status" aria-live="polite"></p>
+        </div>
+
+        <details class="install-options" id="install-options">
+          <summary>All platforms</summary>
+          <div class="install-panel">
             <Fragment set:html={dock} />
             <p class="release-links">
               {release.url && <a href={release.url}>CLI {release.tag}</a>}
               {release.rune?.url && <a href={release.rune.url}>Rune {String(release.rune.tag ?? "").replace("rune-", "")}</a>}
               <a href={docsHref("/installation")}>Installation guide ↗</a>
             </p>
-          </details>
+          </div>
+        </details>
+      </div>
+
+      <Playground heading="h2" />
+    </section>
+
+    <section class="pillars" aria-label="Core architecture">
+      {pillars.map(({ index, title, body, href, link }) => (
+        <article class="pillar">
+          <p class="pillar-index">{index}</p>
+          <h2>{title}</h2>
+          <p class="pillar-body">{body}</p>
+          <a class="pillar-link" href={href}>{link} <span aria-hidden="true">↗</span></a>
+        </article>
+      ))}
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="closing-copy">
+        <p class="closing-eyebrow">Get started</p>
+        <h2 id="closing-title">Install phux</h2>
+        <div class="closing-command">
+          <div data-closing-variant="cli"><Fragment set:html={closingCli} /></div>
+          <div data-closing-variant="rune" hidden><Fragment set:html={closingRune} /></div>
+        </div>
+        <div class="closing-actions">
+          <Fragment set:html={closingInstall} />
+          <a class="closing-platforms" href={docsHref("/installation")}>All platforms ↗</a>
         </div>
       </div>
-      <ProductStage />
+
+      <nav class="field-links" aria-label="Explore the phux docs">
+        <a href={docsHref("/agents")}><span>Coding agents</span><span aria-hidden="true">↗</span></a>
+        <a href={docsHref("/scripting")}><span>Scripting &amp; MCP</span><span aria-hidden="true">↗</span></a>
+        <a href={docsHref("/remote")}><span>Remote machines</span><span aria-hidden="true">↗</span></a>
+        <a href={docsHref("/distros#included-distros")}><span>Set up Crew</span><span aria-hidden="true">↗</span></a>
+        <a href="/embed"><span>Hosted Linux shell</span><span aria-hidden="true">↗</span></a>
+      </nav>
     </section>
+
+    <div class="extras"><SpareTerminal /></div>
   </div>
 
-  <LiveWorkspaceSection />
-
-  <PlateSheet />
-
-  <section class="closing home" aria-labelledby="closing-title">
-    <nav class="field-links" aria-label="Explore the phux docs">
-      <a href={docsHref("/agents")}>Coding agents <span aria-hidden="true">↗</span></a>
-      <a href={docsHref("/scripting")}>Scripting &amp; MCP <span aria-hidden="true">↗</span></a>
-      <a href={docsHref("/remote")}>Remote machines <span aria-hidden="true">↗</span></a>
-      <a href={docsHref("/distros#included-distros")}>Set up Crew <span aria-hidden="true">↗</span></a>
-    </nav>
-    <div class="closing-copy">
-      <h2 id="closing-title">Install</h2>
-      <div class="closing-command">
-        <div data-closing-variant="cli"><Fragment set:html={closingCli} /></div>
-        <div data-closing-variant="rune" hidden><Fragment set:html={closingRune} /></div>
-      </div>
-      <Fragment set:html={closingInstall} />
-      <a class="closing-platforms" href={docsHref("/installation")}>All platforms ↗</a>
-    </div>
-  </section>
-
-  <div class="home extras"><SpareTerminal /></div>
-  <div hidden data-webmcp data-product={SITE.name} data-cli={cliInstall}
-    data-desktop={desktopInstall} data-docs={SITE.docsUrl}
-    data-release-tag={release.tag} data-release-url={release.url}></div>
+  <div
+    hidden
+    data-webmcp
+    data-product={SITE.name}
+    data-cli={cliInstall}
+    data-desktop={desktopInstall}
+    data-docs={SITE.docsUrl}
+    data-release-tag={release.tag}
+    data-release-url={release.url}
+  ></div>
 </BaseLayout>
 
 <script>
   import { registerSiteTools, siteModelContext } from "../webmcp.ts";
   import { wireEmailViewport } from "../features/install/email-viewport.ts";
   import { wireDeviceInstall } from "../features/install/platform";
+  import { homeHero } from "../features/home/home-hero";
+
   const facts = document.querySelector<HTMLElement>("[data-webmcp]");
   const context = siteModelContext(globalThis);
   if (facts && context) {
     void registerSiteTools(context, {
-      productName: facts.dataset.product ?? "", cliInstall: facts.dataset.cli ?? "",
+      productName: facts.dataset.product ?? "",
+      cliInstall: facts.dataset.cli ?? "",
       desktopInstall: facts.dataset.desktop ?? "",
-      docsUrl: facts.dataset.docs ?? "", releaseTag: facts.dataset.releaseTag ?? "",
+      docsUrl: facts.dataset.docs ?? "",
+      releaseTag: facts.dataset.releaseTag ?? "",
       releaseUrl: facts.dataset.releaseUrl ?? "",
     });
   }
-  // The beta form is the install dock island's own (src/features/install/install-dock.ts);
-  // the page only keeps it above Safari's keyboard.
   const betaForm = document.getElementById("beta-form");
   if (betaForm instanceof HTMLFormElement) wireEmailViewport(betaForm);
   wireDeviceInstall();
-</script>
 
-<style>
-  .home { width: min(100%, var(--content-wide)); margin-inline: auto; padding-inline: var(--page-gutter); }
-  .hero { padding-block-start: clamp(3rem, 7vw, 6rem); }
-  .hero-intro { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: end; gap: var(--phux-space-s8); margin-block-end: clamp(2rem, 4vw, 3.5rem); }
-  .hero .hero-kicker { color: var(--home-signature); margin-block-end: var(--phux-space-s6); }
-  h1 { margin: 0; font-size: var(--home-display); line-height: .85; letter-spacing: -.075em; font-weight: 680; }
-  .hero-decision { min-width: 0; padding-block-end: var(--phux-space-s1); }
-  .hero-description { margin: 0; max-width: 32ch; color: var(--phux-text-dim); font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.45; text-wrap: pretty; }
-  .hero-trust { margin: var(--phux-space-s3) 0 var(--phux-space-s5); color: var(--phux-text-text); font-size: var(--phux-type-label-size); }
-  .download-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--phux-space-s2); }
-  .download-actions :global(.download-primary), .closing-copy :global(.download-final) { height: auto; min-height: var(--phux-space-touch-min); padding-inline: var(--phux-space-s4); gap: var(--phux-space-s3); font-weight: var(--phux-weight-semibold); color: var(--phux-layer-ground); }
-  .download-actions :global(.download-primary > span[aria-hidden]:first-child), .closing-copy :global(.download-final > span[aria-hidden]:first-child) { background: var(--phux-text-text); }
-  .download-actions :global(.try-link) { min-height: var(--phux-space-touch-min); padding-inline: var(--phux-space-s3); color: var(--phux-text-text); }
-  .download-actions :global([data-device-icon]), .closing-copy :global([data-device-icon]) { font-size: var(--fs-title); }
-  .install-options :global(.install) { position: relative; width: 100%; box-sizing: border-box; padding: var(--phux-space-s3) var(--phux-space-s4) 0; border-radius: var(--radius-xl); background: var(--surface-2); box-shadow: var(--shadow-2); }
-  .install-options :global(.install-stage) { display: grid; align-items: center; min-height: 7rem; }
-  /* Every target's panel shares one grid cell, so the dock is sized by the
-     tallest and a switch moves nothing. Hidden panels keep their box but stay
-     invisible and inert, out of reach of pointer, keyboard and assistive tech.
-     (Tailwind's preflight hides [hidden] with !important in @layer base, and a
-     layered !important beats an unlayered one, so this override sits there too.) */
-  .install-options :global(.install [data-slot="fluid-tabs-root"]) { display: grid; }
-  .install-options :global(.install [data-slot="fluid-tabs-panel"]) { grid-area: 2 / 1; min-width: 0; }
-  @layer base { .install-options :global(.install [data-slot="fluid-tabs-panel"][hidden]) { display: block !important; visibility: hidden; } }
-  .install-options :global(.install-line) { display: grid; gap: var(--phux-space-s2); padding-top: var(--phux-space-s3); min-width: 0; }
-  .install-options :global(.install-copy-field mark), .linux-rune-line :global(mark), .closing-command :global(mark) { white-space: normal; overflow-wrap: anywhere; }
-  .install-options :global(.install-copy-field span.truncate), .linux-rune-line :global(span.truncate), .closing-command :global(span.truncate) { white-space: normal; overflow: visible; }
-  .closing-command { margin: var(--phux-space-s4) 0 var(--phux-space-s5); max-width: 32rem; }
-  .download-note { margin: var(--phux-space-s3) 0 0; color: var(--phux-text-dim); font-size: var(--phux-type-micro-size); line-height: var(--phux-type-micro-line-height); }
-  .install-options { margin-top: var(--phux-space-s2); }
-  .install-options > summary { width: fit-content; min-height: var(--phux-space-touch-min); display: flex; align-items: center; gap: 10px; color: inherit; font-size: var(--phux-type-caption-size); cursor: pointer; list-style: none; }
-  .install-options > summary::after { content: "+"; }
-  .install-options[open] > summary::after { content: "−"; }
-  .install-options > summary::-webkit-details-marker { display: none; }
-  .install-options :global(.install-download) { display: flex; flex-wrap: wrap; gap: var(--phux-space-s1) var(--phux-space-s4); }
-  .install-options :global(.install-download a), .linux-rune-archives a { color: var(--phux-text-text); font-size: var(--phux-type-caption-size); text-decoration: underline; text-underline-offset: 4px; }
-  .linux-rune { max-width: 560px; margin-top: 14px; padding: var(--phux-space-s3) var(--phux-space-s4); border: var(--phux-space-hairline) solid var(--phux-border-base); border-radius: var(--phux-radius-md); background: var(--phux-layer-sidebar); }
-  .linux-rune-title { margin: 0; color: var(--phux-text-text); font-size: var(--phux-type-caption-size); font-weight: var(--phux-weight-semibold); }
-  .linux-rune-archives { display: flex; flex-wrap: wrap; align-items: center; gap: var(--phux-space-s1) var(--phux-space-s4); margin: 0; color: var(--phux-text-faint); font-size: var(--phux-type-micro-size); }
-  .linux-rune-archives a { display: inline-flex; align-items: center; min-height: var(--phux-space-s8); }
-  .linux-rune-status { min-height: 0; margin: var(--phux-space-s1) 0 0; color: var(--phux-text-dim); font-size: var(--phux-type-micro-size); }
-  .linux-rune-status:empty { display: none; }
-  .install-options :global(.install-request) { grid-area: 1 / 1; padding-block: 10px; min-width: 0; }
-  .install-options :global(.install-note) { min-height: 3.2em; margin: 10px 0 0; color: var(--phux-text-faint); font-size: var(--phux-type-micro-size); line-height: 1.6; }
-  /* One micro line fits inside the reserved height, so a status never moves the dock. */
-  .install-options :global(.copy-status) { min-height: var(--phux-space-s5); margin: 3px 0 0; color: var(--phux-text-dim); font-size: var(--phux-type-micro-size); line-height: var(--phux-type-micro-line-height); }
-  .release-links { display: flex; flex-wrap: wrap; gap: var(--phux-space-s1) 14px; margin: 10px 0 0; color: inherit; font-size: var(--phux-type-micro-size); }
-  .release-links a { display: inline-flex; align-items: center; min-height: var(--phux-space-s8); }
-  .chapter { margin: 0 0 var(--phux-space-s4); color: var(--phux-text-dim); font: var(--phux-type-caption-size) var(--font-code); letter-spacing: .09em; text-transform: uppercase; }
-  .closing h2 { margin: 0; font-size: var(--home-heading); line-height: 1; letter-spacing: -.055em; font-weight: 630; text-wrap: balance; }
-  .closing { margin-block-start: var(--home-gap); }
-  .field-links { display: flex; flex-wrap: wrap; gap: 0 var(--phux-space-s6); padding-block: var(--phux-space-s2); border-block: var(--phux-space-hairline) solid var(--phux-border-base); }
-  .field-links a { display: inline-flex; align-items: center; gap: var(--phux-space-s2); min-height: var(--phux-space-touch-min); font-size: var(--phux-type-label-size); }
-  .field-links a:hover, .release-links a:hover { text-decoration: underline; }
-  .release-links a:hover { color: inherit; }
-  .closing-copy { padding-block: var(--home-pad); }
-  .closing-platforms { display: inline-flex; align-items: center; min-height: var(--phux-space-touch-min); margin-inline-start: var(--phux-space-s4); color: var(--phux-text-dim); font-size: var(--phux-type-caption-size); }
-  .extras { display: flex; justify-content: end; padding-block: var(--phux-space-s3); color: var(--phux-text-dim); }
-  [hidden] { display: none !important; }
-  @media (max-width: 760px) {
-    .hero-intro { grid-template-columns: minmax(0, 1fr); gap: var(--phux-space-s5); }
-    h1 { font-size: clamp(4.25rem, 14vw, 6.5rem); }
-    .hero .hero-kicker { margin-block-end: var(--phux-space-s4); }
-    .download-actions :global(.try-link) { padding-inline: var(--phux-space-s2); }
+  const root = document.documentElement;
+  if (homeHero(location.search, root.dataset.nativeAuthResult, root.dataset.homeHero) === "light") {
+    document.getElementById("live-workspace")?.scrollIntoView({ block: "center", behavior: "instant" });
   }
-  @media (scripting: none) { .install-options :global([role="tablist"]) { display: none; } }
-</style>
+</script>

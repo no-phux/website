@@ -1,63 +1,95 @@
-/* Landing type, section rhythm, and the dither plate palette.
-   Sampled from the texture pack the product themes ship with:
-   graphite plate ground, silt ink, arena accent, grid-signal icy. */
+/* Homepage typography, obsidian depth tokens, and subtle anodized finishes.
+   Owner file for campaign surfaces (scripts/check-style-literals.ts). */
 html[data-home] {
+  --home-ground: #0b0c0e;
+  --home-plate-void: #08090b;
+  --home-plate: #111317;
+  --home-plate-raised: #16191f;
+  --home-plate-chrome: #13161b;
+  --home-plate-ink: #eef0f2;
+  --home-plate-icy: #8fd3e8;
   --home-signature: #ff8a3d;
-  --home-plate-void: #08080a;
-  --home-plate: #111113;
-  --home-plate-ink: #e8e7e2;
-  --home-plate-icy: #9fdcec;
-  --home-gap: clamp(3.5rem, 9vw, 8rem);
-  --home-pad: clamp(1.5rem, 4vw, 3.5rem);
-  --home-display: clamp(5rem, 13vw, 11rem);
-  --home-heading: clamp(2rem, 4.4vw, 3.75rem);
+  --home-accent-wash: rgba(255, 138, 61, 0.14);
+  --home-accent-edge: rgba(255, 138, 61, 0.36);
+  --home-working-wash: rgba(143, 211, 232, 0.12);
+  --home-working-edge: rgba(143, 211, 232, 0.34);
+  --home-done-wash: rgba(123, 192, 160, 0.13);
+  --home-done-edge: rgba(123, 192, 160, 0.34);
+  --home-rim-top: rgba(255, 255, 255, 0.11);
+  --home-rim-edge: rgba(255, 255, 255, 0.08);
+  --home-divider: rgba(255, 255, 255, 0.07);
+  --home-chip-bg: rgba(255, 255, 255, 0.04);
+  --home-chip-hover: rgba(255, 255, 255, 0.09);
+  --home-stage-glow: radial-gradient(64% 50% at 50% 42%, rgba(143, 211, 232, 0.1) 0%, rgba(255, 138, 61, 0.05) 38%, transparent 72%);
+  --home-chassis-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.07) inset, 0 0 0 1px rgba(255, 255, 255, 0.08), 0 32px 88px -24px rgba(0, 0, 0, 0.88), 0 10px 28px -10px rgba(0, 0, 0, 0.7);
+  --home-pill-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.35) inset, 0 8px 24px -8px rgba(0, 0, 0, 0.65);
+  --home-gap: clamp(3.75rem, 7.5vw, 6.5rem);
+  --home-pad: clamp(1.25rem, 3vw, 2.25rem);
+  --home-display: clamp(2.35rem, 5vw, 4.15rem);
+  --home-heading: clamp(1.65rem, 3vw, 2.35rem);
+  --home-swatch-graphite: #c8ccd2;
+  --home-swatch-arena: #ff8a3d;
+  --home-swatch-silt: #c5bc74;
+  --home-swatch-stardust: #8fd3e8;
+  background: var(--home-ground);
 }
 
-/* The ten plates: theme stills for the contact sheet. Each still's
-   colours are the catalog theme's own (crates/phux-design themes.json). */
-html[data-home] {
-  --plate-silt-grain-bg: #181814;
-  --plate-silt-grain-ink: #e8e7e2;
-  --plate-silt-grain-accent: #b8b06a;
-  --plate-silt-grain-icy: #9abcb2;
-  --plate-arena-glyph-bg: #07181c;
-  --plate-arena-glyph-ink: #eef6ff;
-  --plate-arena-glyph-accent: #ff8a3d;
-  --plate-arena-glyph-icy: #7feadd;
-  --plate-flare-stipple-bg: #121212;
-  --plate-flare-stipple-ink: #ffffff;
-  --plate-flare-stipple-accent: #a8c8ff;
-  --plate-flare-stipple-icy: #9af0ff;
-  --plate-code-mist-bg: #fff0e6;
-  --plate-code-mist-ink: #40202a;
-  --plate-code-mist-accent: #e04a24;
-  --plate-code-mist-icy: #2e9aa6;
-  --plate-sky-lattice-bg: #fdf8dc;
-  --plate-sky-lattice-ink: #070c24;
-  --plate-sky-lattice-accent: #2e5f9e;
-  --plate-sky-lattice-icy: #2e9aa6;
-  --plate-stardust-rim-bg: #08080a;
-  --plate-stardust-rim-ink: #d0e8f8;
-  --plate-stardust-rim-accent: #ff6a3d;
-  --plate-stardust-rim-icy: #a8e4f5;
-  --plate-jumbotron-bg: #030308;
-  --plate-jumbotron-ink: #ffffff;
-  --plate-jumbotron-accent: #c8ccd8;
-  --plate-jumbotron-icy: #8af0ff;
-  --plate-grid-signal-bg: #d7e3ec;
-  --plate-grid-signal-ink: #0d1b22;
-  --plate-grid-signal-accent: #1e6a4a;
-  --plate-grid-signal-icy: #2e8a96;
-  --plate-bit-plate-bg: #f4f2ed;
-  --plate-bit-plate-ink: #0b0b0c;
-  --plate-bit-plate-accent: #516a88;
-  --plate-bit-plate-icy: #2e9aa6;
-  --plate-graphite-plate-bg: #000000;
-  --plate-graphite-plate-ink: #ffffff;
-  --plate-graphite-plate-accent: #c8c8c8;
-  --plate-graphite-plate-icy: #bce8e8;
+html[data-home] body {
+  background:
+    radial-gradient(62% 34rem at 50% 0%, rgba(143, 211, 232, 0.055), transparent 72%),
+    var(--home-ground);
+}
+
+/* Four dark anodized terminal finishes — subtle hue & specular shifts, always crisp contrast. */
+[data-finish="graphite"] {
+  --home-plate-void: #090a0d;
+  --home-plate: #111317;
+  --home-plate-chrome: #14171d;
+  --home-signature: #e8e5df;
+  --home-accent-wash: rgba(232, 229, 223, 0.11);
+  --home-accent-edge: rgba(232, 229, 223, 0.3);
+  --home-plate-icy: #91b5da;
+  --home-stage-glow: radial-gradient(62% 48% at 50% 42%, rgba(145, 181, 218, 0.11) 0%, rgba(232, 229, 223, 0.04) 40%, transparent 72%);
+}
+
+[data-finish="arena"] {
+  --home-plate-void: #071014;
+  --home-plate: #0d181e;
+  --home-plate-chrome: #101e25;
+  --home-signature: #ff8a3d;
+  --home-accent-wash: rgba(255, 138, 61, 0.14);
+  --home-accent-edge: rgba(255, 138, 61, 0.38);
+  --home-plate-icy: #7feadd;
+  --home-stage-glow: radial-gradient(64% 48% at 50% 42%, rgba(255, 138, 61, 0.12) 0%, rgba(127, 234, 221, 0.06) 40%, transparent 72%);
+}
+
+[data-finish="silt"] {
+  --home-plate-void: #0e0e0b;
+  --home-plate: #161612;
+  --home-plate-chrome: #1b1b16;
+  --home-signature: #c8be74;
+  --home-accent-wash: rgba(200, 190, 116, 0.13);
+  --home-accent-edge: rgba(200, 190, 116, 0.36);
+  --home-plate-icy: #9abcb2;
+  --home-stage-glow: radial-gradient(64% 48% at 50% 42%, rgba(200, 190, 116, 0.1) 0%, rgba(154, 188, 178, 0.05) 40%, transparent 72%);
+}
+
+[data-finish="stardust"] {
+  --home-plate-void: #08090e;
+  --home-plate: #0f121a;
+  --home-plate-chrome: #131722;
+  --home-signature: #a8e4f5;
+  --home-accent-wash: rgba(168, 228, 245, 0.13);
+  --home-accent-edge: rgba(168, 228, 245, 0.36);
+  --home-plate-icy: #a8e4f5;
+  --home-stage-glow: radial-gradient(64% 48% at 50% 42%, rgba(168, 228, 245, 0.13) 0%, rgba(187, 167, 238, 0.05) 40%, transparent 72%);
 }
 
 @media (forced-colors: active) {
-  html[data-home] { --home-signature: CanvasText; }
+  html[data-home] {
+    --home-signature: CanvasText;
+    --home-plate-icy: CanvasText;
+    --home-stage-glow: none;
+    --home-chassis-shadow: none;
+  }
 }

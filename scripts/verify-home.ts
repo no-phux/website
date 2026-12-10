@@ -47,8 +47,8 @@ try {
   await declineAnalytics(page);
   await verifyHomeContent(page);
   assert.equal(await page.locator("#live-workspace iframe").count(), 0, "the playground is inline");
-  assert.ok(await page.getByRole("figure", { name: "Illustration of the same shell on two devices" }).isVisible(), "the shared shell leads the page");
-  assert.equal(await page.locator(".product-stage img").count(), 0, "hero artwork never uses screenshots");
+  assert.ok(await page.locator("#live-workspace [data-demo-ready]").isVisible(), "the interactive multiplexer leads the hero");
+  assert.equal(await page.locator("#live-workspace img").count(), 0, "the hero workspace uses real HTML, never screenshots");
   assert.equal(await page.locator(".download-primary").getAttribute("href"), "/download/rune", "the primary action downloads the Rune release");
   await page.waitForTimeout(350);
   assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuLab\.island)[^/]*\.js|\.wasm|\.mp4|\.glb|\/auth\/session|\/healthz/.test(url)), "first fold does not download video, terminal islands, 3D or WASM or allocate sessions");
@@ -63,13 +63,13 @@ try {
   await page.locator("#install [role=tab][aria-selected=true]").waitFor();
   const installBox = await page.locator("#install").boundingBox();
   const shellBox = await page.locator("#live-workspace").boundingBox();
-  assert.ok(installBox && shellBox && installBox.y < shellBox.y, "install controls lead into the live shell");
+  assert.ok(installBox && shellBox && installBox.y < shellBox.y, "install controls lead into the hero workspace");
   assert.equal(await page.locator("#install .install-request").isHidden(), true, "the hero opens on a command, not the request form");
   assert.equal(await page.locator(".beta, #testflight").count(), 0, "the landing carries no separate TestFlight band");
   assert.equal(await page.locator("body > header").count(), 1, "the landing carries one top bar");
   assert.deepEqual(
     await page.locator("body > header nav[aria-label='Primary navigation']").getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("aria-label") ?? (link as HTMLElement).innerText)),
-    ["phux", "Try phux", "Docs", "GitHub — phux source code"],
+    ["phux", "Docs", "Demos", "GitHub — phux source code"],
     "the top bar carries a recognizable GitHub source badge",
   );
   await verifyInstallDock(page, beta);
@@ -78,9 +78,9 @@ try {
     await page.setViewportSize({ width, height: width < 600 ? 740 : 900 });
     await page.locator(".install-options").evaluate((node: HTMLDetailsElement) => { node.open = false; });
     await page.evaluate(() => window.scrollTo(0, 0));
-    const preview = (await page.locator(".product-stage").boundingBox())!;
-    assert.ok(preview.y < (width < 600 ? 610 : 600), `the workflow begins within the first screen at ${width}px`);
-    assert.ok(preview.height >= 250, `the illustrated workflow reserves its layout at ${width}px`);
+    const preview = (await page.locator("#live-workspace").boundingBox())!;
+    assert.ok(preview.y < (width < 600 ? 640 : 600), `the hero workspace begins within the first screen at ${width}px`);
+    assert.ok(preview.height >= 250, `the hero workspace reserves its layout at ${width}px`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no closed-state overflow at ${width}px`);
     const downloadBox = (await page.locator(".download-primary").boundingBox())!;
     assert.ok(downloadBox.y + downloadBox.height < (width < 600 ? 500 : 700), `install is in the first view at ${width}px`);

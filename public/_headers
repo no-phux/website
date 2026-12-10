@@ -56,7 +56,7 @@
 /.well-known/ai-catalog.json
   Access-Control-Allow-Origin: *
 
-/try/manifest.json
+/playground.json
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
 

@@ -5,6 +5,7 @@
  * visitor's OS.
  */
 import type { Html } from "@effect/ui/html";
+import { docsHref } from "../../lib/site.ts";
 import { LinkButton } from "../../vendor/effect-ui/fluid/button.ts";
 import { renderStatic } from "../../ui/render.ts";
 
@@ -19,16 +20,16 @@ function deviceButton(h: Html.H<never>, action: Action, className: string) {
   }).attr("data-device-install", "");
 }
 
-/** The hero: the device download, then the browser demo. */
+/** The hero: the device download, then the quickstart guide. */
 export function heroActions(action: Action): Promise<string> {
   return renderStatic("HomeHeroActions", (h) =>
     h.div.class("contents").children(
       deviceButton(h, action, "download-primary"),
       LinkButton(h, {
-        href: "#live-workspace",
+        href: docsHref("/getting-started"),
         variant: "ghost",
-        children: ["Try phux"],
-        trailingIcon: h.span.attr("aria-hidden", "true").children("↓"),
+        children: ["Quickstart"],
+        trailingIcon: h.span.attr("aria-hidden", "true").children("→"),
         className: "try-link",
       }),
     ),
