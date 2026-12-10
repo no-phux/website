@@ -21,7 +21,7 @@ export type ModelContextTool = {
     required?: string[];
   };
   execute: (input: Record<string, unknown>) => Promise<unknown>;
-  annotations: { readOnlyHint: true };
+  annotations: { readOnlyHint: boolean };
 };
 
 export type ModelContextLike = {

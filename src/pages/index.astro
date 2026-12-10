@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ProductStage from "../features/home/ProductStage.astro";
 import LiveWorkspaceSection from "../features/home/LiveWorkspaceSection.astro";
+import { PLAYGROUND } from "../features/playground/scenario";
 import SpareTerminal from "../features/home/SpareTerminal.astro";
 import PlateSheet from "../features/home/PlateSheet.astro";
 import "../features/home/palette.css";
@@ -37,6 +38,7 @@ const dock = await renderInstallDock({
 ---
 
 <BaseLayout minimal title={HOME.title} description={HOME.description}>
+  <link slot="head" rel="alternate" href={PLAYGROUND.manifest} type="application/json" title="Try phux scenario" />
   <script is:inline slot="head">
     // Older in-flight OAuth flows may still return to the landing page.
     const params = new URLSearchParams(location.search);

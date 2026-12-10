@@ -1,0 +1,51 @@
+---
+import "../../styles/standalone-tokens.css";
+import "../../features/home/palette.css";
+import Head from "../../components/Head.astro";
+import Playground from "../../features/playground/Playground.astro";
+import { PLAYGROUND } from "../../features/playground/scenario";
+import { pageTitle } from "../../lib/site";
+import { wordmarkHtml } from "../../ui/wordmark";
+
+const wordmark = await wordmarkHtml({ decorative: true });
+---
+
+<!doctype html>
+<html lang="en" data-home data-theme="dark">
+  <head>
+    <Head title={pageTitle("Try phux")} description={PLAYGROUND.description} dark />
+    <link rel="alternate" href={PLAYGROUND.manifest} type="application/json" title="Try phux scenario" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="phux home"><Fragment set:html={wordmark} /></a>
+      <a href="/embed">Open hosted shell <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <h1>Try phux.</h1>
+      <p class="lede">{PLAYGROUND.description}</p>
+      <Playground heading="h2" />
+      <a class="manifest" href={PLAYGROUND.manifest}>Scenario manifest</a>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    --font-code: var(--phux-font-mono);
+    min-block-size: 100dvh;
+    margin: 0;
+    background: var(--home-plate-void);
+    color: var(--home-plate-ink);
+    font: var(--phux-type-lead-size)/1.5 var(--phux-font-ui);
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: var(--phux-space-s3); padding: var(--phux-space-s2) var(--home-pad); border-block-end: var(--phux-space-hairline) solid var(--phux-border-base); }
+  header a { display: inline-flex; align-items: center; min-block-size: var(--phux-space-touch-min); gap: var(--phux-space-s2); color: inherit; font-size: var(--phux-type-label-size); }
+  header a:not(.brand) { text-decoration: underline; text-underline-offset: .2em; color: var(--phux-text-dim); }
+  header a:focus-visible { outline: var(--phux-focus-ring-width) solid var(--home-plate-icy); outline-offset: var(--phux-focus-ring-offset); }
+  .brand { font-size: var(--phux-type-title-size); }
+  main { box-sizing: border-box; width: min(100%, 69rem); margin-inline: auto; padding: var(--home-pad); }
+  h1 { margin: var(--phux-space-s4) 0 0; font-size: clamp(3.6rem, 9vw, 7.3rem); font-weight: 660; line-height: .93; letter-spacing: -.067em; }
+  .lede { margin: var(--phux-space-s4) 0 var(--phux-space-s6); color: var(--phux-text-dim); }
+  .manifest { display: inline-flex; align-items: center; min-block-size: var(--phux-space-touch-min); color: var(--phux-text-dim); font-size: var(--phux-type-caption-size); text-underline-offset: .2em; }
+</style>

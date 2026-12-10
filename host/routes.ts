@@ -168,6 +168,7 @@ export function markdownFallbackPath(host: string, pathname: string): string | u
 export function isMarketingOnlyPath(pathname: string): boolean {
   const path = stripPageSuffix(pathname);
   return isVgpuConceptPath(path) || isEmbedPath(path) ||
+    path === "/try" || path.startsWith("/try/") ||
     /^\/install(?:$|[./-])/.test(path) ||
     path === "/demos" || path.startsWith("/demos/");
 }

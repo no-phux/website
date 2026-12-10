@@ -11,7 +11,7 @@ export async function verifyParentKeyboard(page: Page, hero: FrameLocator) {
     visualViewport!.dispatchEvent(new Event("resize"));
   });
   await page.waitForFunction(() => {
-    const frame = document.querySelector<HTMLIFrameElement>("#home-light iframe")!;
+    const frame = document.querySelector<HTMLIFrameElement>('iframe[title="Light lab"]')!;
     const form = frame.contentDocument!.querySelector(".install-hook-request")!;
     const box = form.getBoundingClientRect();
     const top = frame.getBoundingClientRect().top;

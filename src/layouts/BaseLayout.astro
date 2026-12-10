@@ -23,7 +23,7 @@ const path = Astro.url.pathname;
 // The landing carries a short top bar of its own; the rest of the site uses
 // the full marketing nav.
 const navigation = minimal ? [
-  { href: "#live-workspace", label: "Live shell" },
+  { href: path === "/" ? "#live-workspace" : "/try", label: "Try phux" },
   { href: docsHref("/overview"), label: "Docs" },
 ] : NAV;
 const isExternal = (item: (typeof navigation)[number]) => "external" in item && item.external;

@@ -1,0 +1,122 @@
+---
+import { demoSnapshot, initialMessage, initialState, paneStateText, PLAYGROUND } from "./scenario";
+import { statusWord } from "../../lib/vocabulary";
+
+const { heading: Heading = "h3" } = Astro.props as { heading?: "h2" | "h3" };
+const initial = demoSnapshot(initialState);
+const [human, agent] = initial.panes;
+---
+
+<section class="playground" aria-label="Sample workspace">
+  <div class="session" data-playground>
+    <div class="bar">
+      <p><span aria-hidden="true">▪</span> Local demo</p>
+      <div class="tabs" role="group" aria-label="Focus a pane">
+        <button type="button" data-demo-tab="human" data-demo-action="focus-human" aria-pressed="true">01 Human</button>
+        <button type="button" data-demo-tab="agent" data-demo-action="focus-agent" aria-pressed="false">02 Agent</button>
+        <button type="button" data-demo-tab="scratch" data-demo-action="focus-scratch" aria-pressed="false" hidden>03 Scratch</button>
+      </div>
+      <div class="controls">
+        <button type="button" class="quiet" data-demo-action="split">Split pane</button>
+        <button type="button" class="quiet" data-demo-action="reset">Reset</button>
+      </div>
+    </div>
+    <div class="panes">
+      <section class="pane" data-demo-pane="human" data-demo-selected>
+        <Heading class="pane-heading"><span>01</span> Human shell</Heading>
+        <pre data-demo-human-output>{human!.transcript}</pre>
+      </section>
+      <section class="pane" data-demo-pane="agent">
+        <Heading class="pane-heading"><span>02</span> Agent <span class="badge" data-demo-agent-status="idle">{statusWord(agent!.status)}</span></Heading>
+        <pre data-demo-output>{agent!.transcript}</pre>
+      </section>
+      <template data-demo-scratch>
+        <section class="pane" data-demo-pane="scratch" hidden>
+          <Heading class="pane-heading"><span>03</span> Scratch</Heading>
+          <pre>New pane in this workspace.</pre>
+        </section>
+      </template>
+    </div>
+    <div class="next">
+      <p data-demo-status role="status">{initialMessage}</p>
+      <button type="button" class="run" data-demo-action="run-tests">Run tests in agent pane</button>
+    </div>
+    <details class="inspect">
+      <summary>Inspect pane state</summary>
+      <pre class="json" data-demo-json>{paneStateText(initial)}</pre>
+    </details>
+  </div>
+  <p class="note">{PLAYGROUND.note}</p>
+  <noscript><p class="note">Enable JavaScript to try the controls.</p></noscript>
+</section>
+
+<script>
+  import { mountPlayground, registerPlaygroundTools } from "./browser";
+  const root = document.querySelector<HTMLElement>("[data-playground]");
+  if (root) {
+    const demo = mountPlayground(root);
+    Object.defineProperty(window, "phuxDemo", { value: demo, configurable: true });
+    registerPlaygroundTools(demo);
+  }
+</script>
+
+<style>
+  .playground { --playground-accent: var(--plate-arena-glyph-accent); color: var(--phux-text-text); }
+  .session { background: var(--phux-layer-raised); border: var(--phux-space-hairline) solid var(--phux-border-strong); border-radius: var(--phux-radius-md); overflow: clip; }
+  .bar, .next { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--phux-space-s2); padding: var(--phux-space-s2) var(--phux-space-s4); }
+  .bar { border-block-end: var(--phux-space-hairline) solid var(--phux-border-base); }
+  .bar p { margin: 0; font: var(--phux-type-caption-size)/1.5 var(--font-code); }
+  .bar p span { margin-inline-end: var(--phux-space-s1); color: var(--phux-status-working); }
+  .controls, .tabs { display: flex; flex-wrap: wrap; gap: var(--phux-space-s2); }
+  .tabs [aria-pressed="true"] { color: var(--phux-status-working); border-color: currentColor; }
+  button {
+    min-block-size: var(--phux-space-touch-min);
+    padding-inline: var(--phux-space-s3);
+    color: inherit;
+    background: transparent;
+    border: var(--phux-space-hairline) solid var(--phux-border-strong);
+    border-radius: var(--phux-radius-sm);
+    font: inherit;
+    font-size: var(--phux-type-label-size);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--phux-status-working); }
+  button:focus-visible, summary:focus-visible {
+    outline: var(--phux-focus-ring-width) solid var(--phux-status-working);
+    outline-offset: var(--phux-focus-ring-offset);
+  }
+  .quiet { color: var(--phux-text-dim); border-color: transparent; }
+  .run { color: var(--phux-layer-ground); background: var(--playground-accent); border-color: var(--playground-accent); }
+  .panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--phux-space-hairline); background: var(--phux-border-base); }
+  .pane { min-inline-size: 0; min-block-size: 11rem; padding: var(--phux-space-s4); background: var(--phux-layer-ground); }
+  .pane[data-demo-selected] { box-shadow: inset 0 var(--phux-space-hairline) var(--phux-status-working); }
+  [data-demo-pane="scratch"] { grid-column: 1 / -1; min-block-size: 5rem; }
+  .pane-heading, pre { font-family: var(--font-code); }
+  .pane-heading { margin: 0 0 var(--phux-space-s3); color: var(--phux-text-dim); font-size: var(--phux-type-caption-size); font-weight: 500; }
+  .pane-heading > span:first-child { color: var(--phux-status-working); margin-inline-end: var(--phux-space-s1); }
+  .badge { margin-inline-start: var(--phux-space-s2); }
+  [data-demo-agent-status="done"] { color: var(--phux-status-done); }
+  pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--phux-type-label-size); line-height: 1.65; }
+  .json { color: var(--phux-status-working); }
+  .next { min-block-size: calc(var(--phux-space-touch-min) + var(--phux-space-s2) * 2); border-block-start: var(--phux-space-hairline) solid var(--phux-border-base); }
+  .next p { margin: 0; font-size: var(--phux-type-label-size); font-weight: 600; }
+  .inspect { padding-inline: var(--phux-space-s4); border-block-start: var(--phux-space-hairline) solid var(--phux-border-base); }
+  summary { box-sizing: border-box; min-block-size: var(--phux-space-touch-min); padding-block: var(--phux-space-s3); cursor: pointer; color: var(--phux-text-dim); font-size: var(--phux-type-label-size); }
+  .inspect pre { padding-block-end: var(--phux-space-s4); }
+  .note { margin: var(--phux-space-s3) 0 0; color: var(--phux-text-dim); font-size: var(--phux-type-caption-size); }
+  [hidden] { display: none !important; }
+  .session:not([data-demo-ready]) button { visibility: hidden; }
+  @media (scripting: none) {
+    .session button { display: none; }
+  }
+  @media (max-width: 38rem) {
+    .bar, .next, .pane, .inspect { padding-inline: var(--phux-space-s3); }
+    .tabs { order: 2; inline-size: 100%; }
+    .panes { grid-template-columns: minmax(0, 1fr); }
+    .next { flex-direction: column; align-items: flex-start; justify-content: flex-start; min-block-size: 6rem; }
+    @media (scripting: enabled) {
+      .pane:not([data-demo-selected]) { display: none; }
+    }
+  }
+</style>

@@ -19,8 +19,10 @@ export async function verifyStaticHome(browser: Browser, base: string) {
   await staticPage.locator(".install-options > summary").click();
   assert.ok(await staticPage.locator("#install-cli-copy mark").isVisible(), "the install command is server-rendered");
   assert.equal(await staticPage.locator("iframe").count(), 0, "no-JS never downloads the live app");
-  await staticPage.getByRole("link", { name: "Try a live shell", exact: true }).click();
+  await staticPage.locator(".try-link").click();
   assert.equal(new URL(staticPage.url()).hash, "#live-workspace");
-  assert.equal(await staticPage.getByRole("link", { name: "Open full shell", exact: true }).getAttribute("href"), "/embed");
+  assert.equal(await staticPage.getByRole("link", { name: "Open hosted shell", exact: true }).getAttribute("href"), "/embed");
+  assert.ok(await staticPage.getByText("Ready for a job.").isVisible(), "the agent pane is server rendered");
+  assert.equal(await staticPage.getByRole("button", { name: "Run tests in agent pane", exact: true }).count(), 0, "no inert test-job button without JavaScript");
   await staticContext.close();
 }

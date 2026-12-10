@@ -114,12 +114,12 @@ appending a theme override to `global.css`.
   System is the default. next-themes owns persistence; a head script applies the
   saved preference before paint and across Astro document swaps.
 
-## Landing and live shell
+## Landing and browser playground
 
 The homepage opens with the project name, a device-aware install action,
 and two views of the same shell on the dither plate: Bayer 4x4 ordered
 dither over a silt gradient, the texture language the product's
-texture-pack themes and Rune's window ground share. Below the live shell,
+texture-pack themes and Rune's window ground share. Below the playground,
 the contact sheet prints the ten themes as stills; picking one re-plates
 the hero in that theme's ink and accent. The plate colours live in
 `src/features/home/palette.css` (campaign palette, not product tokens);
@@ -141,7 +141,7 @@ Email remains an explicit, viewport-safe alternative. The closing action follows
 the same selection. Static/no-JavaScript HTML uses a real installation-guide
 link; detection is client-side only.
 
-The landing carries a short top bar (mark, wordmark, Live shell, Docs, the GitHub
+The landing carries a short top bar (mark, wordmark, Try phux, Docs, the GitHub
 source link with its mark), drawn by the `SiteNav` island.
 The "All platforms" disclosure (a native `<details>`, so it opens without
 JavaScript) holds the `InstallDock` island: Fluid tabs for CLI, Rune and Mobile
@@ -150,19 +150,19 @@ Mobile swaps the command line for native access and optional email, whose
 outcome is announced inside that panel. Without JavaScript the tabs are hidden
 and the CLI command shows. The quiet footer keeps Demos, More, Privacy and Support.
 
-The glass live workspace stays inline below the fold, with a visible anchor from
-the hero and a separate full-shell link. Its iframe does not exist until the
-section intersects the viewport; leaving view or hiding the tab removes it after
-a short grace period, and returning starts a fresh demo. Say so next to the
-workspace. No terminal/GPU/WASM JavaScript or demo-origin preconnect belongs in
-the initial viewport's resource budget.
+Try phux stays inline below the fold and also has a standalone `/try` page.
+Both show the same server-rendered session with a human pane and an agent pane.
+On wide screens they sit side by side; on phones labelled buttons switch the
+visible pane. The orange action sends the sample test job to the agent pane
+without moving focus or altering the human pane. The pane-state inspector
+updates from the same state. Split adds a scratch pane, and Reset starts the
+scenario over. Scrolling does not reset the sample.
 
-The workspace is one glass window holding the real phux client. The client paints
-text on a transparent canvas and publishes each pane's cell rectangle; the page
-draws dividers and the focused tile from that geometry. Glyphs are never scaled:
-the grid is fitted in whole cells, at one fixed height per breakpoint so
-connecting does not move the page. An untouched demo runs its intro and makes one
-split when there is room; the first pointer or key press ends all automation.
+The playground uses semantic HTML and tab-local state, never a shell, iframe,
+GPU, terminal WASM, or hosted session. Keep the simulation label and the
+separate hosted-shell link visible. Without JavaScript, show the initial
+transcript and pane state and hide the interactive controls. The standalone
+page links the versioned scenario manifest for agents.
 
 The optional connection walkthrough shows a server, clients and signals
 travelling along connections. After its disclosure opens it plays only while

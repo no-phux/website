@@ -7,9 +7,9 @@ export async function verifyHomeContent(page: Page) {
   assert.equal((await page.getByRole("heading", { level: 1 }).innerText()).replace(/\s+/g, " ").trim(), HOME.headline);
   assert.equal((await page.locator(".hero-description").innerText()).trim(), HOME.lede);
   assert.equal(await page.getByRole("link", { name: "Set up Crew", exact: true }).getAttribute("href"), "https://docs.phux.sh/distros#included-distros");
-  assert.equal(await page.getByRole("link", { name: "Try a live shell", exact: true }).getAttribute("href"), "#live-workspace");
-  assert.equal(await page.getByRole("heading", { name: "Live shell", exact: true }).count(), 1);
-  assert.match(await page.locator(".workspace-note").innerText(), /starts a fresh shell/);
+  assert.equal(await page.locator(".try-link").getAttribute("href"), "#live-workspace");
+  assert.equal(await page.getByRole("heading", { name: "Try phux", exact: true }).count(), 1);
+  assert.match(await page.locator("#live-workspace .note").first().innerText(), /Commands and agent output are simulated/);
   assert.equal((await page.locator(".closing-platforms").innerText()).trim(), "All platforms ↗");
   assert.equal(await page.title(), HOME.title);
   assert.equal(HOME.title, "phux — terminal multiplexer");

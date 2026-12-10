@@ -31,42 +31,11 @@ export async function verifyHostedShell(page: Page, base: string, artifacts: str
   assert.equal(await page.locator(".pterm").getAttribute("data-status"), "unlock", "a failed edge attempt returns to the native sign-in and no-sign-in escape");
 }
 
-export async function verifyWorkspaceResize(page: Page) {
-  await page.locator("#home-light iframe").evaluate(frame => frame.setAttribute("data-instance", "retained"));
-  // Reproduce a height grown by a stacked workspace before a width change.
-  await page.locator("#home-light").evaluate(host => { host.style.height = "1000px"; });
-  await page.waitForTimeout(100);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.waitForFunction(() => document.getElementById("home-light")!.getBoundingClientRect().height < 1000);
-  await page.waitForTimeout(150);
-  assert.ok((await page.locator("#home-light").boundingBox())!.height < 1000, "a width change can shrink a previously expanded workspace");
-  assert.equal(await page.locator("#home-light iframe").getAttribute("data-instance"), "retained", "resize never replaces the active session");
-}
-
-export async function verifyWorkspaceInstallCopy(page: Page) {
-  const live = page.frameLocator("#home-light iframe");
-  const hookLine = live.locator(".install-hook-line code");
-  assert.equal(await live.locator(".live-window > .install-hook").count(), 1, "install controls follow their terminal rather than an external CTA slot");
-  assert.equal(await hookLine.innerText(), "curl -fsSL https://phux.sh/install | sh", "the live hero leads with the CLI install");
-  // Keep the clipboard asynchronous so reading before copy completion fails reliably.
-  await hookLine.evaluate(() => {
-    const writeText = navigator.clipboard.writeText.bind(navigator.clipboard);
-    navigator.clipboard.writeText = async (text) => {
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      await writeText(text);
-    };
-  });
-  await live.locator(".install-hook-copy").click();
-  await live.locator(".install-hook-status").filter({ hasText: /^Copied\.$/ }).waitFor();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "curl -fsSL https://phux.sh/install | sh", "the hook copies from inside the frame");
-  assert.equal(await live.locator(".install-hook-status").innerText(), "Copied.", "copy keeps concise accessible feedback");
-}
-
 export async function verifyHomeAuthReturn(page: Page, base: string) {
   await page.goto(`${base}/?auth=error&auth_error=cancelled&hero=light`);
   await page.waitForURL(url => url.pathname === "/concepts/workspace" && !url.searchParams.has("auth"));
   await page.getByRole("dialog").waitFor();
   assert.match(await page.getByRole("alert").innerText(), /Sign-in was cancelled/, "OAuth returns wake the lazy terminal and retain the error");
-  assert.equal(await page.locator("#home-light iframe").count(), 0, "OAuth returns do not also allocate a glass workspace");
+  assert.equal(await page.locator("[data-playground]").count(), 0, "the OAuth return opens the hosted tour rather than the playground");
   await page.getByRole("button", { name: "Close live terminal" }).click();
 }

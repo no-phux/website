@@ -2,7 +2,7 @@
 import { extname, resolve } from "node:path";
 
 export function homeServer(root: string) {
-  const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
+  const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".json": "application/json" };
   return Bun.serve({
     hostname: "127.0.0.1", port: 0,
     async fetch(request) {

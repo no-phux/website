@@ -51,7 +51,11 @@ npx skills add no-phux/skills                    # agent skills
   [Server card](https://phux.sh/.well-known/mcp/server-card.json).
 - [Agent skills](https://phux.sh/.well-known/agent-skills/index.json):
   `using-phux`, `using-phux-mcp`, `using-phux-tools`.
-- Live browser demo: `wss://shell.phux.sh/session` (anonymous edge shell, or
+- [Try phux](https://phux.sh/try): send a sample test job to an agent's pane
+  while keeping your own pane focused. The [scenario manifest](https://phux.sh/try/manifest.json)
+  lists actions and WebMCP tools. In a browser without WebMCP, use the visible
+  controls or call `window.phuxDemo.snapshot()` and `window.phuxDemo.act(action)`.
+- Hosted browser shell: `wss://shell.phux.sh/session` (anonymous edge shell, or
   authenticate with GitHub/Google for a native Linux shell).
 
 ## Documentation (docs.phux.sh)

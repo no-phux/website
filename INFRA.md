@@ -1,6 +1,7 @@
 # phux-site — live demo infrastructure spec
 
-How the ▶ live phux terminal on the homepage works. All infra code (terminal
+How the hosted phux terminal works. The homepage and `/try` use a local
+playground and do not connect to this backend. All infra code (terminal
 island, the edge server, Worker/DO) builds against this. If the code and this
 file disagree, fix this file first.
 
@@ -190,8 +191,9 @@ retry action the client cannot guarantee.
   accepted session envelope, completed protocol attach, and fresh terminal
   pixels. Each attempt owns a new canvas and AbortSignal; cancellation also
   closes the socket before attach completes. No health probe gates launch.
-- The homepage diagram allocates no sessions and downloads no terminal WASM.
-  Its dialog starts the anonymous edge tour on explicit launch. The Linux tab
+- The standalone workspace tour allocates no session and downloads no terminal
+  WASM until the visitor opens its dialog. The dialog starts the anonymous
+  edge tour on explicit launch. The Linux tab
   and `/embed` offer GitHub/Google authentication or the edge shell. Top-level
   OAuth stays in the same tab; an iframe opens a user-gesture popup rather than
   loading the provider inside the frame. Both use `/auth/{github|google}` with

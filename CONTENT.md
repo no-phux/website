@@ -156,7 +156,12 @@ Crew exhibit keeps its concrete example task and its setup requirements next to
 the setup link. Existing technical comparison documents stay separate from the
 landing.
 
-The `HeroDemo` Effect UI island (`src/features/terminal/hero-demo.ts`) renders the product tour and owns the hosted
+The homepage and `/try` share the browser-local **Try phux** playground.
+Keep the sample commands and agent output labelled as simulated. Show a job
+running in the agent's pane without interrupting the human pane, and keep the
+link to the hosted shell visible.
+
+The `HeroDemo` Effect UI island (`src/features/terminal/hero-demo.ts`) renders the product tour on `/concepts/workspace` and owns the hosted
 terminal dialog. The tour (`src/features/terminal/tour/`) is a scripted
 illustration, labelled as one: a phux server with a terminal, Phux.app, and
 an iPhone attached to the same terminals, then an agent asking for input,
@@ -176,7 +181,7 @@ below the artwork on every input type; it never blurs or covers the story.
 Hovering or focusing the artwork downloads only the terminal component chunk;
 it never authenticates, downloads WASM, or allocates a session. Clicking the artwork
 or any `[data-demo-launch]` link opens the dialog; without JavaScript the link falls through to the
-standalone shell at `/embed`. The landing downloads no
+standalone shell at `/embed`. The tour downloads no
 WASM and allocates no hosted session until the visitor opens the dialog. The
 anonymous edge tour is a curated, OS-less shell in a Durable Object; the
 optional authenticated Linux tab runs the native container. Label both

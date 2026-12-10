@@ -13,7 +13,8 @@ import { platformVisitors } from "./home-platform-fixtures";
 import { homeServer } from "./home-server";
 import { capture, localContext } from "./acceptance-browser";
 import { verifyEmailFallback } from "./home-email-fallback-checks";
-import { verifyHomeAuthReturn, verifyHostedShell, verifyWorkspaceInstallCopy, verifyWorkspaceResize } from "./home-interaction-checks";
+import { verifyHomeAuthReturn, verifyHostedShell } from "./home-interaction-checks";
+import { verifyPlayground } from "./home-playground-checks";
 
 const root = resolve(import.meta.dir, "../dist");
 const artifacts = resolve(import.meta.dir, "../.home-check");
@@ -45,7 +46,7 @@ try {
   await page.goto(`${base}/`);
   await declineAnalytics(page);
   await verifyHomeContent(page);
-  assert.equal(await page.locator("#home-light iframe").count(), 0, "no live app exists before scrolling");
+  assert.equal(await page.locator("#live-workspace iframe").count(), 0, "the playground is inline");
   assert.ok(await page.getByRole("figure", { name: "Illustration of the same shell on two devices" }).isVisible(), "the shared shell leads the page");
   assert.equal(await page.locator(".product-stage img").count(), 0, "hero artwork never uses screenshots");
   assert.equal(await page.locator(".download-primary").getAttribute("href"), "/download/rune", "the primary action downloads the Rune release");
@@ -68,7 +69,7 @@ try {
   assert.equal(await page.locator("body > header").count(), 1, "the landing carries one top bar");
   assert.deepEqual(
     await page.locator("body > header nav[aria-label='Primary navigation']").getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("aria-label") ?? (link as HTMLElement).innerText)),
-    ["phux", "Live shell", "Docs", "GitHub — phux source code"],
+    ["phux", "Try phux", "Docs", "GitHub — phux source code"],
     "the top bar carries a recognizable GitHub source badge",
   );
   await verifyInstallDock(page, beta);
@@ -129,31 +130,7 @@ try {
   assert.equal(await page.getByRole("link", { name: "request access to phux for iPhone" }).getAttribute("href"), "/more#testflight");
   await page.goto(`${base}/telemetry`);
   assert.equal(await page.getByRole("link", { name: "release mailing list" }).getAttribute("href"), "/more#beta");
-  // Legacy live links now scroll to an inline workspace; neither hides the hero
-  // nor allocates anything until the workspace itself is visible.
-  await page.goto(`${base}/?hero=light`);
-  const live = page.frameLocator("#home-light iframe");
-  const hookLine = live.locator(".install-hook-line code");
-  await hookLine.waitFor();
-  const stillness = async () => page.locator("#home-light").evaluate((node) => Math.round(node.getBoundingClientRect().height));
-  const settled = await stillness();
-  await page.waitForTimeout(1500);
-  assert.equal(await stillness(), settled, "the hero frame stays stable while its terminals connect");
-  await verifyWorkspaceResize(page);
-  await verifyWorkspaceInstallCopy(page);
-  assert.equal(await live.locator(".install-hook-lede, .install-hook-proof, .live-session-hint").count(), 0, "the live hero has no surrounding marketing prose");
-  await live.getByRole("button", { name: "iPhone" }).click();
-  await live.locator("[data-email-invite] > summary").click();
-  assert.ok(await live.locator(".install-hook-request input[name=email]").isVisible(), "the iPhone target requests TestFlight");
-  assert.ok(await page.locator(".hero").isVisible(), "the live workspace never replaces the product introduction");
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForFunction(() => !document.querySelector("#home-light iframe"));
-  await page.waitForTimeout(250);
-  assert.equal(await page.locator("#home-light iframe").count(), 0, "scrolling away releases the iframe, GPU and disposable connection");
-  await page.getByRole("link", { name: "Try a live shell", exact: true }).click();
-  await page.locator("#home-light iframe").waitFor();
-  await page.frameLocator("#home-light iframe").locator(".install-hook").waitFor();
-  assert.equal(await page.locator("#home-light iframe").count(), 1, "returning creates exactly one fresh workspace");
+  await verifyPlayground(page, base, artifacts);
 
   await verifyHostedShell(page, base, artifacts);
   await verifyHomeAuthReturn(page, base);
@@ -163,7 +140,7 @@ try {
   await verifyLinuxRune(browser, base, artifacts);
   await verifyEmailFallback(browser, base);
   await verifyStaticHome(browser, base);
-  console.log("PASS home: no videos or explainers, device installs and beta, lazy live shell, responsive layouts, no-JS, idle budget, legacy auth.");
+  console.log("PASS home: device installs and beta, local playground and agent hooks, responsive layouts, no-JS, idle budget, legacy auth.");
 } finally {
   await browser.close();
   server.stop(true);

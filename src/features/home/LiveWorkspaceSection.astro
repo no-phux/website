@@ -1,84 +1,34 @@
+---
+import Playground from "../playground/Playground.astro";
+import { PLAYGROUND } from "../playground/scenario";
+---
+
 <section class="workspace-section" id="live-workspace" aria-labelledby="workspace-title">
   <div class="workspace-heading">
-    <h2 id="workspace-title">Live shell</h2>
-    <a href="/embed">Open full shell <span aria-hidden="true">↗</span></a>
-  </div>
-  <div id="home-light" class="workspace-frame" aria-label="phux browser demo">
-    <div class="workspace-placeholder">
-      <a href="/embed">Open the demo shell ↗</a>
+    <h2 id="workspace-title">Try phux</h2>
+    <div class="workspace-links">
+      <a href={PLAYGROUND.path}>Open playground <span aria-hidden="true">↗</span></a>
+      <a href="/embed">Open hosted shell <span aria-hidden="true">↗</span></a>
     </div>
   </div>
-  <p class="workspace-note">No sign-in. Every visit starts a fresh shell.</p>
+  <p class="workspace-lede">{PLAYGROUND.description}</p>
+  <Playground />
 </section>
+
 <script>
   import { homeHero } from "./home-hero";
-  const host = document.getElementById("home-light");
-  if (host) {
-    let frame: HTMLIFrameElement | null = null;
-    let inView = false;
-    let release: ReturnType<typeof setTimeout> | undefined;
-    const disconnect = () => {
-      frame?.remove();
-      frame = null;
-      host.removeAttribute("data-connected");
-    };
-    const connect = () => {
-      clearTimeout(release);
-      if (frame) return;
-      frame = document.createElement("iframe");
-      frame.title = "phux browser demo";
-      frame.src = "/concepts/vgpu?variant=combo&embedded=home";
-      frame.allow = "clipboard-write; web-share";
-      host.append(frame);
-      host.dataset.connected = "true";
-    };
-    // A hidden iframe is still a running app. Remove it offscreen so its GPU,
-    // workers, animation loops and disposable connection really are released.
-    const sync = () => {
-      clearTimeout(release);
-      if (inView && !document.hidden) connect();
-      else release = setTimeout(disconnect, 800);
-    };
-    const observer = new IntersectionObserver(([entry]) => { inView = Boolean(entry?.isIntersecting); sync(); }, { threshold: 0.05 });
-    observer.observe(host);
-    document.addEventListener("visibilitychange", sync);
-    window.addEventListener("pagehide", disconnect);
-    window.addEventListener("pageshow", sync);
-    let width = innerWidth;
-    window.addEventListener("resize", () => {
-      if (innerWidth === width) return;
-      width = innerWidth;
-      // The child's 100svh minimum cannot shrink a formerly taller frame.
-      // Rebase on width changes, then remeasure without replacing its session.
-      host.style.removeProperty("height");
-      void host.offsetHeight;
-      frame?.contentWindow?.postMessage({ type: "phux:hero-viewport" }, location.origin);
-    });
-    window.addEventListener("message", event => {
-      if (!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
-      if (event.data?.type !== "phux:hero-height" || !Number.isFinite(event.data.height)) return;
-      const height = Math.max(520, Math.min(1200, event.data.height));
-      host.style.height = `${height}px`;
-    });
-    // Preserve old shared live-workspace links without hiding the homepage.
-    if (homeHero(location.search, document.documentElement.dataset.nativeAuthResult, document.documentElement.dataset.homeHero) === "light") {
-      host.scrollIntoView({ block: "center", behavior: "instant" });
-    }
+  const root = document.documentElement;
+  if (homeHero(location.search, root.dataset.nativeAuthResult, root.dataset.homeHero) === "light") {
+    document.getElementById("live-workspace")?.scrollIntoView({ block: "start", behavior: "instant" });
   }
 </script>
+
 <style>
   .workspace-section { width: min(100%, var(--content-wide)); margin-inline: auto; padding-inline: var(--page-gutter); margin-block-start: var(--home-pad); scroll-margin-block-start: var(--phux-space-s3); }
-  .workspace-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: var(--phux-space-s3); padding-block: var(--phux-space-s3); border-block-start: var(--phux-space-hairline) solid var(--phux-border-base); }
+  .workspace-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--phux-space-s2); padding-block-start: var(--phux-space-s3); border-block-start: var(--phux-space-hairline) solid var(--phux-border-base); }
   h2 { margin: 0; font-size: var(--home-heading); font-weight: 630; line-height: 1; letter-spacing: -.055em; }
-  .workspace-heading > a { display: inline-flex; align-items: center; gap: var(--phux-space-s3); min-height: var(--phux-space-touch-min); color: inherit; font-size: var(--phux-type-label-size); }
-  .workspace-heading > a:hover { text-decoration: underline; }
-  .workspace-frame { position: relative; height: 620px; border-radius: var(--phux-radius-md); outline: var(--phux-space-hairline) solid var(--phux-border-strong); outline-offset: calc(-1 * var(--phux-space-hairline)); background: var(--phux-layer-ground); overflow: hidden; contain: layout paint; }
-  .workspace-frame :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .workspace-placeholder { height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--phux-space-s4); padding: var(--phux-space-s4); background: var(--phux-layer-raised); text-align: center; }
-  .workspace-placeholder a { min-height: var(--phux-space-touch-min); display: inline-flex; align-items: center; font-size: var(--phux-type-label-size); }
-  .workspace-placeholder a:hover { text-decoration: underline; }
-  .workspace-frame[data-connected] .workspace-placeholder { visibility: hidden; }
-  .workspace-note { margin: 14px auto 0; color: var(--phux-text-faint); font-size: var(--phux-type-micro-size); text-align: center; }
-  .workspace-note a { text-decoration: underline; text-underline-offset: 3px; }
-  @media (scripting: none) { .workspace-frame { height: 16rem; } }
+  .workspace-links { display: flex; flex-wrap: wrap; gap: 0 var(--phux-space-s4); }
+  .workspace-links a { display: inline-flex; align-items: center; gap: var(--phux-space-s2); min-block-size: var(--phux-space-touch-min); font-size: var(--phux-type-label-size); }
+  .workspace-links a:hover { text-decoration: underline; }
+  .workspace-lede { margin: var(--phux-space-s2) 0 var(--phux-space-s4); color: var(--phux-text-dim); }
 </style>

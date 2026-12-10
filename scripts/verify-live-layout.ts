@@ -1,14 +1,16 @@
 #!/usr/bin/env bun
-/** Responsive hero acceptance; beta writes are always answered locally. */
+/** Responsive light-lab acceptance, including its legacy embedded layout. */
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import { chromium, type FrameLocator } from "playwright-core";
 import { verifyParentKeyboard } from "./home-keyboard-checks";
-import { declineAnalytics } from "./home-consent-checks";
 import { capture } from "./acceptance-browser";
 
 const root = resolve(import.meta.dir, "../dist");
+const frameFixture = `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>body { margin: 0 4vw; min-height: calc(850px + 100vh) } iframe { width: 100%; height: 850px; border: 0 }</style>
+  <iframe title="Light lab" src="/concepts/vgpu?variant=combo&embedded=home" allow="clipboard-write"></iframe>`;
 const server = Bun.serve({ hostname: "127.0.0.1", port: 0, async fetch(request) {
   const url = new URL(request.url);
   let path = resolve(root, `.${url.pathname}`);
@@ -53,6 +55,7 @@ try {
     // demo WebSocket requires. This never serves or modifies production assets.
     await context.route("https://phux.sh/**", async route => {
       const url = new URL(route.request().url());
+      if (url.pathname === "/__lab-frame") return route.fulfill({ contentType: "text/html", body: frameFixture });
       await route.fulfill({ response: await route.fetch({ url: `${base}${url.pathname}${url.search}` }) });
     });
     const page = await context.newPage();
@@ -61,9 +64,8 @@ try {
       ({ email: submitted, platform } = route.request().postDataJSON());
       return route.fulfill({ json: { ok: true, status: "invited" } });
     });
-    await page.goto("https://phux.sh/?hero=light");
-    await declineAnalytics(page);
-    const hero = page.frameLocator("#home-light iframe");
+    await page.goto("https://phux.sh/__lab-frame");
+    const hero = page.frameLocator('iframe[title="Light lab"]');
     await hero.locator(".install-hook").waitFor();
     assert.equal(await hero.locator(".install-hook-lede, .install-hook-proof, .live-session-hint").count(), 0, "no marketing prose around the controls");
     assert.equal(await hero.locator(".live-window > .install-hook").count(), 1, "install controls belong to the terminal window");
@@ -72,8 +74,6 @@ try {
     if (process.env.HERO_LIVE === "1") await hero.locator('.live-window[data-phase="live"] .live-tile').first().waitFor({ timeout: 45_000 });
     await verifyWorkspaceLayout(hero, width);
     await capture(hero.locator(".install-hook"), `${artifacts}install-${baseline ? "before" : "after"}-${width}.png`);
-    // Full-page capture scrolls away from the workspace and legitimately disposes
-    // this lazy iframe; capture the active viewport rather than changing its lifecycle.
     await capture(page, `${artifacts}hero-${baseline ? "before" : "after"}-${width}.png`);
     assert.ok(await hero.getByRole("region", { name: "Install phux", exact: true }).isVisible(), "install controls keep an accessible name without a heading");
     await hero.getByRole("button", { name: "Rune", exact: true }).click();

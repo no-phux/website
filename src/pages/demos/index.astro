@@ -8,7 +8,7 @@ import { linkButtons } from "../../ui/fluid";
 const [latest, ...earlier] = await getDemos();
 const title = `${SITE.name} — Demos`;
 const emptyActions = await linkButtons([
-  { href: "/embed", label: "Try phux" },
+  { href: "/try", label: "Try phux" },
   { href: docsHref("/getting-started"), label: "Read the quickstart", variant: "tertiary" },
 ]);
 const description = "See phux in action. Short recordings of real terminal workflows, with written walkthroughs you can follow at your own pace.";

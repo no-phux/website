@@ -281,6 +281,18 @@ describe("host routing", () => {
     });
   });
 
+  test("the playground and scenario manifest live on the marketing host", () => {
+    for (const path of ["/try", "/try/manifest.json?from=agent"]) {
+      expect(routeRequest(SITE_HOST, urlOn(SITE_HOST, path))).toEqual({ kind: "asset" });
+      expect(routeRequest(DOCS_HOST, urlOn(DOCS_HOST, path))).toEqual({
+        kind: "redirect",
+        location: `https://${SITE_HOST}${path}`,
+        status: 301,
+      });
+    }
+    expect(isMarketingOnlyPath("/try-later")).toBe(false);
+  });
+
   test("demo pages and media redirect only within the demos path boundary", () => {
     for (const path of [
       "/demos",
