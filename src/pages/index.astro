@@ -142,8 +142,10 @@ const pillars = [
       {pillars.map(({ title, body, command, href, link }) => (
         <article class="pillar tile">
           <p class="pillar-chip"><span aria-hidden="true">❯</span> {command}</p>
-          <h2>{title}.</h2>
-          <p class="pillar-body">{body}</p>
+          <div class="pillar-copy">
+            <h2>{title}.</h2>
+            <p class="pillar-body">{body}</p>
+          </div>
           <a class="pillar-link" href={href}>{link} <span aria-hidden="true">↗</span></a>
         </article>
       ))}
