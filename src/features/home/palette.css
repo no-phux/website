@@ -1,7 +1,24 @@
-/* Homepage typography, obsidian depth tokens, and subtle anodized finishes.
-   Owner file for campaign surfaces (scripts/check-style-literals.ts). */
+/* Homepage paper/ink bento, obsidian depth tokens for the live workspace, and
+   subtle anodized finishes. Owner file for campaign surfaces
+   (scripts/check-style-literals.ts). The page follows the system appearance;
+   the workspace and the closing tile stay dark. */
 html[data-home] {
-  --home-ground: #0b0c0e;
+  --home-page: #fbfbfa;
+  --home-tile: #f1f1ef;
+  --home-ink: #181d16;
+  --home-muted: #6f746c;
+  --home-rule: rgba(24, 29, 22, 0.12);
+  --home-chip: #ffffff;
+  --home-chip-edge: rgba(24, 29, 22, 0.1);
+  --home-tile-radius: 20px;
+  --home-tile-gap: 8px;
+  --home-wallpaper:
+    radial-gradient(70% 90% at 12% 8%, rgba(143, 211, 232, 0.55), transparent 62%),
+    radial-gradient(60% 80% at 92% 96%, rgba(255, 138, 61, 0.72), transparent 64%),
+    radial-gradient(50% 60% at 70% 20%, rgba(187, 167, 238, 0.45), transparent 70%),
+    linear-gradient(160deg, #2b3a52 0%, #4a4566 48%, #8a5a4a 100%);
+  --home-closing: #10120f;
+  --home-ground: var(--home-page);
   --home-plate-void: #08090b;
   --home-plate: #111317;
   --home-plate-raised: #16191f;
@@ -20,25 +37,36 @@ html[data-home] {
   --home-divider: rgba(255, 255, 255, 0.07);
   --home-chip-bg: rgba(255, 255, 255, 0.04);
   --home-chip-hover: rgba(255, 255, 255, 0.09);
-  --home-stage-glow: radial-gradient(64% 50% at 50% 42%, rgba(143, 211, 232, 0.1) 0%, rgba(255, 138, 61, 0.05) 38%, transparent 72%);
-  --home-chassis-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.07) inset, 0 0 0 1px rgba(255, 255, 255, 0.08), 0 32px 88px -24px rgba(0, 0, 0, 0.88), 0 10px 28px -10px rgba(0, 0, 0, 0.7);
-  --home-pill-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.35) inset, 0 8px 24px -8px rgba(0, 0, 0, 0.65);
+  --home-stage-glow: none;
+  --home-chassis-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.07) inset, 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 90px -30px rgba(0, 0, 0, 0.7), 0 12px 30px -12px rgba(0, 0, 0, 0.5);
+  --home-pill-shadow: none;
   --home-gap: clamp(3.75rem, 7.5vw, 6.5rem);
-  --home-pad: clamp(1.25rem, 3vw, 2.25rem);
-  --home-display: clamp(2.35rem, 5vw, 4.15rem);
+  --home-pad: clamp(1.5rem, 4vw, 3.5rem);
+  --home-display: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
   --home-heading: clamp(1.65rem, 3vw, 2.35rem);
+  --home-statement: clamp(1.15rem, 0.95rem + 0.6vw, 1.5rem);
+  --home-pillar: clamp(1.05rem, 0.95rem + 0.3vw, 1.25rem);
   --home-swatch-graphite: #c8ccd2;
   --home-swatch-arena: #ff8a3d;
   --home-swatch-silt: #c5bc74;
   --home-swatch-stardust: #8fd3e8;
-  background: var(--home-ground);
+  background: var(--home-page);
 }
 
-html[data-home] body {
-  background:
-    radial-gradient(62% 34rem at 50% 0%, rgba(143, 211, 232, 0.055), transparent 72%),
-    var(--home-ground);
+@media (prefers-color-scheme: dark) {
+  html[data-home] {
+    --home-page: #0b0c0b;
+    --home-tile: #161815;
+    --home-ink: #ececea;
+    --home-muted: #8d9589;
+    --home-rule: rgba(236, 236, 234, 0.14);
+    --home-chip: #20231f;
+    --home-chip-edge: rgba(236, 236, 234, 0.1);
+    --home-closing: #1b1e1a;
+  }
 }
+
+html[data-home] body { background: var(--home-page); color: var(--home-ink); }
 
 /* Four dark anodized terminal finishes — subtle hue & specular shifts, always crisp contrast. */
 [data-finish="graphite"] {
@@ -91,5 +119,6 @@ html[data-home] body {
     --home-plate-icy: CanvasText;
     --home-stage-glow: none;
     --home-chassis-shadow: none;
+    --home-wallpaper: Canvas;
   }
 }

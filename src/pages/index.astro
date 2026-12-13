@@ -19,6 +19,7 @@ import {
   runeLinuxDownload,
 } from "../features/install/install";
 import release from "../lib/release.json";
+import brand from "../../brand.lock.json";
 import { installActions } from "../features/install/platform";
 import { deviceInstall, heroActions } from "../features/home/render-actions";
 import { renderCopyCommand, renderInstallDock } from "../features/install/server";
@@ -58,21 +59,21 @@ const dock = await renderInstallDock({
 
 const pillars = [
   {
-    index: "01",
+    command: "phux attach work",
     title: "Sessions survive everything",
     body: "Detach and close the lid. Builds, dev servers, and agents keep running on your machine until you stop them.",
     href: docsHref("/concepts"),
     link: "How sessions work",
   },
   {
-    index: "02",
+    command: "phux ls --remote mini",
     title: "Every device, zero cloud",
     body: "Reattach from your terminal, Rune desktop, or iPhone over SSH and Tailscale. Your machine is the server.",
     href: docsHref("/remote"),
     link: "Remote machines",
   },
   {
-    index: "03",
+    command: "phux run @2 cargo test",
     title: "Driven from code",
     body: "Target any pane by ID via CLI --json, built-in MCP, or the public wire protocol — without stealing focus.",
     href: docsHref("/agents"),
@@ -92,16 +93,21 @@ const pillars = [
   </script>
 
   <div class="home">
-    <section class="hero" aria-labelledby="product-name">
+    <section class="hero tile" aria-labelledby="product-name">
       <div class="hero-intro">
-        <p class="hero-trust"><span class="trust-dot" aria-hidden="true"></span>No phux account. No hosted service.</p>
+        <img class="hero-icon" src={`/brand/images/desktop.svg?v=${brand.version}`} width="64" height="64" alt="" />
+        <p class="hero-name" aria-hidden="true">Meet phux.</p>
         <h1 id="product-name">{HOME.headline}</h1>
-        <p class="hero-description">{HOME.lede}</p>
 
         <div class="hero-cta">
           <div class="download-actions"><Fragment set:html={hero} /></div>
           <p class="download-note">{fallback.note}</p>
         </div>
+      </div>
+
+      <div class="hero-aside">
+        <p class="hero-trust"><span class="trust-dot" aria-hidden="true"></span>No phux account. No hosted service.</p>
+        <p class="hero-description">{HOME.lede}</p>
 
         <div class="linux-rune" id="linux-rune" data-linux-rune hidden>
           <p class="linux-rune-title">Phux Rune for Linux · desktop app</p>
@@ -126,22 +132,24 @@ const pillars = [
           </div>
         </details>
       </div>
-
-      <Playground heading="h2" />
     </section>
 
+    <div class="wallpaper tile dark" data-theme="dark">
+      <Playground heading="h2" />
+    </div>
+
     <section class="pillars" aria-label="Core architecture">
-      {pillars.map(({ index, title, body, href, link }) => (
-        <article class="pillar">
-          <p class="pillar-index">{index}</p>
-          <h2>{title}</h2>
+      {pillars.map(({ title, body, command, href, link }) => (
+        <article class="pillar tile">
+          <p class="pillar-chip"><span aria-hidden="true">❯</span> {command}</p>
+          <h2>{title}.</h2>
           <p class="pillar-body">{body}</p>
           <a class="pillar-link" href={href}>{link} <span aria-hidden="true">↗</span></a>
         </article>
       ))}
     </section>
 
-    <section class="closing" aria-labelledby="closing-title">
+    <section class="closing tile dark" data-theme="dark" aria-labelledby="closing-title">
       <div class="closing-copy">
         <p class="closing-eyebrow">Get started</p>
         <h2 id="closing-title">Install phux</h2>
