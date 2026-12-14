@@ -80,7 +80,7 @@ kept over Fluid, and what intentionally stays native HTML, and why.
 
 | Surface | Selector | Mode |
 |---|---|---|
-| Landing (`/`) | `data-home`, `data-theme="dark"` | dark canvas with the dither plate illustration |
+| Landing (`/`) | `data-home`, no `data-theme` | paper/ink bento tiles in the system appearance; the hero workspace sits on a dusk wallpaper tile and the closing tile, both `data-theme="dark"` + `.dark` |
 | Other marketing, `/embed`, `/connect` | `data-design="terminal"`, no `data-theme` | the house look in the system appearance (`prefers-color-scheme`); `theme-color` follows it too |
 | Concepts (`/concepts/vgpu`) | `data-theme="dark"` | the vgpu light lab, an illustration with its own art direction, pinned dark |
 | Fixed-mode specimens (`/brand` surfaces) | `data-theme="dark"` or `"light"` on the element | the brand tokens of that mode, whatever the page's mode |
@@ -116,9 +116,9 @@ appending a theme override to `global.css`.
 
 ## Landing and hero playground
 
-The homepage opens with a centered editorial header (trust line, headline,
-lede, device-aware install action, and `All platforms` disclosure) leading
-directly into the interactive browser-local phux multiplexer (`#live-workspace`)
+The homepage is a bento of rounded tiles. The hero tile pairs the app icon,
+"Meet phux." over the muted headline and the device-aware install action with
+the trust line, lede and `All platforms` disclosure, leading directly into the interactive browser-local phux multiplexer (`#live-workspace`)
 above the fold. There is no separate `/try` page; legacy `/try` requests
 redirect to `/#live-workspace`. `HOME` in `src/lib/site.ts` owns the headline,
 lede and metadata.

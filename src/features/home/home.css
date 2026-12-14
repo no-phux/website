@@ -1,30 +1,82 @@
+/* The landing is a bento of rounded tiles: paper tiles in the page's appearance,
+   the live workspace on a dark wallpaper tile, and a dark closing tile. */
 .home {
-  width: min(100%, var(--content-wide));
-  margin-inline: auto;
-  padding-inline: var(--page-gutter);
-}
-
-/* Hero */
-.home .hero { padding-block-start: clamp(1.5rem, 3.2vw, 2.5rem); }
-.home .hero-intro {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-inline-size: 52rem;
+  gap: var(--home-tile-gap);
+  width: min(100%, var(--content-wide));
   margin-inline: auto;
+  padding-inline: var(--home-tile-gap);
+  color: var(--home-ink);
 }
+.home .tile {
+  border-radius: var(--home-tile-radius);
+  background: var(--home-tile);
+  padding: var(--home-pad);
+  min-inline-size: 0;
+}
+
+/* Hero: name and action on the left, the lede and install details on the right. */
+.home .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--phux-space-s8);
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) var(--home-pad);
+}
+.home .hero-intro { display: flex; flex-direction: column; align-items: flex-start; }
+.home .hero-icon {
+  inline-size: var(--phux-space-s12);
+  block-size: var(--phux-space-s12);
+  margin-block-end: var(--phux-space-s6);
+  filter: drop-shadow(0 6px 14px var(--home-rule));
+}
+.home .hero-name,
+.home h1 {
+  margin: 0;
+  font-size: var(--home-display);
+  font-weight: var(--phux-weight-medium);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.home .hero-name { color: var(--home-ink); }
+.home h1 { max-inline-size: 18ch; color: var(--home-muted); }
+.home .hero-cta { display: flex; flex-direction: column; align-items: flex-start; margin-block-start: clamp(1.25rem, 3vw, 2rem); }
+.home .download-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--phux-space-s2); }
+.home .download-actions .download-primary,
+.home .download-actions .try-link,
+.home .closing-actions .download-final {
+  height: auto;
+  min-block-size: var(--phux-space-touch-min);
+  padding-inline: var(--phux-space-s5);
+  border-radius: var(--phux-radius-full);
+  font-size: var(--phux-type-lead-size);
+  font-weight: var(--phux-weight-medium);
+}
+.home .download-actions .try-link {
+  background: var(--home-chip-edge);
+  color: var(--home-ink);
+}
+.home .download-actions .try-link:hover { background: var(--home-rule); }
+.home .download-actions [data-device-icon],
+.home .closing-actions [data-device-icon] { font-size: var(--fs-title); }
+.home .download-note {
+  margin: var(--phux-space-s3) 0 0;
+  color: var(--home-muted);
+  font-size: var(--phux-type-caption-size);
+  line-height: var(--phux-type-caption-line-height);
+}
+
+.home .hero-aside { display: flex; flex-direction: column; align-items: flex-start; min-inline-size: 0; }
 .home .hero-trust {
   display: inline-flex;
   align-items: center;
   gap: var(--phux-space-s2);
   margin: 0 0 var(--phux-space-s3);
-  padding: var(--phux-space-s1) var(--phux-space-s3);
-  border: var(--phux-space-hairline) solid var(--home-rim-edge);
-  border-radius: var(--phux-radius-full);
-  background: var(--home-chip-bg);
-  color: var(--phux-text-dim);
-  font: var(--phux-type-caption-size)/1.2 var(--font-code);
+  color: var(--home-muted);
+  font-size: var(--phux-type-caption-size);
+  letter-spacing: 0.02em;
 }
 .home .trust-dot {
   inline-size: var(--phux-space-icon-gap);
@@ -33,146 +85,74 @@
   background: var(--home-signature);
   flex: none;
 }
-.home h1 {
-  margin: 0;
-  max-inline-size: 16ch;
-  color: var(--home-plate-ink);
-  font-size: var(--home-display);
-  font-weight: 660;
-  line-height: 1.01;
-  letter-spacing: -0.048em;
-  text-wrap: balance;
-}
 .home .hero-description {
-  margin: var(--phux-space-s3) 0 0;
-  max-inline-size: 50ch;
-  color: var(--phux-text-dim);
-  font-size: clamp(1rem, 1.35vw, 1.125rem);
-  line-height: 1.48;
+  margin: 0;
+  max-inline-size: 30ch;
+  color: var(--home-ink);
+  font-size: var(--home-statement);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
   text-wrap: pretty;
-}
-.home .hero-cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-block-start: var(--phux-space-s5);
-}
-.home .download-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--phux-space-s3);
-}
-.home .download-actions .download-primary,
-.home .closing-actions .download-final {
-  height: auto;
-  min-block-size: var(--phux-space-touch-min);
-  padding-inline: var(--phux-space-s5);
-  gap: var(--phux-space-s2);
-  font-weight: var(--phux-weight-semibold);
-  color: var(--home-plate-void);
-  box-shadow: var(--home-pill-shadow);
-}
-.home .download-actions .download-primary > span[aria-hidden]:first-child,
-.home .closing-actions .download-final > span[aria-hidden]:first-child {
-  background: var(--home-plate-ink);
-}
-.home .download-actions .try-link {
-  min-block-size: var(--phux-space-touch-min);
-  padding-inline: var(--phux-space-s4);
-  border: var(--phux-space-hairline) solid var(--home-rim-edge);
-  border-radius: var(--phux-radius-md);
-  background: var(--home-chip-bg);
-  color: var(--home-plate-ink);
-}
-.home .download-actions .try-link:hover {
-  background: var(--home-chip-hover);
-  border-color: var(--home-rim-top);
-}
-.home .download-actions [data-device-icon],
-.home .closing-actions [data-device-icon] { font-size: var(--fs-title); }
-.home .download-note {
-  margin: var(--phux-space-s3) 0 0;
-  color: var(--phux-text-faint);
-  font-size: var(--phux-type-micro-size);
-  line-height: var(--phux-type-micro-line-height);
 }
 
 /* Linux Rune inline panel & All platforms disclosure */
 .home .linux-rune {
-  inline-size: min(100%, 36rem);
+  inline-size: 100%;
+  box-sizing: border-box;
   margin-block-start: var(--phux-space-s4);
   padding: var(--phux-space-s3) var(--phux-space-s4);
-  border: var(--phux-space-hairline) solid var(--home-rim-edge);
-  border-radius: var(--phux-radius-md);
-  background: var(--home-plate);
-  text-align: start;
+  border: var(--phux-space-hairline) solid var(--home-chip-edge);
+  border-radius: var(--phux-radius-lg);
+  background: var(--home-chip);
 }
-.home .linux-rune-title {
-  margin: 0;
-  color: var(--home-plate-ink);
-  font-size: var(--phux-type-caption-size);
-  font-weight: var(--phux-weight-semibold);
-}
+.home .linux-rune-title { margin: 0; font-size: var(--phux-type-caption-size); font-weight: var(--phux-weight-semibold); }
 .home .linux-rune-archives {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--phux-space-s1) var(--phux-space-s4);
   margin: 0;
-  color: var(--phux-text-faint);
+  color: var(--home-muted);
   font-size: var(--phux-type-micro-size);
 }
-.home .linux-rune-archives a {
+.home .linux-rune-archives a,
+.home .install-options .install-download a {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--phux-space-s8);
-  color: var(--home-plate-ink);
+  color: var(--home-ink);
   font-size: var(--phux-type-caption-size);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
-.home .linux-rune-status {
-  min-block-size: 0;
-  margin: var(--phux-space-s1) 0 0;
-  color: var(--phux-text-dim);
-  font-size: var(--phux-type-micro-size);
-}
+.home .linux-rune-status { margin: var(--phux-space-s1) 0 0; color: var(--home-muted); font-size: var(--phux-type-micro-size); }
 .home .linux-rune-status:empty { display: none; }
 
-.home .install-options { inline-size: 100%; margin-block-start: var(--phux-space-s1); }
+.home .install-options { inline-size: 100%; margin-block-start: var(--phux-space-s4); }
 .home .install-options > summary {
   inline-size: fit-content;
-  margin-inline: auto;
   min-block-size: var(--phux-space-touch-min);
   display: flex;
   align-items: center;
   gap: var(--phux-space-s2);
-  color: var(--phux-text-dim);
-  font-size: var(--phux-type-caption-size);
+  color: var(--home-muted);
+  font-size: var(--phux-type-label-size);
   cursor: pointer;
   list-style: none;
 }
-.home .install-options > summary:hover { color: var(--home-plate-ink); }
+.home .install-options > summary:hover { color: var(--home-ink); }
 .home .install-options > summary::after { content: "+"; }
 .home .install-options[open] > summary::after { content: "−"; }
 .home .install-options > summary::-webkit-details-marker { display: none; }
-
-.home .install-panel {
-  inline-size: min(100%, 36rem);
-  margin: var(--phux-space-s2) auto 0;
-  text-align: start;
-}
+.home .install-panel { inline-size: 100%; margin-block-start: var(--phux-space-s2); }
 .home .install-options .install {
   position: relative;
   inline-size: 100%;
   box-sizing: border-box;
   padding: var(--phux-space-s3) var(--phux-space-s4) 0;
-  border-radius: var(--radius-xl);
-  border: var(--phux-space-hairline) solid var(--home-rim-edge);
-  background: var(--home-plate);
-  box-shadow: var(--shadow-2);
+  border-radius: var(--phux-radius-lg);
+  border: var(--phux-space-hairline) solid var(--home-chip-edge);
+  background: var(--home-chip);
 }
 .home .install-options .install-stage { display: grid; align-items: center; min-block-size: 7rem; }
 .home .install-options .install [data-slot="fluid-tabs-root"] { display: grid; }
@@ -191,113 +171,112 @@
 .home .linux-rune-line span.truncate,
 .home .closing-command span.truncate { white-space: normal; overflow: visible; }
 .home .install-options .install-download { display: flex; flex-wrap: wrap; gap: var(--phux-space-s1) var(--phux-space-s4); }
-.home .install-options .install-download a {
-  color: var(--home-plate-ink);
-  font-size: var(--phux-type-caption-size);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
 .home .install-options .install-request { grid-area: 1 / 1; padding-block: var(--phux-space-s2); min-inline-size: 0; }
 .home .install-options .install-note {
   min-block-size: 3.2em;
   margin: var(--phux-space-s2) 0 0;
-  color: var(--phux-text-faint);
+  color: var(--home-muted);
   font-size: var(--phux-type-micro-size);
   line-height: 1.6;
 }
 .home .install-options .copy-status {
   min-block-size: var(--phux-space-s5);
   margin: var(--phux-space-s1) 0 0;
-  color: var(--phux-text-dim);
+  color: var(--home-muted);
   font-size: var(--phux-type-micro-size);
   line-height: var(--phux-type-micro-line-height);
 }
 .home .release-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--phux-space-s1) var(--phux-space-s4);
   margin: var(--phux-space-s2) 0 0;
-  color: var(--phux-text-dim);
+  color: var(--home-muted);
   font-size: var(--phux-type-micro-size);
 }
 .home .release-links a { display: inline-flex; align-items: center; min-block-size: var(--phux-space-s8); }
-.home .release-links a:hover { color: var(--home-plate-ink); text-decoration: underline; }
+.home .release-links a:hover { color: var(--home-ink); text-decoration: underline; }
 
-/* Three-column architectural strip */
-.home .pillars {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--phux-space-s8);
-  margin-block-start: var(--home-gap);
-  padding-block-start: var(--phux-space-s8);
-  border-block-start: var(--phux-space-hairline) solid var(--home-divider);
-}
-.home .pillar { display: flex; flex-direction: column; align-items: flex-start; min-inline-size: 0; }
-.home .pillar-index {
-  margin: 0 0 var(--phux-space-s3);
-  color: var(--home-plate-icy);
-  font: var(--phux-type-caption-size)/1 var(--font-code);
-}
-.home .pillar h2 {
-  margin: 0 0 var(--phux-space-s2);
+/* The live workspace floats over a dusk wallpaper, like a window on a desktop. */
+.home .wallpaper {
+  background: var(--home-wallpaper);
+  padding: clamp(1rem, 3.5vw, 3rem) clamp(1rem, 5vw, 4.5rem) clamp(1rem, 5vw, 4.5rem);
   color: var(--home-plate-ink);
-  font-size: var(--phux-type-title-size);
-  font-weight: var(--phux-weight-semibold);
-  letter-spacing: -0.02em;
-  line-height: 1.25;
 }
+.home .wallpaper .pg-stage { margin-block-start: 0; }
+.home .wallpaper .stage-aura { display: none; }
+
+/* Three feature tiles: a command chip, then an ink lead running into muted copy. */
+.home .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--home-tile-gap); }
+.home .pillar { display: flex; flex-direction: column; align-items: flex-start; }
+.home .pillar-chip {
+  display: inline-flex;
+  gap: var(--phux-space-s2);
+  margin: 0 0 clamp(2.5rem, 6vw, 5rem);
+  padding: var(--phux-space-s2) var(--phux-space-s3);
+  border: var(--phux-space-hairline) solid var(--home-chip-edge);
+  border-radius: var(--phux-radius-md);
+  background: var(--home-chip);
+  box-shadow: var(--shadow-2);
+  font: var(--phux-type-caption-size)/1.4 var(--font-code);
+}
+.home .pillar-chip span { color: var(--home-signature); }
+.home .pillar h2,
 .home .pillar-body {
-  margin: 0 0 var(--phux-space-s4);
-  color: var(--phux-text-dim);
-  font-size: var(--phux-type-body-size);
-  line-height: 1.6;
+  display: inline;
+  margin: 0;
+  font-size: var(--home-pillar);
+  font-weight: var(--phux-weight-regular);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
   text-wrap: pretty;
 }
+.home .pillar h2 { color: var(--home-ink); }
+.home .pillar-body { color: var(--home-muted); }
+.home .pillar-body::before { content: " "; }
 .home .pillar-link {
   margin-block-start: auto;
+  padding-block-start: var(--phux-space-s5);
   display: inline-flex;
   align-items: center;
   gap: var(--phux-space-s1);
   min-block-size: var(--phux-space-touch-min);
-  color: var(--home-plate-ink);
+  color: var(--home-ink);
   font-size: var(--phux-type-label-size);
   font-weight: var(--phux-weight-medium);
 }
-.home .pillar-link:hover { color: var(--home-plate-icy); text-decoration: underline; }
+.home .pillar-link:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
-/* Closing install & links band */
+/* Closing: a dark tile in either appearance. */
 .home .closing {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
-  align-items: start;
+  align-items: end;
   gap: var(--phux-space-s10);
-  margin-block-start: var(--home-gap);
-  padding-block: var(--phux-space-s10) var(--phux-space-s8);
-  border-block-start: var(--phux-space-hairline) solid var(--home-divider);
+  background: var(--home-closing);
+  color: var(--home-plate-ink);
+  padding-block: clamp(3rem, 7vw, 6rem) var(--home-pad);
 }
 .home .closing-eyebrow {
-  margin: 0 0 var(--phux-space-s2);
+  margin: 0 0 var(--phux-space-s3);
   color: var(--home-signature);
-  font: var(--phux-type-caption-size)/1.2 var(--font-code);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--phux-type-caption-size);
+  letter-spacing: 0.04em;
 }
 .home .closing h2 {
   margin: 0;
-  color: var(--home-plate-ink);
-  font-size: var(--home-heading);
-  font-weight: 640;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
+  font-size: var(--home-display);
+  font-weight: var(--phux-weight-medium);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
 }
 .home .closing-command {
-  margin: var(--phux-space-s5) 0 var(--phux-space-s5);
+  margin: var(--phux-space-s6) 0 var(--phux-space-s5);
   max-inline-size: 32rem;
   padding: var(--phux-space-s1) var(--phux-space-s4);
   border: var(--phux-space-hairline) solid var(--home-rim-edge);
-  border-radius: var(--phux-radius-md);
-  background: var(--home-plate);
+  border-radius: var(--phux-radius-lg);
+  background: var(--home-chip-bg);
 }
 .home .closing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--phux-space-s3); }
 .home .closing-platforms {
@@ -308,12 +287,7 @@
   font-size: var(--phux-type-label-size);
 }
 .home .closing-platforms:hover { color: var(--home-plate-ink); text-decoration: underline; }
-
-.home .field-links {
-  display: flex;
-  flex-direction: column;
-  border-block-start: var(--phux-space-hairline) solid var(--home-divider);
-}
+.home .field-links { display: flex; flex-direction: column; border-block-start: var(--phux-space-hairline) solid var(--home-divider); }
 .home .field-links a {
   display: flex;
   align-items: center;
@@ -327,30 +301,27 @@
 }
 .home .field-links a:hover { color: var(--home-plate-ink); }
 
-.home .extras {
-  display: flex;
-  justify-content: flex-end;
-  padding-block: var(--phux-space-s3);
-  color: var(--phux-text-faint);
-}
+.home .extras { display: flex; justify-content: flex-end; padding-block: var(--phux-space-s2); color: var(--home-muted); }
 
 .home [hidden] { display: none !important; }
 
-@media (max-width: 52rem) {
-  .home .pillars { grid-template-columns: minmax(0, 1fr); gap: var(--phux-space-s6); }
-  .home .closing { grid-template-columns: minmax(0, 1fr); gap: var(--phux-space-s8); }
+@media (max-width: 46rem) {
+  .home .hero { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--phux-space-s6); }
 }
-@media (max-width: 38rem) {
-  .home .hero { padding-block-start: var(--phux-space-s6); }
-  .home .hero-intro { align-items: flex-start; text-align: start; }
-  .home .hero-cta { align-items: flex-start; }
-  .home .download-actions { justify-content: flex-start; }
-  .home .install-options > summary { margin-inline: 0; }
-  .home .release-links { justify-content: flex-start; }
+@media (max-width: 60rem) {
+  .home .pillars { grid-template-columns: minmax(0, 1fr); }
+  .home .pillar-chip { margin-block-end: var(--phux-space-s6); }
+  .home .closing { grid-template-columns: minmax(0, 1fr); gap: var(--phux-space-s8); }
 }
 @media (scripting: none) {
   .home .install-options [role="tablist"] { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home .field-links a { transition: none; }
+}
+@media (max-width: 38rem) {
+  .home .hero { padding-block-start: var(--home-pad); }
+  .home .hero { gap: var(--phux-space-s4); }
+  .home .hero-icon { display: none; }
+  .home .download-note { margin-block-start: var(--phux-space-s2); }
 }
