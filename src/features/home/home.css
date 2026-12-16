@@ -401,6 +401,37 @@
 .home .pillar-link:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 .home .pillar-link:hover span { transform: translate(2px, -2px); }
 
+.home .history {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: var(--phux-space-s6);
+  margin-block-start: clamp(3.5rem, 7vw, 6rem);
+}
+.home .history-film {
+  position: relative;
+  width: min(100%, 20rem);
+  border-radius: var(--home-stage-radius);
+  overflow: hidden;
+}
+.home .history-film img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.home .history-film button {
+  position: absolute;
+  inset: var(--phux-space-s2) var(--phux-space-s2) auto auto;
+  width: var(--phux-space-touch-min);
+  height: var(--phux-space-touch-min);
+  border-radius: var(--phux-radius-full);
+  color: var(--home-plate-ink);
+  background: var(--home-chip-bg);
+  cursor: pointer;
+}
+
 /* ── Closing panel ────────────────────────────────────────────────────── */
 .home .closing {
   position: relative;
@@ -483,6 +514,7 @@
 .home [hidden] { display: none !important; }
 
 @media (max-width: 52rem) {
+  .home .history { grid-template-columns: minmax(0, 1fr); }
   .home .pillars { grid-template-columns: minmax(0, 1fr); gap: var(--phux-space-s8); }
   .home .pillar-chip { margin-block-end: var(--phux-space-s4); }
   .home .closing { grid-template-columns: minmax(0, 1fr); gap: var(--phux-space-s8); }

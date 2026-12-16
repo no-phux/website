@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Playground from "../features/playground/Playground.astro";
 import { PLAYGROUND } from "../features/playground/scenario";
 import SpareTerminal from "../features/home/SpareTerminal.astro";
+import History from "../features/home/History.astro";
 import "../features/home/palette.css";
 import "../features/home/home.css";
 import { HOME, SITE, docsHref } from "../lib/site";
@@ -157,6 +158,8 @@ const pillars = [
         </article>
       ))}
     </section>
+
+    <History />
 
     <section class="closing dark" data-theme="dark" aria-labelledby="closing-title">
       <div class="closing-copy">

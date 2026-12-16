@@ -1,0 +1,47 @@
+---
+import { SITE } from "../../lib/site";
+const description = "The Git history of phux. A silver line traces main from May to December 2026, with colored arcs where branches merge.";
+---
+
+<section class="history pillar" aria-labelledby="history-title">
+  <div>
+    <p class="pillar-chip"><span aria-hidden="true">❯</span> git log --graph</p>
+    <h2 id="history-title">Built in the open.</h2>
+    <p class="pillar-body">From the first commit to December 16, 2026. Follow the silver line up through 5,950 commits and 107 merges.</p>
+    <a class="pillar-link" href={`${SITE.github}/commits/main/`}>Browse the commits <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="history-film">
+    <img src="/gitviz/history.png" alt={description} loading="lazy" width="640" height="640" />
+    <button type="button" hidden aria-label="Stop history animation">Ⅱ</button>
+  </div>
+</section>
+
+<script>
+  const film = document.querySelector(".history-film")!;
+  const image = film.querySelector("img")!;
+  const toggle = film.querySelector("button")!;
+  const still = image.src;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = false;
+  let pending: number | undefined;
+  let stopped = false;
+  function sync() {
+    toggle.hidden = reduced.matches;
+    clearTimeout(pending);
+    if (visible && !reduced.matches && !stopped) {
+      // Don't fetch the loop for someone scrolling straight through to Install.
+      pending = window.setTimeout(() => { image.src = "/gitviz/history.gif"; }, 350);
+    } else if (image.src !== still) image.src = still;
+  }
+  toggle.addEventListener("click", () => {
+    stopped = !stopped;
+    toggle.textContent = stopped ? "▶" : "Ⅱ";
+    toggle.setAttribute("aria-label", stopped ? "Play history animation" : "Stop history animation");
+    sync();
+  });
+  reduced.addEventListener("change", sync);
+  new IntersectionObserver(([entry]) => {
+    visible = entry!.intersectionRatio >= 0.5;
+    sync();
+  }, { threshold: 0.5 }).observe(film);
+</script>
