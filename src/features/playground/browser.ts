@@ -1,206 +1,181 @@
-import { statusWord } from "../../lib/vocabulary";
+/**
+ * The browser surround for the Effect UI playground island: one engine mount
+ * binds DOM events to the synchronous demo store, exposes window.phuxDemo for
+ * the acceptance checks, registers the WebMCP tools, and streams state changes
+ * back into the Effect UI model.
+ */
+import { engineMount } from "../../ui/engine";
 import { siteModelContext } from "../../webmcp";
 import {
-  demoSnapshot,
-  execCommand,
-  initialState,
-  isDemoAction,
   isDemoFinish,
-  paneStateText,
   PLAYGROUND,
-  setFinish,
-  step,
   type DemoState,
   type PaneName,
-  type TerminalLine,
 } from "./scenario";
+import { createDemoStore, type PlaygroundController } from "./store";
 
-function renderLines(target: HTMLElement, lines: readonly TerminalLine[]) {
-  const fragment = document.createDocumentFragment();
-  for (const line of lines) {
-    const row = document.createElement("span");
-    row.className = `t-line t-${line.kind}`;
-    row.textContent = line.text;
-    fragment.append(row);
-  }
-  target.replaceChildren(fragment);
-}
+const focusActions: Record<PaneName, "focus-human" | "focus-agent" | "focus-logs"> = {
+  human: "focus-human",
+  agent: "focus-agent",
+  logs: "focus-logs",
+};
 
-export function mountPlayground(root: HTMLElement) {
-  const stage = root.closest<HTMLElement>("[data-finish]") ?? root;
-  const logsTemplate = root.querySelector<HTMLTemplateElement>("[data-demo-logs-template]")!;
-  logsTemplate.after(logsTemplate.content.cloneNode(true));
+export const PlaygroundRuntime = engineMount(
+  "PlaygroundRuntime",
+  { args: {} },
+  {
+    acquire: (node: HTMLDivElement, _args, emit: (state: DemoState) => void) => {
+      const store = createDemoStore();
+      const input = node.querySelector<HTMLInputElement>("[data-demo-input]");
+      const history: string[] = [];
+      let historyIndex = -1;
+      let prefixPending = false;
+      let prefixTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const humanOut = root.querySelector<HTMLElement>("[data-demo-human-output]")!;
-  const agentOut = root.querySelector<HTMLElement>("[data-demo-output]")!;
-  const agentStatus = root.querySelector<HTMLElement>("[data-demo-agent-status]")!;
-  const statusBar = root.querySelector<HTMLElement>("[data-demo-status]")!;
-  const paneCount = root.querySelector<HTMLElement>("[data-demo-count]")!;
-  const paneJson = root.querySelector<HTMLElement>("[data-demo-json]")!;
-  const jsonDrawer = root.querySelector<HTMLElement>("[data-demo-json-drawer]")!;
-  const jsonToggle = root.querySelector<HTMLButtonElement>("[data-demo-action=inspect-json]")!;
-  const logsPane = root.querySelector<HTMLElement>("[data-demo-pane=logs]")!;
-  const logsTab = root.querySelector<HTMLButtonElement>("[data-demo-tab=logs]")!;
-  const splitBtn = root.querySelector<HTMLButtonElement>("[data-demo-action=split]")!;
-  const form = root.querySelector<HTMLFormElement>("[data-demo-form]")!;
-  const input = root.querySelector<HTMLInputElement>("[data-demo-input]")!;
-  const tabs = root.querySelectorAll<HTMLButtonElement>("[data-demo-tab]");
-  const panes = root.querySelectorAll<HTMLElement>("[data-demo-pane]");
-  const finishes = root.querySelectorAll<HTMLButtonElement>("[data-demo-finish]");
+      const remember = (command: string) => {
+        const trimmed = command.trim();
+        if (!trimmed) return;
+        history.push(trimmed);
+        historyIndex = history.length;
+      };
 
-  let state: DemoState = initialState;
-  const history: string[] = [];
-  let historyIndex = -1;
-  let prefixPending = false;
-  let prefixTimer: ReturnType<typeof setTimeout> | undefined;
+      const run = (command: string) => {
+        remember(command);
+        return store.exec(command);
+      };
 
-  const snapshot = () => demoSnapshot(state);
+      const cycleFocus = () => {
+        const state = store.getState();
+        const order: PaneName[] = state.split ? ["human", "agent", "logs"] : ["human", "agent"];
+        const next = order[(order.indexOf(state.focused) + 1) % order.length]!;
+        store.act(focusActions[next]);
+      };
 
-  function render() {
-    const current = snapshot();
-    const agent = current.panes[1]!;
-    stage.dataset.finish = state.finish;
-    renderLines(humanOut, state.humanLines);
-    renderLines(agentOut, state.agentLines);
-    agentStatus.textContent = statusWord(agent.status);
-    agentStatus.dataset.demoAgentStatus = agent.status;
-    paneJson.textContent = paneStateText(current);
-    statusBar.textContent = current.event;
-    paneCount.textContent = `${current.panes.length} panes`;
-    logsPane.hidden = !state.split;
-    logsTab.hidden = !state.split;
-    root.dataset.demoSplit = String(state.split);
-    splitBtn.textContent = state.split ? "Close @3" : "Split";
-    splitBtn.dataset.demoAction = state.split ? "close-logs" : "split";
-    splitBtn.setAttribute("aria-label", state.split ? "Close split pane" : "Split pane");
-    jsonDrawer.hidden = !state.jsonOpen;
-    jsonToggle.setAttribute("aria-expanded", String(state.jsonOpen));
-    for (const tab of tabs) {
-      tab.setAttribute("aria-pressed", String(tab.dataset.demoTab === state.focused));
-    }
-    for (const pane of panes) {
-      pane.toggleAttribute("data-demo-selected", pane.dataset.demoPane === state.focused);
-    }
-    for (const swatch of finishes) {
-      swatch.setAttribute("aria-pressed", String(swatch.dataset.demoFinish === state.finish));
-    }
-  }
+      const unsubscribe = store.subscribe((state) => {
+        // Keep the stage's finish hook immediate for callers reading the DOM
+        // right after a press; the Effect UI model catches up with the rest.
+        node.dataset.finish = state.finish;
+        emit(state);
+      });
 
-  function act(action: unknown) {
-    if (!isDemoAction(action)) return { accepted: false, snapshot: snapshot() };
-    const next = step(state, action);
-    if (next === state && action !== "reset") return { accepted: false, snapshot: snapshot() };
-    state = next;
-    render();
-    return { accepted: true, snapshot: snapshot() };
-  }
+      const controller: PlaygroundController = {
+        snapshot: () => store.snapshot(),
+        exec: (command) => {
+          if (typeof command === "string") remember(command);
+          return store.exec(command);
+        },
+        act: (action) => store.act(action),
+      };
 
-  function exec(command: unknown) {
-    const result = execCommand(state, command);
-    state = result.state;
-    if (typeof command === "string" && command.trim()) {
-      history.push(command.trim());
-      historyIndex = history.length;
-    }
-    render();
-    return { accepted: result.accepted, snapshot: snapshot() };
-  }
+      Object.defineProperty(window, "phuxDemo", { value: controller, configurable: true });
+      registerPlaygroundTools(controller);
 
-  function cycleFocus() {
-    const order: PaneName[] = state.split ? ["human", "agent", "logs"] : ["human", "agent"];
-    const next = order[(order.indexOf(state.focused) + 1) % order.length]!;
-    const map: Record<PaneName, string> = { human: "focus-human", agent: "focus-agent", logs: "focus-logs" };
-    act(map[next]);
-  }
+      const onClick = (event: MouseEvent) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+        const finishButton = target.closest<HTMLButtonElement>("button[data-demo-finish]");
+        if (finishButton) {
+          if (isDemoFinish(finishButton.dataset.demoFinish)) store.setFinish(finishButton.dataset.demoFinish);
+          return;
+        }
+        const commandButton = target.closest<HTMLButtonElement>("button[data-demo-cmd]");
+        if (commandButton?.dataset.demoCmd) {
+          run(commandButton.dataset.demoCmd);
+          return;
+        }
+        const actionButton = target.closest<HTMLButtonElement>("button[data-demo-action]");
+        if (actionButton?.dataset.demoAction) {
+          const action = actionButton.dataset.demoAction;
+          store.act(action);
+          if (action === "reset") {
+            if (input) input.value = "";
+            historyIndex = history.length;
+          }
+          return;
+        }
+        const pane = target.closest<HTMLElement>("[data-demo-pane]");
+        if (pane?.dataset.demoPane) {
+          const name = pane.dataset.demoPane as PaneName;
+          store.act(focusActions[name]);
+          if (name === "human" && !window.getSelection()?.toString()) input?.focus({ preventScroll: true });
+        }
+      };
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const value = input.value.trim();
-    input.value = "";
-    if (!value) return;
-    exec(value);
-  });
-
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowUp" && history.length > 0) {
-      event.preventDefault();
-      historyIndex = Math.max(0, historyIndex - 1);
-      input.value = history[historyIndex] ?? "";
-    } else if (event.key === "ArrowDown" && history.length > 0) {
-      event.preventDefault();
-      historyIndex = Math.min(history.length, historyIndex + 1);
-      input.value = history[historyIndex] ?? "";
-    } else if (event.key === "Tab" && input.value.trim()) {
-      const prefix = input.value.trim().toLowerCase();
-      const match = PLAYGROUND.commands.find((cmd) => cmd.toLowerCase().startsWith(prefix));
-      if (match) {
+      const onSubmit = (event: SubmitEvent) => {
+        const form = event.target instanceof HTMLFormElement ? event.target : null;
+        if (!form?.matches("[data-demo-form]")) return;
         event.preventDefault();
-        input.value = match;
-      }
-    }
-  });
+        const field = form.querySelector<HTMLInputElement>("[data-demo-input]");
+        if (!field) return;
+        const value = field.value.trim();
+        field.value = "";
+        if (value) run(value);
+      };
 
-  root.addEventListener("keydown", (event) => {
-    if (event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === "a") {
-      event.preventDefault();
-      prefixPending = true;
-      clearTimeout(prefixTimer);
-      prefixTimer = setTimeout(() => { prefixPending = false; }, 1200);
-      return;
-    }
-    if (!prefixPending) return;
-    prefixPending = false;
-    clearTimeout(prefixTimer);
-    if (event.key === "%") {
-      event.preventDefault();
-      act("split");
-    } else if (event.key.toLowerCase() === "x") {
-      event.preventDefault();
-      act("close-logs");
-    } else if (event.key.toLowerCase() === "o") {
-      event.preventDefault();
-      cycleFocus();
-    }
-  });
+      const onKeyDown = (event: KeyboardEvent) => {
+        const field = event.target;
+        if (field instanceof HTMLInputElement && field.matches("[data-demo-input]")) {
+          if (event.key === "ArrowUp" && history.length > 0) {
+            event.preventDefault();
+            historyIndex = Math.max(0, historyIndex - 1);
+            field.value = history[historyIndex] ?? "";
+          } else if (event.key === "ArrowDown" && history.length > 0) {
+            event.preventDefault();
+            historyIndex = Math.min(history.length, historyIndex + 1);
+            field.value = history[historyIndex] ?? "";
+          } else if (event.key === "Tab" && field.value.trim()) {
+            const prefix = field.value.trim().toLowerCase();
+            const match = PLAYGROUND.commands.find((command) => command.toLowerCase().startsWith(prefix));
+            if (match) {
+              event.preventDefault();
+              field.value = match;
+            }
+          }
+        }
+        if (event.ctrlKey && !event.metaKey && !event.altKey && event.key.toLowerCase() === "a") {
+          event.preventDefault();
+          prefixPending = true;
+          clearTimeout(prefixTimer);
+          prefixTimer = setTimeout(() => { prefixPending = false; }, 1200);
+          return;
+        }
+        if (!prefixPending) return;
+        prefixPending = false;
+        clearTimeout(prefixTimer);
+        if (event.key === "%") {
+          event.preventDefault();
+          store.act("split");
+        } else if (event.key.toLowerCase() === "x") {
+          event.preventDefault();
+          store.act("close-logs");
+        } else if (event.key.toLowerCase() === "o") {
+          event.preventDefault();
+          cycleFocus();
+        }
+      };
 
-  root.addEventListener("click", (event) => {
-    const target = event.target as Element;
-    const finishBtn = target.closest("button[data-demo-finish]");
-    if (finishBtn instanceof HTMLButtonElement && isDemoFinish(finishBtn.dataset.demoFinish)) {
-      state = setFinish(state, finishBtn.dataset.demoFinish);
-      render();
-      return;
-    }
-    const cmdBtn = target.closest("button[data-demo-cmd]");
-    if (cmdBtn instanceof HTMLButtonElement && cmdBtn.dataset.demoCmd) {
-      exec(cmdBtn.dataset.demoCmd);
-      return;
-    }
-    const actionBtn = target.closest("button[data-demo-action]");
-    if (actionBtn instanceof HTMLButtonElement) {
-      act(actionBtn.dataset.demoAction);
-      return;
-    }
-    const paneEl = target.closest<HTMLElement>("[data-demo-pane]");
-    if (paneEl?.dataset.demoPane) {
-      const name = paneEl.dataset.demoPane as PaneName;
-      if (name === "human") {
-        act("focus-human");
-        if (!window.getSelection()?.toString()) input.focus({ preventScroll: true });
-      } else if (name === "agent") {
-        act("focus-agent");
-      } else if (name === "logs") {
-        act("focus-logs");
-      }
-    }
-  });
+      node.addEventListener("click", onClick);
+      node.addEventListener("submit", onSubmit);
+      node.addEventListener("keydown", onKeyDown);
 
-  root.dataset.demoReady = "";
-  render();
-  return { snapshot, exec, act };
-}
+      return {
+        release: () => {
+          clearTimeout(prefixTimer);
+          node.removeEventListener("click", onClick);
+          node.removeEventListener("submit", onSubmit);
+          node.removeEventListener("keydown", onKeyDown);
+          unsubscribe();
+          if ((window as { phuxDemo?: unknown }).phuxDemo === controller) {
+            Reflect.deleteProperty(window, "phuxDemo");
+          }
+        },
+      };
+    },
+    release: (runtime) => runtime.release(),
+  },
+);
 
-export function registerPlaygroundTools(demo: ReturnType<typeof mountPlayground>) {
+export function registerPlaygroundTools(demo: PlaygroundController) {
   const context = siteModelContext(globalThis);
   if (!context) return;
   void (async () => {

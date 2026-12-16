@@ -1,51 +1,79 @@
-/* Homepage paper/ink bento, obsidian depth tokens for the live workspace, and
-   subtle anodized finishes. Owner file for campaign surfaces
-   (scripts/check-style-literals.ts). The page follows the system appearance;
-   the workspace and the closing tile stay dark. */
+/* Homepage palette and stage materials. This is the owner file for campaign
+   colours (scripts/check-style-literals.ts): every other homepage stylesheet
+   reads these custom properties instead of raw values. The page follows the
+   system appearance; the live terminal chassis and the closing panel stay
+   dark in both modes. */
 html[data-home] {
-  --home-page: #fbfbfa;
-  --home-tile: #f1f1ef;
-  --home-ink: #181d16;
-  --home-muted: #62675f;
-  --home-rule: rgba(24, 29, 22, 0.12);
+  --home-page: #f6f5f1;
+  --home-ink: #15171c;
+  --home-muted: #5f6470;
+  --home-faint: #878d98;
+  --home-rule: rgba(21, 23, 28, 0.09);
+  --home-rule-strong: rgba(21, 23, 28, 0.16);
   --home-chip: #ffffff;
-  --home-chip-edge: rgba(24, 29, 22, 0.1);
-  --home-tile-radius: 20px;
-  --home-tile-gap: 8px;
+  --home-chip-edge: rgba(21, 23, 28, 0.09);
+  --home-chip-hover: rgba(21, 23, 28, 0.045);
+  --home-signature: #ff6f3c;
+  --home-signature-soft: rgba(255, 111, 60, 0.12);
+  --home-signature-edge: rgba(255, 111, 60, 0.32);
+  --home-live-glow: rgba(123, 192, 160, 0.45);
+  --home-live-ring: 0 0 0 3px rgba(123, 192, 160, 0.16);
+  --home-trust-ring: 0 0 0 3px rgba(123, 192, 160, 0.16);
+
+  --home-stage-radius: 28px;
+  --home-stage-ink: #1a1c22;
+  --home-stage-dim: #5a606d;
+  --home-stage-faint: #737987;
+  --home-stage-grain: rgba(21, 23, 28, 0.16);
+  --home-stage-grid: 22px;
   --home-wallpaper:
-    radial-gradient(70% 90% at 12% 8%, rgba(143, 211, 232, 0.55), transparent 62%),
-    radial-gradient(60% 80% at 92% 96%, rgba(255, 138, 61, 0.72), transparent 64%),
-    radial-gradient(50% 60% at 70% 20%, rgba(187, 167, 238, 0.45), transparent 70%),
-    linear-gradient(160deg, #2b3a52 0%, #4a4566 48%, #8a5a4a 100%);
-  --home-closing: #10120f;
-  --home-ground: var(--home-page);
-  --home-plate-void: #08090b;
-  --home-plate: #111317;
-  --home-plate-raised: #16191f;
-  --home-plate-chrome: #13161b;
+    radial-gradient(78% 110% at 6% -12%, rgba(158, 178, 255, 0.92), transparent 58%),
+    radial-gradient(58% 90% at 97% 4%, rgba(255, 176, 214, 0.82), transparent 62%),
+    radial-gradient(72% 95% at 62% 118%, rgba(255, 219, 177, 0.92), transparent 64%),
+    linear-gradient(148deg, #e7ecf8 0%, #f1eaf6 48%, #f9ede2 100%);
+  --home-wallpaper-edge: rgba(255, 255, 255, 0.55);
+  --home-wallpaper-shadow: 0 1px 2px rgba(21, 23, 28, 0.04), 0 18px 48px -32px rgba(21, 23, 28, 0.22);
+  --home-stage-glow: radial-gradient(58% 44% at 50% 46%, rgba(255, 255, 255, 0.5), transparent 72%);
+
+  --home-cta-shadow: 0 1px 1px rgba(21, 23, 28, 0.12), 0 8px 20px -10px rgba(21, 23, 28, 0.35);
+  --home-icon-shadow: 0 2px 4px rgba(21, 23, 28, 0.08), 0 12px 28px -12px rgba(21, 23, 28, 0.28);
+  --home-closing: #111316;
+  --home-closing-bg:
+    radial-gradient(60% 120% at 0% 0%, rgba(255, 111, 60, 0.16), transparent 58%),
+    radial-gradient(50% 90% at 100% 100%, rgba(124, 199, 234, 0.12), transparent 62%),
+    linear-gradient(160deg, #15171b 0%, #101215 100%);
+  --home-closing-edge: rgba(255, 255, 255, 0.08);
+  --home-closing-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 32px 70px -36px rgba(21, 23, 28, 0.55);
+
+  --home-display: clamp(2.4rem, 1.05rem + 4.6vw, 4.1rem);
+  --home-heading: clamp(1.65rem, 3vw, 2.35rem);
+  --home-statement: clamp(1.05rem, 0.96rem + 0.42vw, 1.28rem);
+  --home-pillar: clamp(1.1rem, 1rem + 0.35vw, 1.32rem);
+
+  --home-plate-void: #0b0d11;
+  --home-plate: #0f1116;
+  --home-plate-raised: #15181f;
+  --home-plate-chrome: #12151b;
   --home-plate-ink: #eef0f2;
   --home-plate-icy: #8fd3e8;
-  --home-signature: #ff8a3d;
-  --home-accent-wash: rgba(255, 138, 61, 0.14);
-  --home-accent-edge: rgba(255, 138, 61, 0.36);
-  --home-working-wash: rgba(143, 211, 232, 0.12);
-  --home-working-edge: rgba(143, 211, 232, 0.34);
-  --home-done-wash: rgba(123, 192, 160, 0.13);
-  --home-done-edge: rgba(123, 192, 160, 0.34);
-  --home-rim-top: rgba(255, 255, 255, 0.11);
+  --home-chip-bg: rgba(255, 255, 255, 0.045);
+  --home-chrome-hover: rgba(255, 255, 255, 0.09);
+  --home-rim-top: rgba(255, 255, 255, 0.12);
   --home-rim-edge: rgba(255, 255, 255, 0.08);
-  --home-divider: rgba(255, 255, 255, 0.07);
-  --home-chip-bg: rgba(255, 255, 255, 0.04);
-  --home-chip-hover: rgba(255, 255, 255, 0.09);
-  --home-stage-glow: none;
-  --home-chassis-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.07) inset, 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 90px -30px rgba(0, 0, 0, 0.7), 0 12px 30px -12px rgba(0, 0, 0, 0.5);
-  --home-pill-shadow: none;
-  --home-gap: clamp(3.75rem, 7.5vw, 6.5rem);
-  --home-pad: clamp(1.5rem, 4vw, 3.5rem);
-  --home-display: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
-  --home-heading: clamp(1.65rem, 3vw, 2.35rem);
-  --home-statement: clamp(1.15rem, 0.95rem + 0.6vw, 1.5rem);
-  --home-pillar: clamp(1.05rem, 0.95rem + 0.3vw, 1.25rem);
+  --home-divider: rgba(255, 255, 255, 0.075);
+  --home-accent-wash: rgba(255, 138, 61, 0.13);
+  --home-accent-edge: rgba(255, 138, 61, 0.34);
+  --home-working-wash: rgba(143, 211, 232, 0.12);
+  --home-working-edge: rgba(143, 211, 232, 0.32);
+  --home-done-wash: rgba(123, 192, 160, 0.13);
+  --home-done-edge: rgba(123, 192, 160, 0.32);
+  --home-chassis-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.09) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 44px 90px -30px rgba(24, 27, 40, 0.55),
+    0 16px 34px -16px rgba(24, 27, 40, 0.32);
+  --home-pane-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  --home-tab-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 2px rgba(0, 0, 0, 0.35);
   --home-swatch-graphite: #c8ccd2;
   --home-swatch-arena: #ff8a3d;
   --home-swatch-silt: #c5bc74;
@@ -55,14 +83,39 @@ html[data-home] {
 
 @media (prefers-color-scheme: dark) {
   html[data-home] {
-    --home-page: #0b0c0b;
-    --home-tile: #161815;
-    --home-ink: #ececea;
-    --home-muted: #8d9589;
-    --home-rule: rgba(236, 236, 234, 0.14);
-    --home-chip: #20231f;
-    --home-chip-edge: rgba(236, 236, 234, 0.1);
-    --home-closing: #1b1e1a;
+    --home-page: #0a0b0c;
+    --home-ink: #f0f1ef;
+    --home-muted: #9aa0aa;
+    --home-faint: #707681;
+    --home-rule: rgba(255, 255, 255, 0.1);
+    --home-rule-strong: rgba(255, 255, 255, 0.18);
+    --home-chip: #15171a;
+    --home-chip-edge: rgba(255, 255, 255, 0.1);
+    --home-chip-hover: rgba(255, 255, 255, 0.07);
+    --home-stage-ink: #eef0f4;
+    --home-stage-dim: #a1a7b5;
+    --home-stage-faint: #7d8494;
+    --home-stage-grain: rgba(255, 255, 255, 0.1);
+    --home-wallpaper:
+      radial-gradient(78% 110% at 6% -12%, rgba(104, 124, 255, 0.3), transparent 58%),
+      radial-gradient(58% 90% at 97% 4%, rgba(255, 138, 92, 0.18), transparent 62%),
+      radial-gradient(72% 95% at 62% 118%, rgba(126, 199, 234, 0.14), transparent 64%),
+      linear-gradient(148deg, #11131b 0%, #0f1116 48%, #141218 100%);
+    --home-wallpaper-edge: rgba(255, 255, 255, 0.08);
+    --home-wallpaper-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 60px -34px rgba(0, 0, 0, 0.7);
+    --home-stage-glow: radial-gradient(58% 44% at 50% 46%, rgba(143, 211, 232, 0.08), transparent 72%);
+    --home-cta-shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+    --home-icon-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 30px -14px rgba(0, 0, 0, 0.55);
+    --home-closing: #131519;
+    --home-closing-bg:
+      radial-gradient(60% 120% at 0% 0%, rgba(255, 111, 60, 0.14), transparent 58%),
+      radial-gradient(50% 90% at 100% 100%, rgba(124, 199, 234, 0.1), transparent 62%),
+      linear-gradient(160deg, #171a1f 0%, #111317 100%);
+    --home-chassis-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.1) inset,
+      0 0 0 1px rgba(255, 255, 255, 0.07),
+      0 48px 100px -28px rgba(0, 0, 0, 0.78),
+      0 18px 40px -18px rgba(0, 0, 0, 0.52);
   }
 }
 
@@ -70,47 +123,47 @@ html[data-home] body { background: var(--home-page); color: var(--home-ink); }
 
 /* Four dark anodized terminal finishes — subtle hue & specular shifts, always crisp contrast. */
 [data-finish="graphite"] {
-  --home-plate-void: #090a0d;
-  --home-plate: #111317;
-  --home-plate-chrome: #14171d;
+  --home-plate-void: #0a0b0e;
+  --home-plate: #101216;
+  --home-plate-raised: #16191f;
+  --home-plate-chrome: #13161c;
   --home-signature: #e8e5df;
   --home-accent-wash: rgba(232, 229, 223, 0.11);
   --home-accent-edge: rgba(232, 229, 223, 0.3);
   --home-plate-icy: #91b5da;
-  --home-stage-glow: radial-gradient(62% 48% at 50% 42%, rgba(145, 181, 218, 0.11) 0%, rgba(232, 229, 223, 0.04) 40%, transparent 72%);
 }
 
 [data-finish="arena"] {
-  --home-plate-void: #071014;
-  --home-plate: #0d181e;
-  --home-plate-chrome: #101e25;
-  --home-signature: #ff8a3d;
-  --home-accent-wash: rgba(255, 138, 61, 0.14);
-  --home-accent-edge: rgba(255, 138, 61, 0.38);
+  --home-plate-void: #090d11;
+  --home-plate: #0e1318;
+  --home-plate-raised: #151b21;
+  --home-plate-chrome: #11171d;
+  --home-signature: #ff8a45;
+  --home-accent-wash: rgba(255, 138, 69, 0.14);
+  --home-accent-edge: rgba(255, 138, 69, 0.38);
   --home-plate-icy: #7feadd;
-  --home-stage-glow: radial-gradient(64% 48% at 50% 42%, rgba(255, 138, 61, 0.12) 0%, rgba(127, 234, 221, 0.06) 40%, transparent 72%);
 }
 
 [data-finish="silt"] {
-  --home-plate-void: #0e0e0b;
-  --home-plate: #161612;
-  --home-plate-chrome: #1b1b16;
+  --home-plate-void: #0d0d0b;
+  --home-plate: #141410;
+  --home-plate-raised: #1a1a15;
+  --home-plate-chrome: #171712;
   --home-signature: #c8be74;
   --home-accent-wash: rgba(200, 190, 116, 0.13);
   --home-accent-edge: rgba(200, 190, 116, 0.36);
   --home-plate-icy: #9abcb2;
-  --home-stage-glow: radial-gradient(64% 48% at 50% 42%, rgba(200, 190, 116, 0.1) 0%, rgba(154, 188, 178, 0.05) 40%, transparent 72%);
 }
 
 [data-finish="stardust"] {
-  --home-plate-void: #08090e;
-  --home-plate: #0f121a;
-  --home-plate-chrome: #131722;
+  --home-plate-void: #080910;
+  --home-plate: #0e1018;
+  --home-plate-raised: #151824;
+  --home-plate-chrome: #11141d;
   --home-signature: #a8e4f5;
   --home-accent-wash: rgba(168, 228, 245, 0.13);
   --home-accent-edge: rgba(168, 228, 245, 0.36);
   --home-plate-icy: #a8e4f5;
-  --home-stage-glow: radial-gradient(64% 48% at 50% 42%, rgba(168, 228, 245, 0.13) 0%, rgba(187, 167, 238, 0.05) 40%, transparent 72%);
 }
 
 @media (forced-colors: active) {
@@ -120,5 +173,16 @@ html[data-home] body { background: var(--home-page); color: var(--home-ink); }
     --home-stage-glow: none;
     --home-chassis-shadow: none;
     --home-wallpaper: Canvas;
+    --home-wallpaper-edge: CanvasText;
+    --home-wallpaper-shadow: none;
+    --home-closing-bg: Canvas;
+    --home-closing-shadow: none;
+    --home-cta-shadow: none;
+    --home-icon-shadow: none;
+    --home-tab-shadow: none;
+    --home-pane-shadow: none;
+    --home-live-glow: none;
+    --home-live-ring: none;
+    --home-trust-ring: none;
   }
 }

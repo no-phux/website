@@ -46,7 +46,10 @@ phux tokens, so the components carry the phux identity.
   `phux:consent-open` document event), `CopyCommand` (Fluid `InputCopy` for
   every install command), and `InstallDock` (Fluid `Tabs` over CLI, Rune and
   Mobile, with the iPhone beta request as a Command; the device-aware hero picks
-  a target with `phux:install-target`). A request sent to `Consent` or
+  a target with `phux:install-target`), and `Playground` (the landing's
+  browser-local multiplexer: an `Html.component` island whose engine mount owns
+  the DOM events, synchronous store, `window.phuxDemo` and WebMCP tools while
+  the view renders the script-free frame and every hydrated update). A request sent to `Consent` or
   `InstallDock` before it listens is kept in the feature's event module and
   read when it starts. The dock's panels and notes share one grid cell, so a
   target switch never moves the dock; targets switch on click, focus or arrow
@@ -110,6 +113,11 @@ phux tokens, so the components carry the phux identity.
     `PhonePair.css`) are imported by the pages that render them (`/`,
     `/embed`, `/phone`), not by the island modules: `island-loader.ts` globs
     every island entry, so a CSS import there would link on every page.
+  - *Landing playground* (`src/features/playground/`): `Playground` (`eager`)
+    over `scenario.ts`'s pure transitions. `store.ts` keeps the synchronous
+    answer for the terminal and external callers; `browser.ts` runs one
+    `engineMount` on the island root for DOM events, `window.phuxDemo`, WebMCP
+    and state sync back into the view.
   - *Motion explainer* (`src/features/motion/`): `PhuxExplainer` (`visible`)
     over the pure `Diagram(h, …)` view.
   - *vgpu light lab* (`src/features/light-lab/`): `VgpuLab`

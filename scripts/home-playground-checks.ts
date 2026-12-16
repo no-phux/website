@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
 import { htmlToMarkdown } from "../host/markdown";
-import type { mountPlayground } from "../src/features/playground/browser";
+import type { PlaygroundController } from "../src/features/playground/store";
 import { PLAYGROUND } from "../src/features/playground/scenario";
 import type { ModelContextTool } from "../src/webmcp";
 import { capture } from "./acceptance-browser";
 
 declare global {
   interface Window {
-    phuxDemo: ReturnType<typeof mountPlayground>;
+    phuxDemo: PlaygroundController;
     demoWebMcpTools: Record<string, ModelContextTool>;
   }
 }

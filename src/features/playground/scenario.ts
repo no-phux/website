@@ -1,3 +1,5 @@
+import { Schema } from "effect";
+
 export const PLAYGROUND = {
   path: "/#live-workspace",
   manifest: "/playground.json",
@@ -36,31 +38,39 @@ export type DemoFinish = (typeof PLAYGROUND.finishes)[number];
 export type DemoAction = (typeof PLAYGROUND.actions)[number];
 export type PaneName = "human" | "agent" | "logs";
 
-export type TerminalLine = {
-  readonly kind: "cmd" | "ok" | "dim" | "accent" | "plain";
-  readonly text: string;
-};
+export const TerminalLineSchema = Schema.Struct({
+  kind: Schema.Literals(["cmd", "ok", "dim", "accent", "plain"]),
+  text: Schema.String,
+});
+export type TerminalLine = typeof TerminalLineSchema.Type;
 
-export type DemoState = {
-  readonly focused: PaneName;
-  readonly split: boolean;
-  readonly testRuns: number;
-  readonly jsonOpen: boolean;
-  readonly finish: DemoFinish;
-  readonly humanLines: readonly TerminalLine[];
-  readonly agentLines: readonly TerminalLine[];
-  readonly lastEvent: string;
-};
+export const DemoStateSchema = Schema.Struct({
+  focused: Schema.Literals(["human", "agent", "logs"]),
+  split: Schema.Boolean,
+  testRuns: Schema.Number,
+  jsonOpen: Schema.Boolean,
+  finish: Schema.Literals(["arena", "graphite", "silt", "stardust"]),
+  humanLines: Schema.Array(TerminalLineSchema),
+  agentLines: Schema.Array(TerminalLineSchema),
+  lastEvent: Schema.String,
+});
+export type DemoState = typeof DemoStateSchema.Type;
 
 export const INITIAL_HUMAN_LINES: readonly TerminalLine[] = [
   { kind: "cmd", text: "$ git status --short" },
   { kind: "plain", text: " M crates/phux-server/src/cache.rs" },
-  { kind: "dim", text: "   session/dev · @1 focused · @2 claude idle" },
+  { kind: "plain", text: " M crates/phux-server/src/commands/run.rs" },
+  { kind: "cmd", text: "$ git diff --stat" },
+  { kind: "dim", text: " 2 files changed, 32 insertions(+), 7 deletions(-)" },
+  { kind: "dim", text: " session/dev · @1 focused · @2 claude idle" },
 ];
 
 export const INITIAL_AGENT_LINES: readonly TerminalLine[] = [
   { kind: "accent", text: "claude · ~/api" },
-  { kind: "dim", text: "watching crates/phux-server/src/cache.rs" },
+  { kind: "plain", text: "● Read   crates/phux-server/src/cache.rs" },
+  { kind: "dim", text: "  Read 214 lines" },
+  { kind: "plain", text: "● Edit   crates/phux-server/src/cache.rs" },
+  { kind: "dim", text: "  +18 −3" },
   { kind: "plain", text: "Ready for phux run @2 <cmd>" },
 ];
 

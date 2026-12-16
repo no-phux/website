@@ -80,7 +80,7 @@ kept over Fluid, and what intentionally stays native HTML, and why.
 
 | Surface | Selector | Mode |
 |---|---|---|
-| Landing (`/`) | `data-home`, no `data-theme` | paper/ink bento tiles in the system appearance; the hero workspace sits on a dusk wallpaper tile and the closing tile, both `data-theme="dark"` + `.dark` |
+| Landing (`/`) | `data-home`, no `data-theme` | paper/ink editorial page in the system appearance; the hero workspace sits on an iridescent stage that follows appearance, while the terminal chassis and closing panel stay `data-theme="dark"` + `.dark` |
 | Other marketing, `/embed`, `/connect` | `data-design="terminal"`, no `data-theme` | the house look in the system appearance (`prefers-color-scheme`); `theme-color` follows it too |
 | Concepts (`/concepts/vgpu`) | `data-theme="dark"` | the vgpu light lab, an illustration with its own art direction, pinned dark |
 | Fixed-mode specimens (`/brand` surfaces) | `data-theme="dark"` or `"light"` on the element | the brand tokens of that mode, whatever the page's mode |
@@ -116,12 +116,14 @@ appending a theme override to `global.css`.
 
 ## Landing and hero playground
 
-The homepage is a bento of rounded tiles. The hero tile pairs the app icon,
-"Meet phux." over the muted headline and the device-aware install action with
-the trust line, lede and `All platforms` disclosure, leading directly into the interactive browser-local phux multiplexer (`#live-workspace`)
-above the fold. There is no separate `/try` page; legacy `/try` requests
-redirect to `/#live-workspace`. `HOME` in `src/lib/site.ts` owns the headline,
-lede and metadata.
+The homepage is an editorial page: a compact hero, a rounded live-workspace
+stage, three quiet feature columns and a dark closing panel. The hero pairs the
+app icon lockup and "Meet phux." with the two-tone headline and the
+device-aware install action, beside the trust line, lede and `All platforms`
+disclosure, leading directly into the interactive browser-local phux
+multiplexer (`#live-workspace`) above the fold. There is no separate `/try`
+page; legacy `/try` requests redirect to `/#live-workspace`. `HOME` in
+`src/lib/site.ts` owns the headline, lede and metadata.
 
 The homepage does not embed recordings, screenshot comparisons or walkthroughs.
 Recordings remain in `/demos`; the standalone `/concepts/workspace` tour also
@@ -145,15 +147,19 @@ Mobile swaps the command line for native access and optional email, whose
 outcome is announced inside that panel. Without JavaScript the tabs are hidden
 and the CLI command shows. The quiet footer keeps Demos, More, Privacy and Support.
 
-The hero multiplexer (`#live-workspace`) renders an anodized two-pane workspace
-(`@1 shell` and `@2 claude`) with an inline command prompt, real `phux`
-command shortcuts, live pane-state JSON inspection, split panes (`@3 logs`),
-and four dark anodized finishes. Running `phux run @2 cargo test` drives pane
-`@2` without stealing focus from `@1`. It uses semantic HTML and tab-local
-state — never an iframe, GPU, terminal WASM, or hosted session. Keep the
-simulation note, agent manifest link (`/playground.json`), and hosted Linux
-shell link (`/embed`) visible. Without JavaScript, show the initial two-pane
-transcript cleanly and hide interactive controls.
+The hero multiplexer (`#live-workspace`) is the `Playground` Effect UI island
+(an eager island rendered by `renderIsland` with a synchronous store engine in
+`browser.ts`). It renders an anodized two-pane workspace (`@1 shell` and
+`@2 claude`) with an inline command prompt, real `phux` command shortcuts, live
+pane-state JSON inspection, split panes (`@3 logs`), and four dark anodized
+finishes. Running `phux run @2 cargo test` drives pane `@2` without stealing
+focus from `@1`. The view renders the script-free first frame and every
+hydrated update; the engine forwards DOM events, `window.phuxDemo` and WebMCP
+tools to the same pure transitions in `scenario.ts`. It never uses an iframe,
+GPU, terminal WASM, or hosted session. Keep the simulation note, agent manifest
+link (`/playground.json`), and hosted Linux shell link (`/embed`) visible.
+Without JavaScript, show the initial two-pane transcript cleanly and hide
+interactive controls.
 
 The optional connection walkthrough shows a server, clients and signals
 travelling along connections. After its disclosure opens it plays only while
