@@ -11,6 +11,14 @@ and divider targets before the next WASM mutation. The module imports only
 clock and entropy. It has no PTY, native daemon, persistent storage or network.
 Detaching hides the view; the session ends when the island is disposed.
 
+`relocate` applies PHUX `LayoutMutation::Move` and `Swap` to the client tree.
+The registry pane displays a short fingerprint of each resource key alongside
+the browser program and its sample counter. The desktop and CRT views are
+presentations of these same resources. No remote host is contacted.
+The terminal accepts a local subset of PHUX commands: `phux ls`,
+`phux swap-pane @1 @2`, and `phux mv --split horizontal @1 @2` (or
+`vertical`). These read the registry or edit the layout without invoking a shell.
+
 `src/lib/sandbox` is independent of PHUX and Effect UI. Each `createSandbox()`
 has one worker, one in-flight execution and no guest host functions:
 

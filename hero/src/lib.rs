@@ -1,6 +1,7 @@
 //! One independent PHUX layout per WebAssembly instance. No JS heap handles.
 use phux_client_core::layout::{
-    LayoutNode, LayoutState, Rect, SplitDir, kill_pane, set_ratio_at, split_at,
+    ArrangementDoc, LayoutMutation, LayoutNode, LayoutState, Rect, SplitDir, apply_mutation,
+    kill_pane, set_ratio_at, split_at,
 };
 use phux_client_core::multi_pane::{DividerHit, compute_layout_in, split_content_span_at};
 use phux_protocol::ResourceId;
@@ -20,6 +21,60 @@ pub fn start() -> bool {
 #[unsafe(no_mangle)]
 pub fn resource_count() -> usize {
     SESSION.with_borrow(|s| s.registry.resources().count())
+}
+
+/// Short display fingerprint of the registry record, stable across view edits.
+#[unsafe(no_mangle)]
+pub fn resource_tag(id: u32) -> u32 {
+    SESSION.with_borrow(|s| {
+        s.record(id).map_or(0, |r| {
+            u32::from_be_bytes(r.key.as_bytes()[..4].try_into().unwrap())
+        })
+    })
+}
+
+// Centre drops exchange positions. Edge drops first collapse the source
+// branch, then place it beside the target. Neither edit touches the registry.
+#[unsafe(no_mangle)]
+pub fn relocate(from: u32, to: u32, edge: u32) -> bool {
+    if from == to || edge > 4 {
+        return false;
+    }
+    TREE.with_borrow_mut(|tree| {
+        let source = ResourceId::local(from);
+        let target = ResourceId::local(to);
+        if !tree.contains(&source) || !tree.contains(&target) {
+            return false;
+        }
+        let mut doc = ArrangementDoc::single(source.clone());
+        doc.groups[0].state.tree = Some(tree.clone());
+        if edge != 0 {
+            let mutation = LayoutMutation::Move {
+                source: source.clone(),
+                target: target.clone(),
+                dir: if edge <= 2 {
+                    SplitDir::Horizontal
+                } else {
+                    SplitDir::Vertical
+                },
+                ratio: 0.5,
+            };
+            if apply_mutation(&mut doc, &mutation).is_err() {
+                return false;
+            }
+        }
+        if matches!(edge, 0 | 1 | 3) {
+            let swap = LayoutMutation::Swap {
+                first: source,
+                second: target,
+            };
+            if apply_mutation(&mut doc, &swap).is_err() {
+                return false;
+            }
+        }
+        *tree = doc.groups[0].state.tree.take().unwrap();
+        true
+    })
 }
 
 #[unsafe(no_mangle)]

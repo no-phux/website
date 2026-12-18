@@ -141,10 +141,10 @@ const pillars = [
       <Playground />
     </div>
 
-    <section class="clients" aria-labelledby="client-title">
-      <h2 id="client-title">Same session. Different windows.</h2>
+    <details class="clients">
+      <summary>Compare native screenshots: Rune and the TUI</summary>
       <ClientComparison />
-    </section>
+    </details>
 
     <section class="pillars" aria-label="Core architecture">
       {pillars.map(({ title, body, command, href, link }) => (

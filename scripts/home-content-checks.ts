@@ -14,10 +14,12 @@ export async function verifyHomeContent(page: Page) {
   assert.equal(await page.title(), HOME.title);
   assert.equal(HOME.title, "phux — terminal multiplexer");
   assert.match(HOME.description, /No phux account/);
+  await page.locator(".clients summary").click();
   await page.getByRole("button", { name: "Rune desktop", exact: true }).click();
   assert.equal(await page.locator(".comparison-range").inputValue(), "100");
   await page.getByRole("button", { name: "TUI", exact: true }).click();
   assert.equal(await page.locator(".comparison-range").inputValue(), "0");
+  await page.locator(".clients summary").click();
   await page.evaluate(() => window.scrollTo(0, 0));
   assert.equal(await page.locator(".pillars").getByRole("link", { name: /Remote machines/ }).getAttribute("href"), "https://docs.phux.sh/remote");
   assert.equal(await page.locator('meta[property="og:title"]').getAttribute("content"), HOME.title);

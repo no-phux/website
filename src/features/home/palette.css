@@ -4,6 +4,19 @@
    system appearance; the live terminal chassis and the closing panel stay
    dark in both modes. */
 html[data-home] {
+  --pg-desktop:
+    radial-gradient(ellipse 105% 97% at 9% -18%, #171448 41%, #764ccf 52%, #e49cfb 59%, #ffbb96 61%, transparent 61.3%),
+    radial-gradient(ellipse 93% 115% at 127% 67%, #281254 39%, #8346c0 56%, #ff9684 64%, #fda17d 66%, transparent 66.3%),
+    radial-gradient(ellipse 130% 105% at 34% 155%, #080f41 61%, #3146bb 72%, #7ba8ff 82%, #ffc0da 82.2%, transparent 84%),
+    linear-gradient(145deg, #452b9b, #a456ea 30%, #ffb179 53%, #41065b 76%);
+  --pg-chrome: rgb(20 18 36 / .78);
+  --pg-glass: rgb(245 245 255 / .15);
+  --pg-crt: #95ffb1;
+  --pg-tube: #021209;
+  --pg-flare: rgb(118 255 167 / .28);
+  --pg-red: #ff605c;
+  --pg-gold: #ffbd44;
+  --pg-green: #00ca4e;
   --home-page: #f6f5f1;
   --home-ink: #15171c;
   --home-muted: #5f6470;

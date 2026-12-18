@@ -1,6 +1,7 @@
 /* The landing is an editorial page: a compact hero, a luminous live-workspace
    stage, three quiet feature columns, and a dark closing panel. Campaign
    colours live in palette.css. */
+html[data-home] { scrollbar-gutter: auto; }
 .home {
   display: flex;
   flex-direction: column;
@@ -28,11 +29,10 @@
   min-inline-size: 0;
 }
 .home .clients { margin-block-start: clamp(3rem, 6vw, 5rem); }
-.home .clients h2 {
+.home .clients summary {
+  cursor: pointer;
   margin: 0 0 1.5rem;
-  font-size: var(--home-heading);
-  letter-spacing: -.035em;
-  line-height: 1.1;
+  font: inherit;
 }
 .home h1 {
   margin: 0;

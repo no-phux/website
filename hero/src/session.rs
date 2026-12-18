@@ -108,4 +108,9 @@ impl Session {
         self.resources.remove(&id);
         true
     }
+
+    pub fn record(&self, id: u32) -> Option<&phux_core::Resource> {
+        let handle = self.registry.resource_id(self.resources.get(&id)?)?;
+        self.registry.record(handle)
+    }
 }

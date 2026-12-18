@@ -4,8 +4,10 @@ type Kernel = WebAssembly.Exports & {
   memory: WebAssembly.Memory;
   start(): number;
   resource_count(): number;
+  resource_tag(id: number): number;
   split(target: number, id: number, stacked: number): number;
   close(target: number): number;
+  relocate(from: number, to: number, edge: number): number;
   resize(index: number, position: number, width: number, height: number): void;
   layout(width: number, height: number): number;
 };
@@ -30,7 +32,9 @@ export async function openSession() {
   return {
     split: kernel.split,
     resourceCount: kernel.resource_count,
+    tag: (id: number) => (kernel.resource_tag(id) >>> 0).toString(16).padStart(8, "0"),
     close: kernel.close,
+    relocate: kernel.relocate,
     resize: kernel.resize,
     dividers: () => records(20, 35),
     layout(width: number, height: number) {

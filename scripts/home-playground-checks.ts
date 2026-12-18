@@ -7,7 +7,7 @@ import { capture } from "./acceptance-browser";
 declare global {
   interface Window {
     phuxDemo: {
-      snapshot(): { focused: number; paused: boolean; resources: number; panes: { id: number; width: number; tick: number; code: string; error: string }[] };
+      snapshot(): { focused: number; paused: boolean; resources: number; view: string; panes: { id: number; tag: string; width: number; x: number; y: number; tick: number; code: string; error: string }[] };
       act(action: string): unknown;
     };
     demoWebMcpTools: Record<string, ModelContextTool>;
@@ -27,7 +27,7 @@ export async function verifyPlayground(page: Page, base: string, artifacts: stri
   await page.goto(base);
   const home = page.locator("#live-workspace");
   const snapshot = () => page.evaluate(() => window.phuxDemo.snapshot());
-  await home.scrollIntoViewIfNeeded();
+  await page.locator(".workspace").evaluate(el => el.scrollIntoView({ block: "start" }));
   await page.waitForFunction(() => window.phuxDemo?.snapshot().panes[0]!.tick > 42);
   const manifest = await (await page.request.get(`${base}${PLAYGROUND.manifest}`)).json();
   assert.deepEqual(manifest.interface.actions, PLAYGROUND.actions);
@@ -44,6 +44,13 @@ export async function verifyPlayground(page: Page, base: string, artifacts: stri
   await page.mouse.move(box.x - 70, box.y + box.height / 2);
   await page.mouse.up();
   assert.ok((await snapshot()).panes[0]!.width < first.width);
+  const pane = (id: number) => home.locator(`.pg-pane[data-id="${id}"]`);
+  await pane(1).dragTo(pane(2));
+  assert.equal((await snapshot()).panes[1]!.tag, first.tag, "centre drop swaps real resources");
+  await pane(1).dragTo(pane(2), { targetPosition: { x: 120, y: 28 } });
+  const stacked = (await snapshot()).panes;
+  assert.ok(stacked[1]!.y > 0 && stacked[0]!.tag === first.tag, "edge drop moves above");
+  assert.equal((await snapshot()).resources, 2);
   await page.evaluate(name => window.demoWebMcpTools[name]!.execute({ action: "next" }), PLAYGROUND.tools.act);
   assert.equal((await snapshot()).focused, 2);
   const field = home.getByRole("textbox");
@@ -53,6 +60,34 @@ export async function verifyPlayground(page: Page, base: string, artifacts: stri
   const panes = (await snapshot()).panes;
   assert.equal(panes[1]!.code, "sin(x*8+t)");
   assert.notEqual(panes[0]!.code, panes[1]!.code);
+  for (const [view, progress] of [["desktop", .42], ["terminal", .95], ["browser", 0]] as const) {
+    await page.locator(".workspace").evaluate((el, t) => {
+      scrollTo(0, scrollY + el.getBoundingClientRect().top + (el.clientHeight - innerHeight) * t);
+    }, progress);
+    await page.waitForFunction(view => window.phuxDemo.snapshot().view === view, view);
+    const current = (await snapshot()).panes;
+    assert.deepEqual(current.map(p => [p.tag, p.code]), panes.map(p => [p.tag, p.code]));
+    assert.ok(current[1]!.tick >= panes[1]!.tick);
+    if (view === "terminal") {
+      const command = home.getByRole("textbox", { name: "Local PHUX command" });
+      await command.fill("phux ls");
+      await command.press("Enter");
+      assert.ok((await home.locator(".pg-output").innerText()).includes(first.tag));
+      for (const index of [1, 0]) {
+        await command.fill("phux swap-pane @1 @2");
+        await command.press("Enter");
+        assert.equal((await snapshot()).panes[index]!.tag, first.tag);
+      }
+      for (const axis of ["vertical", "horizontal"]) {
+        await command.fill(`phux mv --split ${axis} @2 @1`);
+        await command.press("Enter");
+        const moved = (await snapshot()).panes[1]!;
+        assert.equal(moved.tag, panes[1]!.tag);
+        assert.ok(axis === "vertical" ? moved.x > 0 : moved.y > 0);
+      }
+    }
+    await capture(page, `${artifacts}/journey-${view}.png`);
+  }
   await button("Detach").click();
   const before = (await snapshot()).panes[1]!.tick;
   await page.waitForFunction(t => window.phuxDemo.snapshot().panes[1]!.tick > t + 2, before);
@@ -67,12 +102,18 @@ export async function verifyPlayground(page: Page, base: string, artifacts: stri
   await button("Close pane").click();
   assert.equal((await snapshot()).focused, 1);
   assert.equal((await snapshot()).resources, 1);
-  for (let i = 0; i < 3; i++) await button("Split pane").click();
+  await button("Split down").click();
+  assert.ok((await snapshot()).panes[1]!.y > 0);
+  await button("Split right").click();
+  assert.ok((await snapshot()).panes[2]!.x > 0);
+  await button("Split down").click();
   assert.equal((await snapshot()).panes.length, 4);
   assert.equal((await snapshot()).resources, 4);
-  assert.ok(await button("Split pane").isDisabled());
+  assert.ok(await button("Split right").isDisabled());
+  assert.ok(await button("Split down").isDisabled());
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 820 });
+    await page.waitForFunction(() => document.querySelector(".pg-stage")!.clientWidth === document.body.clientWidth);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await capture(home, `${artifacts}/hero-playground-${width}.png`);
   }

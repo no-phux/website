@@ -146,11 +146,13 @@ Mobile swaps the command line for native access and optional email, whose
 outcome is announced inside that panel. Without JavaScript the tabs are hidden
 and the CLI command shows. The quiet footer keeps Demos, More, Privacy and Support.
 
-The `Playground` Effect UI island starts two local PHUX resources. Each
-surface plots successive results of its own JavaScript expression. Selecting
-a pane targets the editor; double-click zooms. The divider is draggable and
-supports arrow keys. Keep controls icon-only with accessible names, preserve
-the reduced-motion first frame and offer `/embed` in the script-free fallback.
+The `Playground` Effect UI island starts an orbit and a live PHUX registry view.
+The same panes move through browser, desktop and character presentations as
+the page scrolls. Reduced motion keeps the program paused and switches views
+on demand. Drag a pane by its handle onto another pane to swap, or onto an edge
+to move it there. Double-click zooms. The divider supports dragging and arrow
+keys. Keep pane actions accessible by keyboard and offer `/embed` in the
+script-free fallback.
 The agent manifest is discoverable via the alternate link in the page head.
 
 The optional connection walkthrough shows a server, clients and signals
