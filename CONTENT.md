@@ -157,10 +157,9 @@ the setup link. Existing technical comparison documents stay separate from the
 landing.
 
 The homepage hero hosts the browser-local interactive phux multiplexer directly.
-Keep the sample commands and agent output labelled as simulated. Show a job
-running in the agent's pane without interrupting the human pane, expose the
-agent manifest at `/playground.json`, and keep the link to the hosted shell
-visible.
+The waves come from sandboxed JavaScript programs in separate panes. Keep the
+controls accessible by keyboard, expose the manifest at `/playground.json`,
+and offer the hosted shell if WebAssembly cannot start.
 
 The `HeroDemo` Effect UI island (`src/features/terminal/hero-demo.ts`) renders the product tour on `/concepts/workspace` and owns the hosted
 terminal dialog. The tour (`src/features/terminal/tour/`) is a scripted

@@ -49,6 +49,7 @@ public/.well-known/agent-skills/
 
 # phux-edge: Rust build outputs (the staged artifact in worker/edge/ IS committed)
 edge/target/
+hero/target/
 edge/pkg/
 worker/.dev.vars
 

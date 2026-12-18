@@ -1,0 +1,22 @@
+[package]
+name = "phux-hero"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+phux-core = { git = "https://github.com/no-phux/phux", rev = "dec8cd6468fd9445a890b955fe36ff8d8ff87928" }
+phux-client-core = { git = "https://github.com/no-phux/phux", rev = "dec8cd6468fd9445a890b955fe36ff8d8ff87928" }
+phux-protocol = { git = "https://github.com/no-phux/phux", rev = "dec8cd6468fd9445a890b955fe36ff8d8ff87928" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+panic = "abort"
+strip = true

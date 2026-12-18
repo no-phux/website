@@ -52,13 +52,11 @@ npx skills add no-phux/skills                    # agent skills
 - [Agent skills](https://phux.sh/.well-known/agent-skills/index.json):
   `using-phux`, `using-phux-mcp`, `using-phux-tools`.
 - [Try phux](https://phux.sh/#live-workspace): interactive browser-local
-  multiplexer right on the homepage hero. Drive pane `@2` from pane `@1`
-  (`phux run @2 cargo test`, `phux ls --json`, `phux split`, `phux snapshot @2`).
-  The [playground manifest](https://phux.sh/playground.json) lists commands,
-  actions, and WebMCP tools (`phux_demo_snapshot`, `phux_demo_exec`,
-  `phux_demo_act`). In a browser without WebMCP, use the terminal controls or
-  call `window.phuxDemo.snapshot()`, `window.phuxDemo.exec(command)`, and
-  `window.phuxDemo.act(action)`.
+  multiplexer running sandboxed JavaScript waveforms. Split, resize, zoom,
+  detach and reattach in one tab. The [playground manifest](https://phux.sh/playground.json)
+  lists actions and WebMCP tools (`phux_demo_snapshot`, `phux_demo_act`).
+  Call `window.phuxDemo.snapshot()` or `window.phuxDemo.act(action)`.
+  Only the local editor accepts source code.
 - Hosted browser shell: `wss://shell.phux.sh/session` (anonymous edge shell, or
   authenticate with GitHub/Google for a native Linux shell).
 

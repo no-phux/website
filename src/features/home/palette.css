@@ -121,51 +121,6 @@ html[data-home] {
 
 html[data-home] body { background: var(--home-page); color: var(--home-ink); }
 
-/* Four dark anodized terminal finishes — subtle hue & specular shifts, always crisp contrast. */
-[data-finish="graphite"] {
-  --home-plate-void: #0a0b0e;
-  --home-plate: #101216;
-  --home-plate-raised: #16191f;
-  --home-plate-chrome: #13161c;
-  --home-signature: #e8e5df;
-  --home-accent-wash: rgba(232, 229, 223, 0.11);
-  --home-accent-edge: rgba(232, 229, 223, 0.3);
-  --home-plate-icy: #91b5da;
-}
-
-[data-finish="arena"] {
-  --home-plate-void: #090d11;
-  --home-plate: #0e1318;
-  --home-plate-raised: #151b21;
-  --home-plate-chrome: #11171d;
-  --home-signature: #ff8a45;
-  --home-accent-wash: rgba(255, 138, 69, 0.14);
-  --home-accent-edge: rgba(255, 138, 69, 0.38);
-  --home-plate-icy: #7feadd;
-}
-
-[data-finish="silt"] {
-  --home-plate-void: #0d0d0b;
-  --home-plate: #141410;
-  --home-plate-raised: #1a1a15;
-  --home-plate-chrome: #171712;
-  --home-signature: #c8be74;
-  --home-accent-wash: rgba(200, 190, 116, 0.13);
-  --home-accent-edge: rgba(200, 190, 116, 0.36);
-  --home-plate-icy: #9abcb2;
-}
-
-[data-finish="stardust"] {
-  --home-plate-void: #080910;
-  --home-plate: #0e1018;
-  --home-plate-raised: #151824;
-  --home-plate-chrome: #11141d;
-  --home-signature: #a8e4f5;
-  --home-accent-wash: rgba(168, 228, 245, 0.13);
-  --home-accent-edge: rgba(168, 228, 245, 0.36);
-  --home-plate-icy: #a8e4f5;
-}
-
 @media (forced-colors: active) {
   html[data-home] {
     --home-signature: CanvasText;

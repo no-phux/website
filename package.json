@@ -52,6 +52,7 @@
     "jose": "^6.2.12",
     "motion-dom-effect-ui-fluid": "npm:motion-dom@14.8.0",
     "node-html-markdown": "^2.0.0",
+    "psychoscript": "0.20.0",
     "tailwind-merge": "3.4.0",
     "uqr": "^0.1.3",
     "vgpu": "^0.6.0"

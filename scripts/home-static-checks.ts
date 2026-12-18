@@ -21,7 +21,7 @@ export async function verifyStaticHome(browser: Browser, base: string) {
   assert.equal(await staticPage.locator("iframe").count(), 0, "no-JS never downloads a hosted app");
   assert.equal(await staticPage.locator(".try-link").getAttribute("href"), "https://docs.phux.sh/getting-started");
   assert.equal(await staticPage.locator("#live-workspace .hosted-link").getAttribute("href"), "/embed");
-  assert.ok(await staticPage.getByText("Ready for phux run @2 <cmd>").isVisible(), "the agent pane is server rendered");
-  assert.equal(await staticPage.locator("#live-workspace [data-demo-cmd]").filter({ visible: true }).count(), 0, "no inert command chips without JavaScript");
+  assert.ok(await staticPage.locator(".pg-fallback").isVisible());
+  assert.equal(await staticPage.locator("#live-workspace button:visible").count(), 0, "no inert controls without JavaScript");
   await staticContext.close();
 }

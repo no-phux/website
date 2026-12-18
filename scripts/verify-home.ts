@@ -47,11 +47,12 @@ try {
   await declineAnalytics(page);
   await verifyHomeContent(page);
   assert.equal(await page.locator("#live-workspace iframe").count(), 0, "the playground is inline");
-  assert.ok(await page.locator("#live-workspace [data-demo-ready]").isVisible(), "the interactive multiplexer leads the hero");
+  await page.locator("#live-workspace[data-ready]").waitFor();
   assert.equal(await page.locator("#live-workspace img").count(), 0, "the hero workspace uses real HTML, never screenshots");
   assert.equal(await page.locator(".download-primary").getAttribute("href"), "/download/rune", "the primary action downloads the Rune release");
   await page.waitForTimeout(350);
-  assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuLab\.island)[^/]*\.js|\.wasm|\.mp4|\.glb|\/auth\/session|\/healthz/.test(url)), "first fold does not download video, terminal islands, 3D or WASM or allocate sessions");
+  assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuLab\.island)[^/]*\.js|\.mp4|\.glb|\/auth\/session|\/healthz/.test(url)), "first fold skips hosted terminals, video and 3D");
+  assert.equal(requests.filter(url => url.endsWith(".wasm")).length, 1, "one local PHUX kernel");
   await verifySpareTerminal(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   await capture(page, `${artifacts}/home-desktop.png`);

@@ -17,7 +17,7 @@ The drag reveal pairs the light Rune capture `rune-review-light.webp` with
 `tui-release-review.webp`, captured with `phux rec --composited storefront`.
 Both show the same release review fixture.
 
-The homepage illustrates remote attach without embedding video or screenshots. The `reel/` videos are close-up
+The homepage pairs these native captures below the local WebAssembly session. The `reel/` videos are close-up
 edits of the original recordings in `../demos/rune-release-review`,
 `../demos/native-resource-rune`, and `../demos/program-status-osc7501`.
 Captions are timed to each edit. The site serves illustrated `/demos/<slug>/cover.svg`

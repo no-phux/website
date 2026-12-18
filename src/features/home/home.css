@@ -27,36 +27,12 @@
   align-items: flex-start;
   min-inline-size: 0;
 }
-.home .hero-lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--phux-space-s3);
-  margin-block-end: clamp(1rem, 2vw, 1.5rem);
-}
-.home .hero-icon {
-  inline-size: clamp(2.5rem, 2rem + 1.2vw, 3.25rem);
-  block-size: clamp(2.5rem, 2rem + 1.2vw, 3.25rem);
-  flex: none;
-  filter: drop-shadow(var(--home-icon-shadow));
-}
-.home .hero-name {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--phux-space-s2);
-  margin: 0;
-  color: var(--home-ink);
-  font-size: var(--phux-type-label-size);
-  font-weight: var(--phux-weight-semibold);
-  line-height: 1.2;
-  letter-spacing: -0.005em;
-}
-.home .hero-name::before {
-  content: "";
-  inline-size: 0.44rem;
-  block-size: 0.44rem;
-  border-radius: var(--phux-radius-full);
-  background: var(--home-signature);
-  flex: none;
+.home .clients { margin-block-start: clamp(3rem, 6vw, 5rem); }
+.home .clients h2 {
+  margin: 0 0 1.5rem;
+  font-size: var(--home-heading);
+  letter-spacing: -.035em;
+  line-height: 1.1;
 }
 .home h1 {
   margin: 0;
@@ -131,24 +107,6 @@
   align-items: flex-start;
   min-inline-size: 0;
   padding-block-end: var(--phux-space-s1);
-}
-.home .hero-trust {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--phux-space-s2);
-  margin: 0 0 var(--phux-space-s3);
-  color: var(--home-muted);
-  font-size: var(--phux-type-caption-size);
-  line-height: 1.4;
-  letter-spacing: 0.005em;
-}
-.home .trust-dot {
-  inline-size: 0.4rem;
-  block-size: 0.4rem;
-  border-radius: var(--phux-radius-full);
-  background: var(--phux-status-done);
-  box-shadow: var(--home-trust-ring);
-  flex: none;
 }
 .home .hero-description {
   margin: 0;
@@ -305,41 +263,6 @@
   min-block-size: var(--phux-space-s8);
 }
 .home .release-links a:hover { color: var(--home-ink); text-decoration: underline; }
-
-/* ── Live workspace stage ─────────────────────────────────────────────── */
-.home .wallpaper {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin-block-start: clamp(1.75rem, 3.4vw, 2.75rem);
-  border-radius: var(--home-stage-radius);
-  background: var(--home-wallpaper);
-  box-shadow: var(--home-wallpaper-shadow), inset 0 0 0 1px var(--home-wallpaper-edge);
-  padding: clamp(1rem, 2.8vw, 2.5rem) clamp(0.75rem, 3vw, 2.5rem) clamp(0.75rem, 2vw, 1.5rem);
-  color: var(--home-stage-ink);
-}
-.home .wallpaper::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(var(--home-stage-grain) 1px, transparent 1.2px);
-  background-size: var(--home-stage-grid) var(--home-stage-grid);
-  mask-image: linear-gradient(to bottom, black, transparent 72%);
-  opacity: 0.55;
-}
-.home .wallpaper .pg-stage { margin-block-start: 0; position: relative; z-index: 1; }
-.home .wallpaper .stage-aura {
-  position: absolute;
-  inset-block-start: calc(var(--phux-space-s8) * -1);
-  inset-inline: 6%;
-  block-size: calc(100% + var(--phux-space-s10));
-  border-radius: var(--phux-radius-full);
-  background: var(--home-stage-glow);
-  pointer-events: none;
-  z-index: -1;
-}
 
 /* ── Quiet architecture columns ───────────────────────────────────────── */
 .home .pillars {
@@ -527,10 +450,6 @@
   }
   .home .hero-aside { padding-block-end: 0; }
   .home .hero-description { max-inline-size: 38ch; }
-  .home .wallpaper {
-    border-radius: var(--phux-radius-xl);
-    padding: var(--phux-space-s2) var(--phux-space-s2) var(--phux-space-s4);
-  }
 }
 @media (scripting: none) {
   .home .install-options [role="tablist"] { display: none; }
@@ -549,16 +468,9 @@
 }
 @media (max-width: 38rem) {
   .home .hero { padding-block-start: var(--phux-space-s4); gap: var(--phux-space-s5); }
-  .home .hero-icon { display: none; }
-  .home .hero-lockup { margin-block-end: var(--phux-space-s3); }
   .home .download-actions .download-primary,
   .home .download-actions .try-link { padding-inline: var(--phux-space-s4); }
   .home .download-note { margin-block-start: var(--phux-space-s2); }
-  .home .wallpaper {
-    margin-block-start: var(--phux-space-s5);
-    border-radius: var(--phux-radius-lg);
-    padding: var(--phux-space-s2) var(--phux-space-s2) var(--phux-space-s3);
-  }
   .home .closing { padding: var(--phux-space-s6); border-radius: var(--phux-radius-lg); }
   .home .closing-command { padding-inline: var(--phux-space-s3); }
 }
@@ -566,5 +478,4 @@
   .home h1 { font-size: 2.15rem; }
   .home .hero { gap: var(--phux-space-s4); }
   .home .hero-cta { margin-block-start: var(--phux-space-s4); }
-  .home .wallpaper { margin-block-start: var(--phux-space-s4); }
 }

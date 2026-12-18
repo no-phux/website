@@ -4,6 +4,7 @@ import Playground from "../features/playground/Playground.astro";
 import { PLAYGROUND } from "../features/playground/scenario";
 import SpareTerminal from "../features/home/SpareTerminal.astro";
 import History from "../features/home/History.astro";
+import ClientComparison from "../features/home/ClientComparison.astro";
 import "../features/home/palette.css";
 import "../features/home/home.css";
 import { HOME, SITE, docsHref } from "../lib/site";
@@ -20,7 +21,6 @@ import {
   runeLinuxDownload,
 } from "../features/install/install";
 import release from "../lib/release.json";
-import brand from "../../brand.lock.json";
 import { installActions } from "../features/install/platform";
 import { deviceInstall, heroActions } from "../features/home/render-actions";
 import { renderCopyCommand, renderInstallDock } from "../features/install/server";
@@ -59,14 +59,14 @@ const dock = await renderInstallDock({
 });
 
 const headline = HOME.headline;
-const headlineSplit = headline.indexOf(" humans ");
-const headlineLead = headlineSplit > 0 ? headline.slice(0, headlineSplit + 1) : headline;
-const headlineTail = headlineSplit > 0 ? headline.slice(headlineSplit + 1) : "";
+const headlineSplit = headline.indexOf(". ");
+const headlineLead = headline.slice(0, headlineSplit + 2);
+const headlineTail = headline.slice(headlineSplit + 2);
 
 const pillars = [
   {
     command: "phux attach work",
-    title: "Sessions survive everything",
+    title: "Reattach from anywhere",
     body: "Detach and close the lid. Builds, dev servers, and agents keep running on your machine until you stop them.",
     href: docsHref("/concepts"),
     link: "How sessions work",
@@ -101,10 +101,6 @@ const pillars = [
   <div class="home">
     <section class="hero" aria-labelledby="product-name">
       <div class="hero-intro">
-        <div class="hero-lockup">
-          <img class="hero-icon" src={`/brand/images/desktop.svg?v=${brand.version}`} width="64" height="64" alt="" />
-          <p class="hero-name" aria-hidden="true">Meet phux.</p>
-        </div>
         <h1 id="product-name">{headlineLead}{headlineTail && <span class="hero-soft">{headlineTail}</span>}</h1>
 
         <div class="hero-cta">
@@ -114,7 +110,6 @@ const pillars = [
       </div>
 
       <div class="hero-aside">
-        <p class="hero-trust"><span class="trust-dot" aria-hidden="true"></span>No phux account. No hosted service.</p>
         <p class="hero-description">{HOME.lede}</p>
 
         <div class="linux-rune" id="linux-rune" data-linux-rune hidden>
@@ -142,9 +137,14 @@ const pillars = [
       </div>
     </section>
 
-    <div class="wallpaper dark" data-theme="dark">
+    <div class="workspace dark" data-theme="dark">
       <Playground />
     </div>
+
+    <section class="clients" aria-labelledby="client-title">
+      <h2 id="client-title">Same session. Different windows.</h2>
+      <ClientComparison />
+    </section>
 
     <section class="pillars" aria-label="Core architecture">
       {pillars.map(({ title, body, command, href, link }) => (

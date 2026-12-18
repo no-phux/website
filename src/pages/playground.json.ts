@@ -4,16 +4,15 @@ import { SITE } from "../lib/site";
 
 export const GET: APIRoute = () =>
   Response.json({
-    version: 1,
-    scenario: "hero-human-and-agent-multiplexer",
+    version: 2,
+    scenario: "local-waveforms",
     url: new URL(PLAYGROUND.path, SITE.url).href,
     description: PLAYGROUND.description,
     runtime: "browser",
-    simulated: true,
+    engine: "phux-core + phux-client-core (WebAssembly), Psychoscript (Web Worker)",
     interface: {
-      javascript: { object: "window.phuxDemo", methods: ["snapshot()", "exec(command)", "act(action)"] },
+      javascript: { object: "window.phuxDemo", methods: ["snapshot()", "act(action)"] },
       webmcp: PLAYGROUND.tools,
-      commands: PLAYGROUND.commands,
       actions: PLAYGROUND.actions,
     },
   });
