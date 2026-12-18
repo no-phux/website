@@ -182,7 +182,8 @@ export class NativeFabric {
     // macOS Unix socket paths must fit sockaddr_un's short path buffer.
     const socket = join(directory, "s");
     const env = { ...this.options.env, PHUX_SOCKET: socket, XDG_RUNTIME_DIR: directory, XDG_CONFIG_HOME: join(directory, "config"), XDG_STATE_HOME: join(directory, "state"), XDG_DATA_HOME: join(directory, "data") };
-    const process = Bun.spawn([this.options.phux, "--socket", socket, "server", "--session", "fabric-bootstrap", "--listen", "127.0.0.1:0", "--quic", "127.0.0.1:0"], { env, cwd: this.options.root, stdout: "ignore", stderr: "ignore" });
+    // Child hosts only serve local CLI requests. Network listeners require pairing.
+    const process = Bun.spawn([this.options.phux, "--socket", socket, "server", "--session", "fabric-bootstrap"], { env, cwd: this.options.root, stdout: "ignore", stderr: "ignore" });
     const host: HostRuntime = { host: { id, name: `Local host ${this.nextHostOrdinal++}`, pid: process.pid, parentHostId, local: true, status: "active", startedAt: Date.now() }, socket, directory, env, process };
     this.hosts.set(id, host);
     try { await this.ready(host); }

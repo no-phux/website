@@ -13,7 +13,6 @@ const socket = join(runtime, "phux.sock");
 const token = crypto.randomUUID();
 const bridgePort = Number(process.env.PHUX_PREVIEW_BRIDGE_PORT || 4399);
 const sitePort = Number(process.env.PHUX_PREVIEW_SITE_PORT || 4321);
-const nativePort = Number(process.env.PHUX_PREVIEW_NATIVE_PORT || 8087);
 const apiKey = await loadTypeSafeKey();
 let jevAvailable = Boolean(apiKey);
 // Only the bridge receives the API key, never the scene PTY or browser.
@@ -197,7 +196,7 @@ const bridge = Bun.serve({
     return handler ? handler(request) : new Response("Not found", { status: 404 });
   },
 });
-const native = Bun.spawn([phux, "--socket", socket, "server", "--session", "preview", "--listen", `127.0.0.1:${nativePort}`, "--quic", "127.0.0.1:0"], { env, cwd: root, stdout: "ignore", stderr: "inherit" });
+const native = Bun.spawn([phux, "--socket", socket, "server", "--session", "preview"], { env, cwd: root, stdout: "ignore", stderr: "inherit" });
 fabric = new NativeFabric({
   phux, root, runtime, socket, rootPid: native.pid, env, token,
   rootState: () => ({ ...state, connected: Date.now() - updatedAt < 2000 }),
