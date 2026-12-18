@@ -1,5 +1,15 @@
 # Workspace captures
 
+The homepage preview links load muted clips only on interaction. `reel/desk.mp4`
+and `reel/phone.mp4` were captured with the installed Phux Rune `--video`
+renderer at 1180×660 and with `--phone` at 393×852 respectively. The latter
+is Rune's phone form on macOS, not a recording from an iPhone. Both attach to
+the same disposable owner socket running an ASCII orbit program and `phux ls
+intake`. `reel/terminal.mp4` renders this fixture via `phux rec --composited`.
+`reel/workspace.mp4` shows switching programs in the browser demo. These
+previews are separate from the interactive WebAssembly session. `mercury.webp`
+is a generated reflection texture used for the transition between views.
+
 Archived TUI and former Desktop screenshots. Both show the `default` workspace
 for the `demo` user, with neutral session names and paths under
 `/Users/demo/dev/phux`.

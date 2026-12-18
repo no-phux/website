@@ -5,7 +5,7 @@ import { program } from "./plot";
 import { PLAYGROUND, programs } from "./scenario";
 import { bindDividers } from "./resize";
 import { bindDrag } from "./drag";
-import { bindJourney } from "./transition";
+import { bindJourney, capturePositions, spring } from "./transition";
 
 function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession>>) {
   const desk = root.querySelector<HTMLElement>(".pg-desk")!;
@@ -13,8 +13,9 @@ function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession
   const command = root.querySelector<HTMLInputElement>("#phux-command")!;
   const output = root.querySelector(".pg-output")!;
   const picker = root.querySelector("select")!;
-  const clock = root.querySelector(".pg-clock")!;
+  const phone = () => root.dataset.view === "phone";
   const buttons = Array.from(desk.querySelectorAll<HTMLButtonElement>(".pg-pane"));
+  const tools = desk.querySelector<HTMLElement>(".pg-pane-tools")!;
   const control = (name: string) => root.querySelector<HTMLButtonElement>(`:is(.pg-actions,.pg-away) [data-action="${name}"]`)!;
   const panes = new Map<number, ReturnType<typeof program>>();
   const events = new AbortController();
@@ -54,43 +55,74 @@ function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession
     control("split").disabled = panes.size >= 4;
     control("below").disabled = panes.size >= 4;
     control("swap").hidden = single;
-    root.querySelectorAll<HTMLButtonElement>(".pg-lights button:not([data-action=detach])")
+    root.querySelectorAll<HTMLButtonElement>(".pg-sidebar [data-action],.pg-pills [data-action],.pg-pane-tools [data-action=split]")
+      .forEach(button => button.disabled = panes.size >= 4);
+    tools.querySelectorAll<HTMLButtonElement>("button:not([data-action=split])")
       .forEach(button => button.disabled = single);
     root.querySelector(".pg-session")!.textContent = ` / intake  ·  ${session.resourceCount()} ${single ? "process" : "processes"}`;
     const code = panes.get(focused)!.state.code;
     picker.value = programs.includes(code) ? code : "custom";
   }
 
+  function navigation(ids: number[]) {
+    const title = programName(panes.get(focused)!.state.code);
+    root.querySelectorAll(".pg-current").forEach(el => el.textContent = title);
+    root.querySelector(".pg-detail")!.textContent = phone()
+      ? `intake · 1 / 1 · pane ${ids.indexOf(focused)+1} of ${ids.length}` : "intake";
+    root.querySelectorAll<HTMLButtonElement>("[data-target]").forEach(button => {
+      const id = Number(button.dataset.target);
+      const pane = panes.get(id);
+      button.hidden = !pane;
+      if (!pane) return;
+      const name = programName(pane.state.code);
+      const position = String(ids.indexOf(id)+1);
+      button.style.order = position;
+      button.textContent = phone() ? position : name;
+      button.setAttribute("aria-label",`Show ${name} @${id}`);
+      button.setAttribute("aria-pressed",String(focused === id));
+    });
+  }
+
+  function positionTools(button: HTMLElement) {
+    const width = button.offsetWidth;
+    tools.hidden = width < 200;
+    tools.style.insetInlineStart = `${button.offsetLeft + width - 94}px`;
+    tools.style.top = `${button.offsetTop + 2}px`;
+  }
+
   function refresh() {
     chrome();
     root.toggleAttribute("data-detached", detached);
+    const full = zoom || phone();
     buttons.forEach((button, i) => {
-      button.hidden = detached || !panes.has(i + 1) || (zoom && focused !== i + 1);
+      button.hidden = detached || !panes.has(i + 1) || (full && focused !== i + 1);
     });
     const rects = layout();
-    dividers(zoom || detached);
+    navigation(rects.map(p => p.id));
+    dividers(full || detached);
     if (detached) {
       const count = session.resourceCount();
       desk.querySelector(".pg-registry")!.textContent = `phux-core · WebAssembly · ${count} ${count === 1 ? "process" : "processes"}`;
       return;
     }
     for (const rect of rects) {
-      const active = rect.id === focused;
-      if (zoom && !active) continue;
-      const pane = panes.get(rect.id)!;
       const button = buttons[rect.id - 1]!;
+      if (button.hidden) continue;
+      const active = rect.id === focused;
+      const pane = panes.get(rect.id)!;
       button.setAttribute("aria-pressed", String(active));
       button.dataset.id = String(rect.id);
       const name = programName(pane.state.code);
-      button.querySelector(".pg-name")!.textContent = `⠿  @${rect.id}  ${name}`;
+      button.querySelector(".pg-name")!.textContent = root.dataset.view === "desktop" ? `›_   ${name}` : `⠿  @${rect.id}  ${name}`;
       button.setAttribute("aria-label", `Pane ${rect.id}: ${name}`);
       button.querySelector("canvas")!.hidden = pane.monitor();
       button.querySelector<HTMLElement>(".pg-monitor")!.hidden = !pane.monitor();
       button.querySelector(".pg-error")!.textContent = pane.state.error;
       Object.assign(button.style, {
-        insetInlineStart: `${zoom ? 0 : rect.x}px`, top: `${zoom ? 0 : rect.y}px`,
-        width: zoom ? "100%" : `${rect.width}px`, height: zoom ? "100%" : `${rect.height}px`,
+        insetInlineStart: `${full ? 0 : rect.x}px`, top: `${full ? 0 : rect.y}px`,
+        width: full ? "100%" : `${rect.width}px`, height: full ? "100%" : `${rect.height}px`,
       });
+      if (active) positionTools(button);
       pane.redraw();
     }
     updateMonitors();
@@ -103,10 +135,6 @@ function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession
   }
 
   function updateMonitors() {
-    if (root.dataset.view === "desktop") {
-      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      if (clock.textContent !== time) clock.textContent = time;
-    }
     for (const [id, pane] of panes) {
       if (!pane.monitor()) continue;
       const text = `phux-core  /  WebAssembly\n\n${listing()}`;
@@ -135,9 +163,11 @@ function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession
   function split(stacked: boolean) {
     const id = buttons.findIndex((_, index) => !panes.has(index + 1)) + 1;
     if (!id || !session.split(focused, id, Number(stacked))) return;
+    const finish = capturePositions(buttons, motion);
     spawn(id);
     zoom = false;
     focus(id);
+    finish();
   }
 
   function nextPane() {
@@ -147,8 +177,10 @@ function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession
 
   function relocate(from: number, to: number, edge: number) {
     if (!session.relocate(from, to, edge)) return;
+    const finish = capturePositions(buttons, motion);
     zoom = false;
     focus(from);
+    finish();
   }
 
   // A deliberately small command surface over the same instance as drag/drop.
@@ -170,10 +202,12 @@ function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession
 
   function close() {
     if (!session.close(focused)) return;
+    const finish = capturePositions(buttons, motion);
     panes.get(focused)!.stop();
     panes.delete(focused);
     zoom = false;
     focus(layout()[0]!.id);
+    finish();
   }
 
   function snapshot() {
@@ -187,7 +221,12 @@ function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession
     detach: () => { detached = true; refresh(); tick(); control("attach").focus({ preventScroll: true }); },
     attach: () => { detached = false; refresh(); control("detach").focus({ preventScroll: true }); },
     next: () => focus(nextPane()),
-    zoom: () => { zoom = panes.size > 1 && !zoom; refresh(); },
+    zoom: () => {
+      const finish = capturePositions(buttons, motion);
+      zoom = panes.size > 1 && !zoom;
+      refresh();
+      finish();
+    },
     pause: () => { paused = !paused; refresh(); tick(); },
     reset: () => {
       const code = programs[focused - 1]!;
@@ -205,6 +244,23 @@ function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession
   if (session.split(1, 2, Number(desk.clientWidth < 580))) spawn(2);
   root.dataset.ready = "";
   bindDrag(desk, relocate, signal);
+  bindPhone(desk, direction => {
+    const ids = layout().map(p => p.id);
+    const index = (ids.indexOf(focused) + direction + ids.length) % ids.length;
+    select(ids[index]!, direction);
+  }, signal);
+  function select(id: number, direction: number) {
+    if (id === focused) return;
+    focus(id);
+    if (!phone() || motion.matches) return;
+    buttons[id-1]!.animate([
+      { transform:`translateX(${direction*55}%)`, opacity:0 },
+      { transform:"none", opacity:1 },
+    ], { duration:380, easing:spring });
+  }
+  root.querySelector(".pg-panel")!.addEventListener("click", () => root.toggleAttribute("data-collapse"), { signal });
+  const more = root.querySelector(".pg-more")!;
+  more.addEventListener("click", () => more.setAttribute("aria-expanded",String(root.toggleAttribute("data-tools"))), { signal });
   bindJourney(root, motion, refresh, signal);
   focus(1);
   const resize = new ResizeObserver(refresh);
@@ -222,10 +278,11 @@ function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession
   root.addEventListener("click", e => {
     const button = (e.target as Element).closest("button");
     if (button?.dataset.action) act(button.dataset.action);
+    if (button?.dataset.target) select(Number(button.dataset.target), Number(button.dataset.target) > focused ? 1 : -1);
     if (button?.dataset.id) focus(Number(button.dataset.id));
   }, { signal });
   desk.addEventListener("dblclick", e => {
-    if ((e.target as Element).closest(".pg-pane")) actions.zoom();
+    if (!phone() && (e.target as Element).closest(".pg-pane")) actions.zoom();
   }, { signal });
   root.addEventListener("submit", e => {
     e.preventDefault();
@@ -265,6 +322,22 @@ function mount(root: HTMLElement, session: Awaited<ReturnType<typeof openSession
     panes.forEach(p => p.stop());
     if (Reflect.get(window, "phuxDemo") === controller) Reflect.deleteProperty(window, "phuxDemo");
   };
+}
+
+function bindPhone(desk: HTMLElement, slide: (direction:number) => void, signal: AbortSignal) {
+  let start: PointerEvent | undefined;
+  desk.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || !(e.target as Element).closest('[data-view=phone] .pg-pane')) return;
+    start = e;
+    desk.setPointerCapture(e.pointerId);
+  }, { signal });
+  desk.addEventListener("pointerup", e => {
+    if (!start || start.pointerId !== e.pointerId) return;
+    const x = start.clientX-e.clientX, y = start.clientY-e.clientY;
+    start = undefined;
+    if (Math.abs(x) > Math.max(36, Math.abs(y)*1.4)) slide(Math.sign(x));
+  }, { signal });
+  desk.addEventListener("pointercancel", () => start = undefined, { signal });
 }
 
 function programName(code: string) {

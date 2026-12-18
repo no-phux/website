@@ -5,7 +5,7 @@ import { SITE } from "../lib/site";
 export const GET: APIRoute = () =>
   Response.json({
     version: 2,
-    scenario: "local-waveforms",
+    scenario: "local-workspace",
     url: new URL(PLAYGROUND.path, SITE.url).href,
     description: PLAYGROUND.description,
     runtime: "browser",

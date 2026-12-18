@@ -44,6 +44,7 @@ try {
     });
   });
   await page.goto(`${base}/`);
+  assert.ok(!requests.some(url => url.endsWith(".mp4")), "no clips fetched before interaction");
   await declineAnalytics(page);
   await verifyHomeContent(page);
   assert.equal(await page.locator("#live-workspace iframe").count(), 0, "the playground is inline");
@@ -51,13 +52,13 @@ try {
   assert.equal(await page.locator("#live-workspace img").count(), 0, "the hero workspace uses real HTML, never screenshots");
   assert.equal(await page.locator(".download-primary").getAttribute("href"), "/download/rune", "the primary action downloads the Rune release");
   await page.waitForTimeout(350);
-  assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuLab\.island)[^/]*\.js|\.mp4|\.glb|\/auth\/session|\/healthz/.test(url)), "first fold skips hosted terminals, video and 3D");
+  assert.ok(!requests.some(url => /(?:HeroDemo|PhuxTerminal|VgpuLab\.island)[^/]*\.js|\.glb|\/auth\/session|\/healthz/.test(url)), "first fold skips hosted terminals and 3D assets");
   assert.equal(requests.filter(url => url.endsWith(".wasm")).length, 1, "one local PHUX kernel");
   await verifySpareTerminal(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   await capture(page, `${artifacts}/home-desktop.png`);
   await capture(page, `${artifacts}/home-full.png`, { fullPage: true });
-  assert.equal(await page.locator("main video, .reel, .client-details, .tour, #connection-details").count(), 0, "no homepage videos or explainers");
+  assert.equal(await page.locator("main video:not(.client-deck video), .reel, .client-details, .tour, #connection-details").count(), 0, "videos belong only to interactive previews");
   assert.equal(await page.locator(".hero-headline, .live-invitation, .features").count(), 0, "the landing carries no slogan block");
   await page.locator(".install-options > summary").click();
   // The dock is an Effect UI island: wait until Fluid's tabs are live.
@@ -79,9 +80,10 @@ try {
     await page.setViewportSize({ width, height: width < 600 ? 740 : 900 });
     await page.locator(".install-options").evaluate((node: HTMLDetailsElement) => { node.open = false; });
     await page.evaluate(() => window.scrollTo(0, 0));
-    const preview = (await page.locator("#live-workspace").boundingBox())!;
-    assert.ok(preview.y < (width < 600 ? 640 : 600), `the hero workspace begins within the first screen at ${width}px`);
-    assert.ok(preview.height >= 250, `the hero workspace reserves its layout at ${width}px`);
+    const preview = (await page.locator(".client-deck").boundingBox())!;
+    assert.ok(preview.y < (width < 600 ? 640 : 600), `the client previews begin within the first screen at ${width}px`);
+    const workspace = (await page.locator("#live-workspace").boundingBox())!;
+    assert.ok(workspace.height >= 250 && workspace.y < preview.y + preview.height + 100, `live workspace follows the previews at ${width}px`);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no closed-state overflow at ${width}px`);
     const downloadBox = (await page.locator(".download-primary").boundingBox())!;
     assert.ok(downloadBox.y + downloadBox.height < (width < 600 ? 500 : 700), `install is in the first view at ${width}px`);

@@ -5,6 +5,7 @@ import { PLAYGROUND } from "../features/playground/scenario";
 import SpareTerminal from "../features/home/SpareTerminal.astro";
 import History from "../features/home/History.astro";
 import ClientComparison from "../features/home/ClientComparison.astro";
+import ClientDeck from "../features/home/ClientDeck.astro";
 import "../features/home/palette.css";
 import "../features/home/home.css";
 import { HOME, SITE, docsHref } from "../lib/site";
@@ -137,6 +138,7 @@ const pillars = [
       </div>
     </section>
 
+    <ClientDeck />
     <div class="workspace dark" data-theme="dark">
       <Playground />
     </div>

@@ -147,7 +147,7 @@ outcome is announced inside that panel. Without JavaScript the tabs are hidden
 and the CLI command shows. The quiet footer keeps Demos, More, Privacy and Support.
 
 The `Playground` Effect UI island starts an orbit and a live PHUX registry view.
-The same panes move through browser, desktop and character presentations as
+The same panes move through browser, desktop, phone and character presentations as
 the page scrolls. Reduced motion keeps the program paused and switches views
 on demand. Drag a pane by its handle onto another pane to swap, or onto an edge
 to move it there. Double-click zooms. The divider supports dragging and arrow

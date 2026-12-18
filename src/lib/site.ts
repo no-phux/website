@@ -29,7 +29,7 @@ export const SITE = {
  */
 export const HOME = {
   headline: "Close the window. Keep the session.",
-  lede: "The phux server keeps your shells and agents running on your machine. Pick up in Rune desktop or your terminal.",
+  lede: "The phux server keeps your shells and agents running on your machine. Pick up in the browser, on desktop, on your phone or in the terminal.",
   title: `${name} — terminal multiplexer`,
   description: "An open-source terminal multiplexer. Reattach to running shells across your own machines over SSH or Tailscale. No phux account.",
 } as const;

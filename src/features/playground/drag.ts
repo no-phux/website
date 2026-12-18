@@ -20,6 +20,7 @@ export function bindDrag(desk: HTMLElement, drop: (from: number, to: number, edg
     drag = target = undefined;
   }
   desk.addEventListener("pointerdown", e => {
+    if (desk.closest('[data-view=phone]')) return;
     const el = e.target as Element;
     const pane = el.closest<HTMLElement>(".pg-pane");
     if (!pane || !e.isPrimary || e.button !== 0) return;

@@ -53,7 +53,7 @@ npx skills add no-phux/skills                    # agent skills
   `using-phux`, `using-phux-mcp`, `using-phux-tools`.
 - [Try phux](https://phux.sh/#live-workspace): interactive browser-local
   multiplexer with a live PHUX registry and sandboxed JavaScript programs.
-  Scroll through browser, desktop and terminal views. Split, swap, resize, zoom,
+  Scroll through browser, desktop, phone and terminal views. Split, swap, resize, zoom,
   detach and reattach in one tab. The [playground manifest](https://phux.sh/playground.json)
   lists actions and WebMCP tools (`phux_demo_snapshot`, `phux_demo_act`).
   Call `window.phuxDemo.snapshot()` or `window.phuxDemo.act(action)`.

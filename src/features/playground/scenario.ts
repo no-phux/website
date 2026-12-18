@@ -1,7 +1,7 @@
 export const PLAYGROUND = {
   path: "/#live-workspace",
   manifest: "/playground.json",
-  description: "One browser-local PHUX session with a live registry, sandboxed programs and three views. Split right or down, drag panes, or swap with the next pane.",
+  description: "One browser-local PHUX session across browser, desktop, phone and terminal. Split right or down, drag panes, or swipe between phone panes.",
   actions: ["split", "below", "swap", "next", "zoom", "close", "pause", "reset", "detach", "attach"],
   tools: { snapshot: "phux_demo_snapshot", act: "phux_demo_act" },
 } as const;

@@ -157,8 +157,8 @@ the setup link. Existing technical comparison documents stay separate from the
 landing.
 
 The homepage hero hosts the browser-local interactive phux multiplexer directly.
-The browser, desktop and terminal presentations share one registry and running
-programs. The desktop is a browser presentation; the native client comparison
+The browser, desktop, phone and terminal presentations share one registry and running
+programs. The desktop and phone adapt Rune's layout in the browser; the native client comparison
 below it uses real captures. Keep the
 controls accessible by keyboard, expose the manifest at `/playground.json`,
 and offer the hosted shell if WebAssembly cannot start.

@@ -22,25 +22,24 @@ export const Playground = Html.component({
     }).children(h.path.attr("d", d));
     const action = (name: string, label: string, path: string) =>
       h.button.attrs({ type: "button", "data-action": name, title: label, "aria-label": label }).children(icon(path));
-    return h.div.id("live-workspace").class("pg-stage").attrs({ role: "region", "aria-label": "Local PHUX workspace" }).onMount(PlaygroundRuntime({})).children(
-      h.div.class("pg-host").children(
-        h.div.class("pg-menu").children(
-          h.strong.children("phux"),
-          h.button.attrs({ type: "button", "data-action": "next" }).children("Next pane"),
-          h.button.attrs({ type: "button", "data-action": "reset" }).children("Reset pane"),
-          h.a.attr("href", "/embed").children("Shell ↗"),
-          h.span.class("pg-clock"),
-        ),
-      ),
+    const targets = () => programs.map((_, i) =>
+      h.button.key(String(i)).attrs({ type: "button", "data-target": String(i+1) }));
+    return h.div.id("live-workspace").class("pg-stage").attrs({ role: "region", tabindex:"-1", "aria-label": "Local PHUX workspace" }).onMount(PlaygroundRuntime({})).children(
       h.div.class("pg-window").children(
-        h.div.class("pg-title").children(
-          h.span.class("pg-lights").children(
-            action("close", "Close focused pane", "M5 5l10 10M15 5 5 15"),
-            action("detach", "Detach view", "M4 10h12"),
-            action("zoom", "Toggle zoom", "M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"),
-          ),
-          h.strong.children("phux"), h.span.class("pg-session"),
+        h.div.class("pg-sidebar").children(
+          h.strong.children("This browser"),
+          h.div.class("pg-group").children(h.span.children("intake"), action("split","Add pane","M4 10h12M10 4v12")),
+          h.div.class("pg-tabs").children(h.strong.class("pg-current"), targets()),
+          h.button.attrs({ type:"button", "data-action":"below" }).children("+  Pane"),
         ),
+        h.div.class("pg-title").children(
+          h.strong.class("pg-brand").children("phux"), h.span.class("pg-session"),
+          h.button.class("pg-panel").attrs({ type:"button", "aria-label":"Toggle sidebar" }).children(icon("M2 3h16v14H2zM8 3v14")),
+          h.button.class("pg-back").attrs({ type:"button", "aria-label":"Back to desktop" }).children(icon("M12 5l-5 5 5 5")),
+          h.div.class("pg-native-title").children(h.strong.class("pg-current"), h.span.class("pg-detail")),
+          h.button.class("pg-more").attrs({ type:"button", "aria-label":"Pane controls" }).children(icon("M4 10h.5M10 10h.5M16 10h.5")),
+        ),
+        h.div.class("pg-pills").children(targets(), action("split","Add phone pane","M5 10h10M10 5v10")),
         h.div.class("pg-desk").children(
           h.p.class("pg-fallback").children(
             "PHUX runs in this tab with JavaScript and WebAssembly. ",
@@ -59,6 +58,11 @@ export const Playground = Html.component({
               h.span.class("pg-monitor"),
               h.span.class("pg-error").attr("role", "status"),
             ),
+          ),
+          h.div.class("pg-pane-tools").children(
+            action("split", "Split focused pane right", "M2 3h16v14H2zM10 3v14"),
+            action("zoom", "Toggle focused pane zoom", "M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"),
+            action("close", "Close focused pane", "M5 5l10 10M15 5 5 15"),
           ),
           [1,2,3].map(id => h.div.key(`bar-${id}`).class("pg-divider").attrs({
             hidden: "", role: "separator", tabindex: "0", "aria-label": `Resize panes ${id}`,
@@ -89,11 +93,11 @@ export const Playground = Html.component({
         ),
         h.div.class("pg-output").attr("role", "status"),
       ),
-      h.canvas.class("pg-metal").attr("aria-hidden", "true"),
+      h.div.class("pg-metal").attr("aria-hidden", "true"),
       h.div.class("pg-caption").children(
         h.span.class("pg-live").attr("role", "status"),
         h.div.class("pg-views").children(
-          ["Browser", "Desktop", "Terminal"].map(view =>
+          ["Browser", "Desktop", "Phone", "Terminal"].map(view =>
             h.button.key(view).attrs({ type: "button", "data-mode": view.toLowerCase() }).children(view)),
         ),
         h.a.attr("href", "/embed").children("Open shell ↗"),
