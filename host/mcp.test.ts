@@ -165,6 +165,7 @@ describe("MCP JSON-RPC", () => {
       "rune",
       "desktop",
       "skills",
+      "opencode",
     ]);
   });
 
@@ -262,6 +263,11 @@ describe("MCP JSON-RPC", () => {
       arguments: { target: "skills" },
     });
     expect(skills.body.result.content[0].text).toBe("npx skills add no-phux/skills");
+    const opencode = await rpc("tools/call", {
+      name: "get_install_command",
+      arguments: { target: "opencode" },
+    });
+    expect(opencode.body.result.content[0].text).toBe("opencode plugin add @phux/opencode");
     const release = await rpc("tools/call", { name: "latest_release", arguments: {} });
     expect(release.body.result.content[0].text).toContain("v0.37.0");
     expect(release.body.result.content[0].text).toContain("desktop-v0.1.0");

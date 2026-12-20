@@ -16,7 +16,7 @@ With no arguments, `phux mcp` serves MCP on stdin and stdout for the phux server
 
 Each tool mirrors one `phux` command and is marked read-only or destructive the same way the server treats it. Tools that kill, detach, send a destructive signal, or approve something require `confirm: true`.
 
-The line above is how Claude Code registers a stdio server. Plugins for Claude Code, pi, Oh My Pi, OpenCode, and Grok register it for you. The install commands are on [Coding agents](/agents#mcp).
+The line above is how Claude Code registers a stdio server. For OpenCode, [install the plugin and verify a terminal tab](/opencode). OpenCode 2.x uses the plugin's own tools. See [Coding agents](/agents#agent-setup) for the other integrations.
 
 This server can type into your panes. The hosted [docs MCP server](#docs-mcp-server) only searches documentation.
 

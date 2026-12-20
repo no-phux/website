@@ -205,7 +205,7 @@ ${OVERVIEW.paths.map(({ href, title, text }) => `- [${title}](${href}) — ${tex
 ${AGENT_START.prompt}
 \`\`\`
 
-[Coding agents](/agents) · [Driving terminals from scripts](/scripting)
+[Coding agents](/agents) · [OpenCode setup](/opencode) · [Driving terminals from scripts](/scripting)
 
 ${AGENT_START.search.text} [${AGENT_START.search.example}](${AGENT_START.search.example})
 

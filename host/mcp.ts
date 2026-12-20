@@ -51,6 +51,7 @@ const INSTALL_COMMANDS = {
   rune: "curl -fsSL https://phux.sh/install | sh -s -- --rune",
   desktop: "curl -fsSL https://phux.sh/install-desktop | sh",
   skills: "npx skills add no-phux/skills",
+  opencode: "opencode plugin add @phux/opencode",
 } as const;
 
 const TOOLS: ToolDef[] = [
@@ -111,20 +112,20 @@ const TOOLS: ToolDef[] = [
   {
     name: "get_install_command",
     description:
-      "Get the one-line installer for the phux CLI, GPUI desktop, or agent skills.",
+      "Get the one-line installer for the phux CLI, Rune, Desktop, agent skills, or the OpenCode 2.2+ plugin.",
     inputSchema: {
       type: "object",
       properties: {
         target: {
           type: "string",
-          enum: ["cli", "rune", "desktop", "skills"],
+          enum: ["cli", "rune", "desktop", "skills", "opencode"],
           description: "What to install. Defaults to the phux CLI.",
         },
       },
     },
     run: async (params) => {
       const target = params.target;
-      if (target === "rune" || target === "desktop" || target === "skills") {
+      if (target === "rune" || target === "desktop" || target === "skills" || target === "opencode") {
         return INSTALL_COMMANDS[target];
       }
       return INSTALL_COMMANDS.cli;

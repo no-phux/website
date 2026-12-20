@@ -49,6 +49,7 @@ export const DocsAgentStart = Html.component({
           .class("agent-links")
           .children(
             h.a.attr("href", "/agents#agent-setup").children("Agent integrations →"),
+            h.a.attr("href", "/opencode").children("OpenCode setup →"),
             h.a.attr("href", "/agents#mcp").children("MCP →"),
           ),
         h.p

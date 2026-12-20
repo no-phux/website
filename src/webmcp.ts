@@ -43,6 +43,7 @@ const DOC_PATHS: Record<string, string> = {
   config: "/config",
   scripting: "/scripting",
   agents: "/agents",
+  opencode: "/opencode",
   remote: "/remote",
   "remote-access": "/remote",
   clients: "/clients",
@@ -57,6 +58,7 @@ const DOC_PATHS: Record<string, string> = {
 };
 
 function installCommand(facts: SiteFacts, target: unknown): string {
+  if (target === "opencode") return "opencode plugin add @phux/opencode";
   if (target === "desktop") return facts.desktopInstall;
   if (target === "rune") return runeInstall;
   if (target === "skills") return "npx skills add no-phux/skills";
@@ -74,13 +76,13 @@ export function siteTools(facts: SiteFacts): ModelContextTool[] {
   return [
     {
       name: "get_install_command",
-      description: `Get the installer for the ${facts.productName} CLI, the Rune alpha client, Desktop, or agent skills.`,
+      description: `Get the installer for the ${facts.productName} CLI, the Rune alpha client, Desktop, agent skills, or the OpenCode 2.2+ plugin.`,
       inputSchema: {
         type: "object",
         properties: {
           target: {
             type: "string",
-            enum: ["cli", "rune", "desktop", "skills"],
+            enum: ["cli", "rune", "desktop", "skills", "opencode"],
             description: `Which installer to return. Defaults to the ${facts.productName} CLI.`,
           },
         },

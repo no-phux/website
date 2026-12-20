@@ -71,6 +71,7 @@ npx skills add no-phux/skills                    # agent skills
 - [Performance](https://docs.phux.sh/performance): measurements published with the comparison.
 - [Use phux as an agent](https://docs.phux.sh/agent-quickstart): install phux and drive sessions from code.
 - [Run coding agents](https://docs.phux.sh/agents): choose an integration and verify it works.
+- [OpenCode terminal tabs](https://docs.phux.sh/opencode): install, verify, reconnect, update or remove `@phux/opencode`. The command-line plugin and optional zsh startup block are configured separately.
 - [Know when Claude Code or Codex is waiting for you](https://docs.phux.sh/agent-waiting): `phux agent list` prints each pane's agent state; `blocked` means Claude Code, Codex, or another recognized agent is waiting on you.
 - [Run a command in a tmux pane and get its output and exit code](https://docs.phux.sh/pane-command): tmux `send-keys`, `wait-for`, and `capture-pane` read the output and an exit-code marker; `phux run` types the command, waits, and exits with its status.
 - [Split, swap, and move tmux-style panes from a script](https://docs.phux.sh/arrange-panes): tmux `split-window`, `swap-pane`, and `join-pane` paired with `phux spawn --target`, `phux swap-pane`, `phux mv`, and `phux insert-pane`, which arrange panes without attaching.
