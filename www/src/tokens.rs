@@ -20,11 +20,11 @@ pub fn on_accent() -> Color { c(COLOR.dark.accent.on_accent) }
 pub fn needs_you() -> Color { c(COLOR.dark.status.needs_you) }
 pub fn working() -> Color { c(COLOR.dark.status.working) }
 pub fn done() -> Color { c(COLOR.dark.status.done) }
-pub fn failed() -> Color { c(COLOR.dark.status.failed) }
 
 pub const LINE_H: f32 = 18.0;
 pub const BRAND: TextStyle = TextStyle::new(15.0, 650.0).lh(20.0).tracking(-0.2);
 pub const DISPLAY: TextStyle = TextStyle::new(28.0, 600.0).lh(34.0).tracking(-0.6);
+pub const HEADING: TextStyle = TextStyle::new(18.0, 600.0).lh(24.0).tracking(-0.3);
 pub const BODY: TextStyle = TextStyle::new(14.0, 400.0).lh(20.0);
 pub const LABEL: TextStyle = TextStyle::new(12.5, 550.0).lh(16.0);
 pub const CAPTION: TextStyle = TextStyle::new(12.0, 400.0).lh(16.0);
@@ -39,8 +39,6 @@ pub enum Ink {
     Accent,
     Good,
     Warn,
-    Bad,
-    Work,
 }
 
 impl Ink {
@@ -51,8 +49,6 @@ impl Ink {
             Ink::Accent => accent(),
             Ink::Good => done(),
             Ink::Warn => needs_you(),
-            Ink::Bad => failed(),
-            Ink::Work => working(),
         }
     }
 }

@@ -1,6 +1,7 @@
 //! The phux live stage, drawn by Rune: a phux window whose panes sit in the real phux layout
-//! tree (`phux-client-core`). Split, close and resize them, then detach: the window goes, the
-//! work keeps running, and reattaching shows everything that happened while it was gone.
+//! tree (`phux-client-core`). It opens on one terminal and is composed from there: a second
+//! arrives, then the dock asks for an agent, a web page and a live chart, each a different kind
+//! of pane on the same canvas. Detach and the window goes while the work keeps running.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -8,12 +9,16 @@ use std::time::Duration;
 use phux_client_core::layout::{LayoutNode, LayoutState, Rect, SplitDir, kill_pane, set_ratio_at, split_at};
 use phux_client_core::multi_pane::{compute_layout_in, split_content_span_at};
 use phux_protocol::ResourceId;
-use rune::{AppSpec, Cx, Drag, El, Phase, Spring, Tx, col, el, row, text};
+use rune::{AppSpec, Cx, Drag, El, LoopSpec, Phase, Spring, Transition, Tx, col, el, row, text};
 
+mod kind;
+mod panes;
 mod script;
 mod tokens;
 
-use script::Program;
+use kind::Kind;
+use panes::{agent, chart, page, terminal};
+use script::{Program, tone};
 use tokens::*;
 
 /// Points per layout cell: the tree lays out in terminal cells, and its one-cell dividers
@@ -23,9 +28,14 @@ const MAX_PANES: usize = 6;
 const LAYOUT: Spring = Spring::new(0.38, 0.16);
 const QUICK: Spring = Spring::new(0.22, 0.0);
 
+/// Seconds the stage shows its first terminal alone before the second arrives.
+const INTRO: f64 = 1.8;
+/// Seconds of output the live chart draws, one bar each.
+const BARS: usize = 28;
+
 struct Pane {
-    program: Program,
-    /// When its process started, on the stage clock.
+    kind: Kind,
+    /// When it started, on the stage clock.
     born: f64,
 }
 
@@ -42,6 +52,8 @@ pub struct State {
     missed: Option<usize>,
     /// The divider being dragged: its index and where it was, in cells, at the press.
     drag: Option<(usize, f32)>,
+    /// Whether the stage is still to bring in the second terminal on its own.
+    intro: bool,
 }
 
 impl State {
@@ -55,15 +67,78 @@ impl State {
             detached: None,
             missed: None,
             drag: None,
+            intro: true,
         };
-        s.panes.insert(1, Pane { program: Program::Agent, born: -6.0 });
-        s.split(1, false, -11.0);
-        s.split(2, true, -3.0);
-        s.focus = 1;
+        s.panes.insert(1, Pane { kind: Kind::Term(Program::Shell), born: -3.0 });
         s
     }
 
+    /// Advance the clock; the second terminal arrives by itself unless the visitor got there first.
+    fn step(&mut self, t: f64) -> bool {
+        self.now = t;
+        if !self.intro || t < INTRO {
+            return false;
+        }
+        self.intro = false;
+        if self.panes.len() == 1 {
+            self.place(1, false, Kind::Term(Program::Tests), t);
+        }
+        true
+    }
+
+    fn has(&self, kind: Kind) -> bool {
+        self.panes.values().any(|p| p.kind == kind)
+    }
+
+    /// The kind of pane the dock asks for next: the first the canvas has none of.
+    fn suggest(&self) -> Option<Kind> {
+        if self.intro || self.panes.len() >= MAX_PANES {
+            return None;
+        }
+        Kind::BEYOND_TERMINALS.into_iter().find(|k| !self.has(*k))
+    }
+
+    fn nudge(&self) -> &'static str {
+        if self.detached.is_some() {
+            return "The window is closed. The work is not.";
+        }
+        if self.intro {
+            return "A phux window starts as one terminal.";
+        }
+        match self.suggest() {
+            Some(Kind::Agent) => "Two terminals, one canvas. Now put an agent beside them.",
+            Some(Kind::Page) => "Agents are panes too. Add a web page next.",
+            Some(Kind::Chart) => "One more: a live chart of all this output, drawn by Rune.",
+            _ if self.panes.len() >= MAX_PANES => "The canvas is full. Close a pane to add another.",
+            _ => "That is a canvas. Drag a divider, then close the window.",
+        }
+    }
+
+    /// Add a pane of `kind` where the canvas has the most room, the way it would best fit.
+    fn add(&mut self, kind: Kind, bounds: Rect) {
+        if self.detached.is_some() {
+            return;
+        }
+        let state = LayoutState { tree: Some(self.tree.clone()), focus: None };
+        let layout = compute_layout_in(&state, bounds, (bounds.w, bounds.h));
+        let roomiest = self.tree.leaves().into_iter()
+            .filter_map(|leaf| Some((leaf.local_id()?, *layout.rects.get(&leaf)?)))
+            .max_by_key(|(_, r)| u32::from(r.w) * u32::from(r.h));
+        let Some((target, r)) = roomiest else { return };
+        let kind = match kind {
+            Kind::Term(_) => Kind::Term(Program::nth(self.next as usize)),
+            other => other,
+        };
+        let now = self.now;
+        self.place(target, f32::from(r.w) < f32::from(r.h) * 1.5, kind, now);
+    }
+
     fn split(&mut self, target: u32, stacked: bool, born: f64) {
+        self.place(target, stacked, Kind::Term(Program::nth(self.next as usize)), born);
+    }
+
+    fn place(&mut self, target: u32, stacked: bool, kind: Kind, born: f64) {
+        self.intro = false;
         if self.panes.len() >= MAX_PANES {
             return;
         }
@@ -71,7 +146,7 @@ impl State {
         let dir = if stacked { SplitDir::Vertical } else { SplitDir::Horizontal };
         let Ok(tree) = split_at(&self.tree, &ResourceId::local(target), &ResourceId::local(id), dir, 0.5) else { return };
         self.tree = tree;
-        self.panes.insert(id, Pane { program: Program::nth(id as usize), born });
+        self.panes.insert(id, Pane { kind, born });
         self.next += 1;
         self.focus = id;
     }
@@ -85,15 +160,19 @@ impl State {
         }
     }
 
+    /// Lines every terminal has printed by `t`.
+    fn lines_at(&self, t: f64) -> usize {
+        self.panes.values().map(|p| p.kind.produced(t - p.born)).sum()
+    }
+
     fn lines(&self) -> usize {
-        self.panes.values().map(|p| p.program.produced(self.now - p.born)).sum()
+        self.lines_at(self.now)
     }
 
     fn toggle(&mut self) {
         match self.detached.take() {
             Some(at) => {
-                let then: usize = self.panes.values().map(|p| p.program.produced(at - p.born)).sum();
-                self.missed = Some(self.lines().saturating_sub(then));
+                self.missed = Some(self.lines().saturating_sub(self.lines_at(at)));
             }
             None => {
                 self.detached = Some(self.now);
@@ -106,10 +185,13 @@ impl State {
 fn poll(s: &mut State, t: f64, tx: &mut Tx) -> bool {
     // Output arrives in ticks, so the page draws ten times a second at most while nothing moves.
     let tick = |t: f64| (t * 10.0) as i64;
-    let changed = tick(t) != tick(s.now);
-    s.now = t;
+    let ticked = tick(t) != tick(s.now);
+    let arrived = s.step(t);
+    if arrived {
+        tx.animated();
+    }
     tx.wake_after(Duration::from_millis(100));
-    changed
+    ticked || arrived
 }
 
 fn icon_button(key: String, label: &str, glyph: El) -> El {
@@ -128,11 +210,11 @@ fn pane(s: &State, id: u32, r: Rect) -> El {
     let focused = s.focus == id;
     let age = s.now - p.born;
     let (x, y, w, h) = (f32::from(r.x) * CELL, f32::from(r.y) * CELL, f32::from(r.w) * CELL, f32::from(r.h) * CELL);
-    let tone = p.program.tone(age);
+    let state = p.kind.state(age);
     let head = row().key("head").w_full().h(30.0).px(10.0).gap(8.0).center_y()
-        .child(el().key("dot").size(7.0, 7.0).radius(3.5).fill(tone).a11y_hidden())
-        .child(text(p.program.title()).key("title").font(LABEL).color(if focused { fg() } else { dim() }).truncate())
-        .child(text(p.program.state(age)).key("state").font(CAPTION).color(faint()).truncate())
+        .child(el().key("dot").size(7.0, 7.0).radius(3.5).fill(tone(state)).a11y_hidden())
+        .child(text(p.kind.title()).key("title").font(LABEL).color(if focused { fg() } else { dim() }).truncate())
+        .child(text(format!("{} · {state}", p.kind.noun())).key("state").font(CAPTION).color(faint()).truncate().shrink())
         .child(el().key("space").grow(1.0))
         .child(icon_button(format!("right-{id}"), "Split right", split_glyph(false, dim()))
             .on_press(move |s: &mut State| { let now = s.now; s.split(id, false, now) }))
@@ -140,15 +222,19 @@ fn pane(s: &State, id: u32, r: Rect) -> El {
             .on_press(move |s: &mut State| { let now = s.now; s.split(id, true, now) }))
         .child(icon_button(format!("close-{id}"), "Close pane", text("×").font(TITLE_GLYPH).color(dim()).a11y_hidden())
             .on_press(move |s: &mut State| s.close(id)));
-    let rows = ((h - 30.0 - 16.0) / LINE_H).floor().max(0.0) as usize;
-    let mut body = col().key("body").w_full().grow(1.0).min_h(0.0).px(12.0).pb(8.0).justify_end().clip_rounded(0.0);
-    for (n, line) in p.program.tail(age, rows) {
-        body = body.child(text(line.text).key(format!("l{n}")).font(MONO).color(line.ink.color()).h(LINE_H).truncate());
-    }
-    col().key(format!("pane-{id}")).role("group").label(p.program.title())
+    let inner = [w - 24.0, h - 30.0 - 16.0];
+    let body = col().key("body").w_full().grow(1.0).min_h(0.0).px(12.0).pb(8.0).clip_rounded(0.0);
+    let body = match p.kind {
+        Kind::Term(program) => terminal(body, program, age, inner[1]),
+        Kind::Agent => agent(body, age),
+        Kind::Page => page(body),
+        Kind::Chart => chart(body, s, inner),
+    };
+    col().key(format!("pane-{id}")).role("group").label(format!("{}, {}", p.kind.title(), p.kind.noun()))
         .absolute(x, y).size(w, h).radius(10.0).fill(raised())
         .border(1.0, if focused { accent().alpha(0.55) } else { border() })
         .motion(LAYOUT)
+        .transition(Transition::scale(0.94).combined(Transition::opacity()))
         .on_press(move |s: &mut State| s.focus = id)
         .child(head)
         .child(body)
@@ -185,8 +271,7 @@ fn divider(i: usize, r: [f32; 4], vertical: bool, bounds: Rect) -> El {
         })
 }
 
-fn stage(s: &State, size: [f32; 2]) -> El {
-    let bounds = Rect { x: 0, y: 0, w: (size[0] / CELL).max(8.0) as u16, h: (size[1] / CELL).max(8.0) as u16 };
+fn stage(s: &State, bounds: Rect) -> El {
     let state = LayoutState { tree: Some(s.tree.clone()), focus: None };
     let layout = compute_layout_in(&state, bounds, (bounds.w, bounds.h));
     let away = s.detached.is_some();
@@ -204,11 +289,10 @@ fn stage(s: &State, size: [f32; 2]) -> El {
     }
     let mut stage = el().key("stage").w_full().grow(1.0).min_h(0.0).child(panes);
     if let Some(at) = s.detached {
-        let since: usize = s.panes.values().map(|p| p.program.produced(at - p.born)).sum();
-        let missed = s.lines().saturating_sub(since);
+        let missed = s.lines().saturating_sub(s.lines_at(at));
         stage = stage.child(col().key("away").w_full().h_full().absolute(0.0, 0.0).center().gap(10.0)
             .child(text("Window closed.").key("away-h").font(DISPLAY).color(fg()))
-            .child(text(format!("{} processes still running on mini", s.panes.len())).key("away-p").font(BODY).color(dim()))
+            .child(text(format!("{} still running on mini", count(s.panes.len(), "pane"))).key("away-p").font(BODY).color(dim()))
             .child(text(format!("{missed} lines of output since you left")).key("away-n").font(MONO).color(accent()))
             .child(running(s, at).mt(8.0))
             .child(button("reattach", "Reattach", true).mt(14.0).on_press(|s: &mut State| s.toggle())));
@@ -221,15 +305,41 @@ fn running(s: &State, at: f64) -> El {
     let mut list = col().key("running").role("list").w(300.0).radius(10.0).fill(raised()).border(1.0, border()).py(4.0);
     for (id, p) in &s.panes {
         let age = s.now - p.born;
-        let since = p.program.produced(age).saturating_sub(p.program.produced(at - p.born));
+        let since = p.kind.produced(age).saturating_sub(p.kind.produced(at - p.born));
+        let gained = if matches!(p.kind, Kind::Term(_)) { format!("+{since}") } else { String::new() };
         list = list.child(row().key(format!("run-{id}")).role("listitem").h(28.0).px(12.0).gap(8.0).center_y()
-            .child(el().size(7.0, 7.0).radius(3.5).fill(p.program.tone(age)).a11y_hidden())
-            .child(text(p.program.title()).font(LABEL).color(fg()))
-            .child(text(p.program.state(age)).font(CAPTION).color(faint()))
+            .child(el().size(7.0, 7.0).radius(3.5).fill(tone(p.kind.state(age))).a11y_hidden())
+            .child(text(p.kind.title()).font(LABEL).color(fg()))
+            .child(text(p.kind.state(age)).font(CAPTION).color(faint()))
             .child(el().grow(1.0))
-            .child(text(format!("+{since}")).font(MONO).color(dim())));
+            .child(text(gained).font(MONO).color(dim())));
     }
     list
+}
+
+fn count(n: usize, noun: &str) -> String {
+    if n == 1 { format!("1 {noun}") } else { format!("{n} {noun}s") }
+}
+
+/// The strip under the canvas that says what to add next and offers each kind of pane.
+fn dock(s: &State, bounds: Rect) -> El {
+    let dock = row().key("dock").w_full().h(46.0).px(6.0).gap(12.0).center_y()
+        .child(text(s.nudge()).key("nudge").font(BODY).color(fg()).truncate().shrink())
+        .child(el().key("space").grow(1.0));
+    if s.detached.is_some() {
+        return dock;
+    }
+    let next = s.suggest();
+    let full = s.panes.len() >= MAX_PANES;
+    let mut chips = row().key("chips").gap(8.0).center_y();
+    for kind in [Kind::Term(Program::Shell), Kind::Agent, Kind::Page, Kind::Chart] {
+        let label = format!("Add {}", kind.noun());
+        let chip = button(&format!("add-{}", kind.noun()), &label, next == Some(kind))
+            .opacity(if full { 0.4 } else { 1.0 })
+            .on_press(move |s: &mut State| s.add(kind, bounds));
+        chips = chips.child(if next == Some(kind) { chip.looping(LoopSpec::opacity(1.6, 0.0, 0.62, 1.0)) } else { chip });
+    }
+    dock.child(chips)
 }
 
 fn button(key: &str, label: &str, primary: bool) -> El {
@@ -241,6 +351,8 @@ fn button(key: &str, label: &str, primary: bool) -> El {
 
 fn view(s: &State, cx: &mut Cx<State>) -> El {
     let away = s.detached.is_some();
+    // Once every kind is on the canvas, closing the window is the next thing to try.
+    let composed = !s.intro && Kind::BEYOND_TERMINALS.into_iter().all(|k| s.has(k));
     let note = match (away, s.missed) {
         (true, _) => "detached · the server keeps every process".to_owned(),
         (false, Some(n)) => format!("reattached · caught up on {n} lines"),
@@ -253,11 +365,13 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
             .child(text("work @ mini").font(CAPTION).color(dim())))
         .child(text(note).key("note").font(CAPTION).color(faint()).truncate().shrink())
         .child(el().key("space").grow(1.0))
-        .child(button("detach", if away { "Reattach" } else { "Close the window" }, away).on_press(|s: &mut State| s.toggle()));
-    let size = cx.layout_size("stage").unwrap_or([1160.0, 666.0]);
-    col().key("window").w_full().h_full().fill(ground()).px(10.0).pb(10.0)
+        .child(button("detach", if away { "Reattach" } else { "Close the window" }, away || composed).on_press(|s: &mut State| s.toggle()));
+    let size = cx.layout_size("stage").unwrap_or([1160.0, 620.0]);
+    let bounds = Rect { x: 0, y: 0, w: (size[0] / CELL).max(8.0) as u16, h: (size[1] / CELL).max(8.0) as u16 };
+    col().key("window").w_full().h_full().fill(ground()).px(10.0).pb(4.0)
         .child(bar)
-        .child(stage(s, size))
+        .child(stage(s, bounds))
+        .child(dock(s, bounds))
 }
 
 pub fn spec() -> AppSpec<State> {

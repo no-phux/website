@@ -8,7 +8,6 @@ use crate::tokens::{Ink, done, needs_you, working};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Program {
-    Agent,
     Tests,
     Server,
     Shell,
@@ -27,23 +26,6 @@ const fn l(text: &'static str, ink: Ink) -> (f32, Line) {
 const fn after(secs: f32, text: &'static str, ink: Ink) -> (f32, Line) {
     (secs, Line { text, ink })
 }
-
-const AGENT: &[(f32, Line)] = &[
-    after(0.6, "$ claude \"make the reconnect path survive a server restart\"", Ink::Accent),
-    after(1.4, "● Reading crates/phux-client-runtime/src/reconnect.rs", Ink::Text),
-    after(0.9, "● Reading crates/phux-server/src/session/restore.rs", Ink::Text),
-    after(1.6, "  The client drops its replay cursor when the socket closes.", Ink::Dim),
-    after(1.1, "● Edit reconnect.rs  +41 −12", Ink::Work),
-    after(0.5, "  + keep the cursor across a dial, resume from last ack", Ink::Good),
-    after(0.5, "  − clear state on every disconnect", Ink::Bad),
-    after(1.3, "● Run cargo nextest run -p phux-client-runtime reconnect", Ink::Work),
-    after(2.2, "  12 passed, 0 failed  (3.81s)", Ink::Good),
-    after(1.0, "● Edit restore.rs  +18 −3", Ink::Work),
-    after(1.6, "● Run cargo nextest run -p phux-server restore", Ink::Work),
-    after(2.4, "  27 passed, 0 failed  (6.02s)", Ink::Good),
-    after(0.9, "  Done. The replay cursor now survives a restart.", Ink::Text),
-    after(2.6, "", Ink::Dim),
-];
 
 const TESTS: &[(f32, Line)] = &[
     after(0.5, "$ cargo nextest run --workspace", Ink::Accent),
@@ -93,12 +75,11 @@ const SHELL: &[(f32, Line)] = &[
 
 impl Program {
     pub fn nth(n: usize) -> Program {
-        [Program::Agent, Program::Tests, Program::Server, Program::Shell][(n + 3) % 4]
+        [Program::Shell, Program::Tests, Program::Server][n % 3]
     }
 
     pub fn title(self) -> &'static str {
         match self {
-            Program::Agent => "claude",
             Program::Tests => "cargo nextest",
             Program::Server => "phux server",
             Program::Shell => "zsh",
@@ -107,7 +88,6 @@ impl Program {
 
     fn lines(self) -> &'static [(f32, Line)] {
         match self {
-            Program::Agent => AGENT,
             Program::Tests => TESTS,
             Program::Server => SERVER,
             Program::Shell => SHELL,
@@ -158,12 +138,43 @@ impl Program {
             (_, false) => "done",
         }
     }
+}
 
-    pub fn tone(self, age: f64) -> Color {
-        match self.state(age) {
-            "working" => working(),
-            "done" | "serving" => done(),
-            _ => needs_you(),
-        }
+/// The colour of a status word.
+pub fn tone(state: &str) -> Color {
+    match state {
+        "working" => working(),
+        "done" | "serving" | "loaded" | "live" => done(),
+        _ => needs_you(),
     }
+}
+
+/// What an agent pane's agent is doing: a task and the steps it works through, on a loop.
+pub const TASK: &str = "Make the reconnect path survive a server restart";
+pub const STEPS: &[(f32, &str)] = &[
+    (2.2, "Read reconnect.rs and restore.rs"),
+    (2.8, "Keep the replay cursor across a dial"),
+    (3.4, "Run the client reconnect tests"),
+    (2.6, "Restore sessions from the last ack"),
+    (3.8, "Run the server restore tests"),
+    (1.6, "Write up what changed"),
+];
+/// How long a finished run rests before the agent takes the task again.
+const REST: f64 = 4.0;
+
+/// Steps an agent has finished in this run, and in every run so far, after `age` seconds.
+pub fn steps_done(age: f64) -> (usize, usize) {
+    let period = STEPS.iter().map(|(d, _)| f64::from(*d)).sum::<f64>() + REST;
+    let age = age.max(0.0);
+    let loops = (age / period).floor();
+    let mut rest = age - loops * period;
+    let mut n = 0;
+    for (secs, _) in STEPS {
+        rest -= f64::from(*secs);
+        if rest < 0.0 {
+            break;
+        }
+        n += 1;
+    }
+    (n, loops as usize * STEPS.len() + n)
 }

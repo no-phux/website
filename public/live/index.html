@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b131b">
 <title>phux, live in your browser</title>
-<meta name="description" content="A phux window drawn by Rune, the framework behind the phux desktop app. Split panes, close the window, and reattach to work that kept running.">
+<meta name="description" content="A phux window drawn by Rune, the framework behind the phux desktop app. Compose a canvas of terminals, an agent, a web page and a live chart, then close the window and reattach to work that kept running.">
 <link rel="canonical" href="https://phux.sh/live/">
 <link rel="icon" href="/favicon.ico">
 <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,9 +33,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:no
 const status = document.querySelector('#status'), note = document.querySelector('#note'), fill = document.querySelector('#fill');
 try {
   // Fetch the wasm ourselves so the bar shows real progress, then hand Rune the bytes.
-  const response = await fetch('./app_bg.wasm?v=362e0d507cc8cf70');
+  const response = await fetch('./app_bg.wasm?v=e56428ce73ff6609');
   if (!response.ok) throw new Error(`The client did not load (${response.status}).`);
-  const total = Number(response.headers.get('x-wasm-bytes')) || 11966653;
+  const total = Number(response.headers.get('x-wasm-bytes')) || 11980670;
   const reader = response.body.getReader(), chunks = [];
   let got = 0;
   for (;;) {
@@ -49,7 +49,7 @@ try {
   let at = 0;
   for (const chunk of chunks) { bytes.set(chunk, at); at += chunk.length; }
   note.textContent = 'Starting';
-  const { default: init } = await import('./app.js?v=8aced2da8f6d1cde');
+  const { default: init } = await import('./app.js?v=ee32864d1b571e9a');
   await init({ module_or_path: await WebAssembly.compile(bytes) });
   status.remove();
 } catch (error) {
