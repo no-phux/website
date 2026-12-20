@@ -1,0 +1,35 @@
+[package]
+name = "phux-www"
+version = "0.1.0"
+description = "phux.sh, drawn by Rune: one app that is the page, its static HTML and its live demo."
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+# Rune's graph stays out of every other lock in this repo.
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "phux-www"
+path = "src/main.rs"
+
+[dependencies]
+# Rune has no releases; apps pin a `dev` revision (dev is fast-forward only).
+rune = { git = "https://github.com/anomalyco/rune", rev = "2ce0f68c6c52c4e37d70489b030d0d0f74b4067d", default-features = false, features = ["a11y-tree", "layer-effects", "text-full", "uber-shaders", "woff2"] }
+# The real phux layout tree and its edits, and the tokens every phux client shares.
+phux-client-core = { git = "https://github.com/no-phux/phux", rev = "cb24f0635629198c3e70b0431bd41da42bec1127" }
+phux-protocol = { git = "https://github.com/no-phux/phux", rev = "cb24f0635629198c3e70b0431bd41da42bec1127" }
+phux-design = { git = "https://github.com/no-phux/phux", rev = "cb24f0635629198c3e70b0431bd41da42bec1127" }
+
+# Native builds write the static page (`--html`) and render headless; the wasm stays lean.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "2ce0f68c6c52c4e37d70489b030d0d0f74b4067d", default-features = false, features = ["tooling", "metal-backend", "png"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+
+[profile.release]
+strip = true

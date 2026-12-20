@@ -108,6 +108,21 @@ html[data-home] { scrollbar-gutter: auto; }
   min-inline-size: 0;
   padding-block-end: var(--phux-space-s1);
 }
+.home .hero-live {
+  margin: var(--phux-space-s3) 0 0;
+  color: var(--home-faint);
+  font-size: var(--phux-type-caption-size);
+  line-height: 1.5;
+}
+.home .hero-live a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--phux-space-s8);
+  margin-inline-end: var(--phux-space-s1);
+  color: var(--home-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .home .hero-description {
   margin: 0;
   max-inline-size: 32ch;

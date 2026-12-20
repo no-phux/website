@@ -15,3 +15,5 @@ src/data/vocabulary.json linguist-generated=true
 
 # Vendored third-party sources, copied verbatim from their registries.
 src/vendor/** linguist-vendored=true
+# Built by scripts/build-live.sh from www/; never edited by hand.
+public/live/** linguist-generated=true

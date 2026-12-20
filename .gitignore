@@ -67,3 +67,4 @@ worker/.dev.vars
 
 # Beads / Dolt files (added by bd init)
 *.gate.lock*
+.live-check/

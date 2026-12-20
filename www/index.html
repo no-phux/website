@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b131b">
+<title>phux, live in your browser</title>
+<meta name="description" content="A phux window drawn by Rune, the framework behind the phux desktop app. Split panes, close the window, and reattach to work that kept running.">
+<link rel="canonical" href="https://phux.sh/live/">
+<link rel="icon" href="/favicon.ico">
+<link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;src:url(/fonts/InterVariable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pinch-zoom;background:#0b131b;color:#ece9e2;font:400 15px/1.5 Inter,system-ui,sans-serif}
+#status{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px}
+#status strong{font-size:22px;font-weight:600;letter-spacing:-.01em}
+#status span{color:#aeb5bd}
+#status a{color:#5acfd0}
+#bar{width:220px;height:3px;border-radius:2px;background:#ece9e224;overflow:hidden;margin-top:8px}
+#fill{display:block;width:0;height:100%;background:#5acfd0;transition:width .15s linear}
+:focus-visible{outline:2px solid #5acfd0;outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="status" aria-live="polite">
+  <strong>phux, live</strong>
+  <span id="note">Loading the Rune client, about 3.4 MB</span>
+  <div id="bar" aria-hidden="true"><span id="fill"></span></div>
+  <a href="/">Back to phux.sh</a>
+</main>
+<script type="module">
+const status = document.querySelector('#status'), note = document.querySelector('#note'), fill = document.querySelector('#fill');
+try {
+  // Fetch the wasm ourselves so the bar shows real progress, then hand Rune the bytes.
+  const response = await fetch('./app_bg.wasm?v=__WASM__');
+  if (!response.ok) throw new Error(`The client did not load (${response.status}).`);
+  const total = Number(response.headers.get('x-wasm-bytes')) || __BYTES__;
+  const reader = response.body.getReader(), chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    fill.style.width = `${Math.min(100, got / total * 100)}%`;
+  }
+  const bytes = new Uint8Array(got);
+  let at = 0;
+  for (const chunk of chunks) { bytes.set(chunk, at); at += chunk.length; }
+  note.textContent = 'Starting';
+  const { default: init } = await import('./app.js?v=__JS__');
+  await init({ module_or_path: await WebAssembly.compile(bytes) });
+  status.remove();
+} catch (error) {
+  note.textContent = String(error.message ?? error);
+  console.error(error);
+}
+</script>
+<noscript><p style="padding:24px">This demo needs JavaScript. <a href="/">Back to phux.sh</a></p></noscript>
+</body>
+</html>

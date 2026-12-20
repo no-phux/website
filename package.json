@@ -15,6 +15,8 @@
     "verify:demo": "bun run scripts/verify-demo.ts",
     "verify:motion": "bun run scripts/verify-motion.ts",
     "verify:home": "bun run scripts/verify-home.ts",
+    "verify:live": "bun run scripts/verify-live.ts",
+    "build:live": "bash scripts/build-live.sh",
     "verify:live-layout": "bun run scripts/verify-live-layout.ts",
     "verify:pair": "bun run scripts/verify-pair.ts",
     "verify:docs": "bun run scripts/verify-docs.ts",
