@@ -52,7 +52,8 @@ const blobImages: { file: string; src: string }[] = [];
 /**
  * Text that runs straight into an inline element ("request<code>…", "on<a …>")
  * lost the space Astro trims at a source line break: write `{" "}`. A `..`
- * range between two code spans (`color0</code>..<code>color15`) is meant.
+ * range between two code spans (`color0</code>..<code>color15`) is meant, and
+ * so is a comma in an argument list (`(<code>x</code>,<code>y</code>)`).
  */
 function gluedInline(html: string): string[] {
   const text = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, "");
@@ -60,6 +61,7 @@ function gluedInline(html: string): string[] {
   for (const match of text.matchAll(/[a-z,.;:]<(?:a|button|code|strong|em|kbd)[ >]/g)) {
     const at = match.index;
     if (text.slice(at - 1, at + 1) === "..") continue;
+    if (text.slice(at - 7, at + 1) === "</code>,") continue;
     found.push(text.slice(Math.max(0, at - 30), at + 30));
   }
   return found;
