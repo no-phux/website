@@ -170,7 +170,7 @@ export function isMarketingOnlyPath(pathname: string): boolean {
   return isVgpuConceptPath(path) || isEmbedPath(path) ||
     path === "/playground.json" ||
     path === "/try" || path.startsWith("/try/") ||
-    /^\/install(?:$|[./-])/.test(path) ||
+    /^\/install(?:-desktop)?(?:$|[./])/.test(path) ||
     path === "/demos" || path.startsWith("/demos/");
 }
 

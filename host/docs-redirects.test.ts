@@ -38,6 +38,12 @@ describe("published documentation boundaries", () => {
   });
 });
 
+test("a docs page whose name starts with install is not an installer", () => {
+  expect(isMarketingOnlyPath("/install-options")).toBe(false);
+  expect(isMarketingOnlyPath("/install-options.md")).toBe(false);
+  expect(routeRequest(DOCS_HOST, urlOn(DOCS_HOST, "/install-options"))).toEqual({ kind: "asset" });
+});
+
 describe("sitemap exclusions", () => {
   test("keeps the noindex pairing page out of the sitemap", () => {
     for (const path of ["/connect", "/connect/", "/connect.html", "/connect/index.html", "/connect.md"]) {
