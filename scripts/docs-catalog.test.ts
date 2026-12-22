@@ -177,7 +177,7 @@ describe("flat page frontmatter", () => {
 
   test("an unknown group fails", async () => {
     await guide("future-guide.md", { group: "misc", order: 1 });
-    await expect(discover(state.docs)).rejects.toThrow('docs/future-guide.md: unknown group "misc"; use one of start, customize, automate, connect, build, help, internals');
+    await expect(discover(state.docs)).rejects.toThrow('docs/future-guide.md: unknown group "misc"; use one of start, agents, everyday, more, customize, automate, connect, build, help, internals');
   });
 
   test("the reference group belongs to the generated section", async () => {

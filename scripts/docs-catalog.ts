@@ -5,6 +5,9 @@ import { basename, dirname, join, relative } from "node:path";
 /** Nav groups, in sidebar render order. */
 export const GROUPS = {
   start: "Get started",
+  agents: "Your agent",
+  everyday: "Everyday",
+  more: "Good to know",
   customize: "Customize",
   automate: "Automate",
   connect: "Machines and clients",
