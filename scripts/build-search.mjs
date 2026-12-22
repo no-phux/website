@@ -50,6 +50,11 @@ function parseFrontmatter(raw) {
   return { body, meta };
 }
 
+/** A caption under a picture starts with an escaped line break; readers of the index should not see it. */
+function withoutLineBreaks(data) {
+  return { ...data, contents: data.contents.map((item) => ({ ...item, content: item.content.replace(/&#xA;/g, " ").trim() })) };
+}
+
 /** The page's place in the tree, as the search dialog shows it: root, separator, folders. */
 function breadcrumbs(tree, url) {
   const path = findPath(tree.children, (node) => node.type === "page" && node.url === url);
@@ -71,7 +76,7 @@ export async function buildSearchIndex(distDir) {
     if (abs.endsWith(".md")) {
       const raw = await readFile(abs, "utf8");
       const { body, meta } = parseFrontmatter(raw);
-      const structuredData = structure(body);
+      const structuredData = withoutLineBreaks(structure(body));
       pages.push({
         path: rel,
         data: {

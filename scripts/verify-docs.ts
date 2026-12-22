@@ -135,6 +135,7 @@ async function verifySearchApi(pages: { url: string }[]) {
   assert.ok(sections.length > pages.length, "every section, not every page");
   const html = new Map<string, string>();
   for (const section of sections) {
+    assert.ok(!section.text.includes("&#xA;"), `${section.url}: no escaped line breaks in the text`);
     assert.deepEqual(Object.keys(section).sort(), ["heading", "markdown", "page", "text", "url"]);
     const url = new URL(section.url);
     assert.equal(url.host, DOCS_HOST, `${section.url}: canonical docs URL`);
