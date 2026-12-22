@@ -32,13 +32,14 @@ describe("website task guides", () => {
       expect((DOCS_PREFIXES as readonly string[]).includes(`/${page.slug}`)).toBe(true);
     }
     expect(rootNavigation([], new Set())).toEqual([
-      "---Get started---", "overview",
-      "---Automate---", "pane-command", "arrange-panes", "agent-waiting", "terminal-mcp",
-      "---Machines and clients---", "tailscale",
+      "---Start---", "overview",
+      "---Everyday---", "agent-waiting",
+      "---Scripts and automation---", "pane-command", "arrange-panes", "terminal-mcp",
+      "---Machines and access---", "tailscale",
     ]);
     expect(SITE_PAGE_CATALOG.map(({ slug }) => slug)).not.toContain("mcp");
     const bySlug = new Map(pages.map((page) => [page.slug, page]));
-    expect(bySlug.get("agent-waiting")?.title).toBe("Know when Claude Code or Codex is waiting for you");
+    expect(bySlug.get("agent-waiting")?.title).toBe("Who’s waiting for you");
     expect(bySlug.get("agent-waiting")?.body).toContain("## Many agents at once");
     expect(bySlug.get("agent-waiting")?.body).toContain("phux agent list --json");
     expect(bySlug.get("agent-waiting")?.body).toContain("phux wait --until");
@@ -57,7 +58,7 @@ describe("website task guides", () => {
     expect(pane).toContain("phux send-keys");
     expect(bySlug.get("pane-command")?.body).toContain("phux snapshot");
     expect(bySlug.get("pane-command")?.body).toContain("phux kill --server");
-    expect(bySlug.get("terminal-mcp")?.body.startsWith("phux is a terminal multiplexer with a built-in MCP server (`phux mcp`).\n")).toBe(true);
+    expect(bySlug.get("terminal-mcp")?.summary.startsWith("phux is a terminal multiplexer with a built-in MCP server (phux mcp).")).toBe(true);
     expect(bySlug.get("terminal-mcp")?.body).toContain("`phux_snapshot`");
     expect(bySlug.get("terminal-mcp")?.body).toContain("`phux_agent_wait`");
     expect(bySlug.get("terminal-mcp")?.body).not.toContain("`phux_operation_status`");

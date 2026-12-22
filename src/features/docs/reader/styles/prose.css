@@ -107,9 +107,32 @@
   border-top: 1px solid var(--color-rule);
 }
 [data-design="reader"] .reader-prose img {
+  display: block;
   max-width: 100%;
+  max-height: 34rem;
+  width: auto;
   height: auto;
+  margin-inline: auto;
   border-radius: var(--radius-lg);
+}
+/* A picture that opens the page keeps its distance from the lead. */
+[data-design="reader"] .reader-prose > p:first-child:has(> img) {
+  margin-top: 1.5rem;
+}
+/* `![…](…)` with an *italic line* under it is a picture and its caption. */
+[data-design="reader"] .reader-prose p:has(> img) {
+  margin-top: 2rem;
+}
+[data-design="reader"] .reader-prose p:has(> img) > em,
+.overview-picture figcaption {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--color-muted);
+  font-size: var(--phux-type-label-size);
+  font-style: normal;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
 }
 [data-design="reader"] .reader-prose blockquote {
   padding: 0 0 0 1rem;

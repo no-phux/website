@@ -5,10 +5,10 @@
 import Reader from "../features/docs/reader/Reader.astro";
 import Layout from "../features/docs/reader/layout.astro";
 import { source } from "../features/docs/source";
-import { OVERVIEW, SITE, pageTitle } from "../lib/site";
+import { OVERVIEW, SITE } from "../lib/site";
 import { renderOverview } from "../features/docs/reader/render";
 
-const title = pageTitle("Documentation overview");
+const title = "phux docs: your terminals and coding agents, still running";
 const description = OVERVIEW.summary;
 const body = await renderOverview();
 ---

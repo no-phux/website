@@ -1,22 +1,9 @@
 /** Source catalog and discovery policy for the documentation producer. */
 import { readdir, readFile } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
+import { GROUPS, type Group } from "../src/lib/docs-groups";
 
-/** Nav groups, in sidebar render order. */
-export const GROUPS = {
-  start: "Get started",
-  agents: "Your agent",
-  everyday: "Everyday",
-  more: "Good to know",
-  customize: "Customize",
-  automate: "Automate",
-  connect: "Machines and clients",
-  build: "Build for phux",
-  help: "Help",
-  reference: "Reference",
-  internals: "Work on phux",
-} as const;
-type Group = keyof typeof GROUPS;
+export { GROUPS };
 
 export interface Entry {
   /** Source path relative to the phux REPO root, e.g. "docs/spec/L1.md". */

@@ -15,67 +15,94 @@
   font-weight: 500;
   line-height: 1.3;
 }
-.overview-pitch p {
+.overview-picture {
   margin: 0;
-  color: var(--color-muted);
 }
-.overview-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  margin-top: -1.25rem;
-  font-size: var(--phux-type-body-size);
+.overview-picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-surface);
 }
-.overview-actions a {
-  display: inline-flex;
-  align-items: center;
+/* The chooser: names, nothing else to read. /agents draws its own list of agents
+   (the one under its #agent-setup heading) the same way. */
+:is(.overview-agents, [data-design="reader"] #agent-setup + p + ul) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
   gap: 0.5rem;
-  min-height: 44px;
-  color: var(--color-fg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.overview-actions a:not(.overview-primary):hover {
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-underline-offset: 0.2em;
-}
-.overview-actions .overview-primary {
-  min-height: 2.25rem;
-  padding: 0 0.875rem;
-  border-radius: var(--phux-radius-full);
-  background: var(--color-fg);
-  color: var(--color-bg);
-  font-weight: 500;
-}
-.overview-actions .overview-primary:hover {
-  color: var(--color-bg);
-  background: color-mix(in srgb, var(--color-fg) 85%, var(--color-bg));
-}
-.overview-first-run-heading {
+:is(.overview-agents, [data-design="reader"] #agent-setup + p + ul) a {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1.25rem;
-}
-.overview-first-run-heading a,
-.overview-first-run-result a,
-.overview-model figcaption a {
+  gap: 0.5rem;
+  min-height: var(--phux-space-touch-min);
+  padding-inline: 0.875rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-surface);
   color: var(--color-fg);
-  font-size: var(--phux-type-label-size);
+  font-size: var(--phux-type-body-size);
+  font-weight: 500;
+  transition: background-color var(--phux-motion-control-duration) var(--phux-motion-control-easing);
+}
+:is(.overview-agents, [data-design="reader"] #agent-setup + p + ul) a:hover {
+  background: var(--color-surface-raised);
+}
+.overview-agents a > span {
+  color: var(--color-subtle);
+}
+.overview-agents .overview-agents-other {
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+.overview-first-run {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-surface);
+}
+.overview-install {
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--color-rule-faint);
+}
+/* The whole command shows, on as many lines as it needs. */
+.overview-install mark,
+.overview-install span.truncate {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.overview-first-run-result a,
+.overview-everything a {
+  color: var(--color-fg);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
   text-underline-offset: 0.2em;
+}
+.overview-everything {
+  margin: 1.25rem 0 0;
+  color: var(--color-muted);
+  font-size: var(--phux-type-body-size);
+}
+.overview-everything kbd {
+  padding: 0.05em 0.45em;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-code);
+  font-size: 0.85em;
 }
 .overview-first-run-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-surface);
   list-style: none;
   counter-reset: overview-step;
 }
@@ -114,77 +141,6 @@
 }
 .overview-first-run-result {
   margin: 0.75rem 0 0;
-}
-.overview-model {
-  margin: 0;
-  padding: 1rem;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-surface);
-}
-.overview-model-sessions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.625rem;
-  margin-top: 0.625rem;
-}
-.overview-model-server,
-.overview-model-session,
-.overview-model-intake {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
-  padding: 0.75rem 0.875rem;
-  border-radius: var(--radius-md);
-  /* One step up the surface ladder from the model's surface 3, never back down to the page. */
-  background: var(--surface-4);
-}
-.overview-model-server {
-  background: transparent;
-  border: 0;
-  padding: 0;
-}
-.overview-model-server > strong,
-.overview-model-sessions strong {
-  color: var(--color-fg);
-  font-size: var(--phux-type-body-size);
-  font-weight: 500;
-}
-.overview-model-resource {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  margin-top: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-inline-start: 2px solid var(--color-accent);
-  background: var(--surface-5);
-}
-.overview-model-server span,
-.overview-model-sessions span,
-.overview-model-clients span,
-.overview-model figcaption {
-  color: var(--color-muted);
-  font-size: var(--phux-type-label-size);
-  line-height: 1.5;
-}
-.overview-model-clients {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.625rem;
-}
-.overview-model-clients span {
-  padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--color-rule);
-  border-radius: var(--radius-md);
-}
-.overview-model-clients strong {
-  color: var(--color-fg);
-  font-weight: 500;
-}
-.overview-model figcaption {
-  margin-top: 0.875rem;
 }
 .overview-paths {
   display: grid;
@@ -275,59 +231,25 @@
   text-decoration-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
   text-underline-offset: 0.2em;
 }
-.agent-search {
-  margin: 0.5rem 0 0;
-  color: var(--color-muted);
-  font-size: var(--phux-type-label-size);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.agent-search a {
-  color: var(--color-fg);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
-  text-underline-offset: 0.2em;
-}
-.overview-reference {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 1rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--color-rule);
-}
-.overview-reference-links {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 1.5rem;
-}
-.overview-reference a {
-  padding-block: 0.3125rem;
-  color: var(--color-nav);
-  font-size: var(--phux-type-body-size);
-}
-.overview-reference a:hover {
-  color: var(--color-fg);
-}
-/* Touch floors: the primary action, the first-run and model links, the agent links, and the reference list. */
+/* Touch floors: the inline links that stand alone, the prompt's copy, the agent links. */
 @media (pointer: coarse) {
-  .overview-actions .overview-primary,
-  .overview-first-run-heading a,
   .overview-first-run-result a,
-  .overview-model figcaption a,
+  .overview-everything a,
   .agent-prompt button,
-  .agent-links a,
-  .overview-reference a {
+  .agent-links a {
     display: inline-flex;
     align-items: center;
     min-height: var(--phux-space-touch-min);
   }
 }
 @media (max-width: 640px) {
-  .overview-paths,
-  .overview-reference,
-  .overview-reference-links,
-  .overview-model-clients,
-  .overview-model-sessions {
+  /* The sidebar is the point of the picture, so a phone sees that part, larger. */
+  .overview-picture img {
+    aspect-ratio: 1.15;
+    object-fit: cover;
+    object-position: left top;
+  }
+  .overview-paths {
     grid-template-columns: 1fr;
   }
   .overview-first-run-steps {

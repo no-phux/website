@@ -1,41 +1,62 @@
 ---
-title: Know when Claude Code or Codex is waiting for you
-nav: Agent waiting
-summary: phux agent list prints each pane's agent state, and blocked means Claude Code, Codex, or another recognized agent is waiting on you. phux agent wait --any --until blocked returns when the next one starts waiting.
-description: See which pane's coding agent is blocked on you, and wait until one is.
+title: Who’s waiting for you
+nav: Who’s waiting for you
+summary: With three agents going, one of them has usually stopped to ask you something. Here is how to find it, from the keyboard, from any terminal, and from a script.
+description: Find the coding agent that is waiting for you, whether it is Claude Code, Codex, OpenCode or Grok, and wait for the next one from a script.
 ---
 
-```sh
-phux agent list
-phux agent wait --any --until blocked --timeout 600
+## Jump to the agent that’s waiting
+
+Inside phux, press <kbd>Ctrl+A</kbd>, let go, and press <kbd>q</kbd>. You land in front of the agent that needs you. Answer it, then press <kbd>Ctrl+A</kbd> and <kbd>Q</kbd> to go back to what you were doing.
+
+Press it again for the next one. In the desktop app, those agents say **needs you** in the sidebar.
+
+## Look without going in
+
+From any terminal:
+
+```text
+$ phux ls
+SESSION  STATUS
+web      needs you (1 agent waiting)
+api      1 running
 ```
 
-`phux agent list` prints one line per pane: the agent's kind, its address, and its state. `--json` prints the same facts as a document. The states are `working`, `blocked`, `idle`, `done`, and `unknown`. What each state means, and the order of evidence phux uses, is the table on [Coding agents](/agents#agent-states).
+Sessions that need you come first. `phux attach web` takes you there.
 
-`blocked` is a permission prompt or a question. Screen rules ship for Claude Code, Codex, OpenCode, Aider, and the other programs named on that page. fx is identified by its executable, but its screen has no verified state rules yet; use the built-in `fx acp` profile for structured state. A screen that matches no rule reads as `idle`, never `blocked`.
+If an agent is asking and phux doesn’t say so, check that its [plugin](/agents) is installed, then start the agent again.
 
-`phux agent wait` returns when an agent moves into the state you name. It does not succeed because the agent is already in that state. An agent that is already `blocked` when the wait starts times out with exit 124. Read the current state with `phux agent list` or `phux agent show @7`.
+## Be told
 
-`--any` waits for the first matching transition from any local agent. Omit it and pass one pane (`%reviewer` or `@7`) to wait on that pane. `--until` defaults to `idle`, `blocked`, and `done` together. Pass `--until blocked` to wait only for an agent that needs you, or repeat the flag to name more than one state. With no `--timeout` the wait runs until a transition. Pass a timeout in a script. `--json` prints a document instead of a line.
+Leave this running in a spare terminal, or put it in front of anything that can make a noise:
+
+```sh
+phux agent wait --any --until blocked && say "Someone needs you"
+```
+
+It returns when the next agent stops to ask. `say` is a Mac command; use whatever you like.
+
+An agent that was already waiting when you started doesn’t count: this waits for a change. Look at `phux ls` first.
 
 ## Many agents at once
 
-`phux agent list --json` prints every pane's agent and state as one document. `phux agent wait --any` (above) waits on all of them. `phux wait` and `phux watch` take one pane: `--until TEXT` returns when a line contains TEXT, `--idle MS` when output holds still, and `phux watch --json` prints that pane's events one per line.
+In a script, give the wait a limit. It exits with 124 when time runs out.
 
 ```sh
 phux agent list --json
+phux agent wait --any --until blocked --timeout 600
+```
+
+The first prints every agent and its state. `blocked` is the word for “needs you”; [the others](/agent-reference#agent-states) are `working`, `idle`, `done` and `unknown`.
+
+To wait for something other than an agent, wait for its words or for quiet:
+
+```sh
 phux wait --until "BUILD SUCCESSFUL" work
 phux wait --idle 750 repl
 phux watch --json work:1.0
 ```
 
-Flags are in the [command reference](/reference/cli).
-
-In the terminal UI, <kbd>C-a</kbd> <kbd>q</kbd> jumps to the next pane whose agent is waiting. <kbd>C-a</kbd> <kbd>Q</kbd> jumps back.
-
-On another machine, SSH in and run the same commands there, or attach after you add the machine. [Remote machines](/remote).
-
 ## Next
 
-- [Coding agents](/agents)
-- [Run a command in a pane](/pane-command)
+[Let two agents work together](/agent-quickstart), or [answer from your phone](/clients).

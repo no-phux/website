@@ -32,3 +32,17 @@ edits of the original recordings in `../demos/rune-release-review`,
 `../demos/native-resource-rune`, and `../demos/program-status-osc7501`.
 Captions are timed to each edit. The site serves illustrated `/demos/<slug>/cover.svg`
 posters and keeps the original recordings and written walkthroughs on the demo pages.
+
+## Agents (`agents/`)
+
+The captures in `agents/` show released software: phux 0.187.0, Phux Rune 0.1.102
+(`--session api --realtime --snap … --size 900x540 --theme dark`), and the real
+Claude Code 2.1.356, Codex 0.175.0, OpenCode 2.6.7, Pi 1.11.0, Oh My Pi 19.8.6 and
+Grok 1.0.116, each with its phux integration installed by the commands its page
+gives, on a disposable server with its own home directory. A small local stand-in
+for the model API wrote the replies, so no account is involved; "Demo" in a status
+line is that stand-in. What phux and the agents draw is theirs. Two sessions run in
+each: `api` is mid-turn, `web` has asked to run `git push` (or, for Pi and Oh My Pi,
+which run it without asking, has finished). `claude-code-phone.webp` is Rune's phone
+view on macOS. The OpenCode timeline lab was off, which hides its launcher button.
+The same files are in phux's `docs/assets`.

@@ -1,5 +1,5 @@
 /**
- * The overview's "Use an agent" handoff: the prompt as selectable text, a
+ * The docs home's agent handoff: the prompt as selectable text, a
  * Fluid button that copies it, and the agent links. The prompt and links
  * read without JavaScript; the copy reports its outcome in a live region.
  */
@@ -11,8 +11,6 @@ import { CopyTextOnPress } from "../../../ui/press.ts";
 
 export const DocsAgentStartProps = Schema.Struct({
   prompt: Schema.String,
-  searchText: Schema.String,
-  searchExample: Schema.String,
 });
 export type DocsAgentStartProps = typeof DocsAgentStartProps.Type;
 
@@ -33,9 +31,10 @@ export const DocsAgentStart = Html.component({
   view: (h, model) =>
     h.section
       .class("overview-agent")
-      .attr("aria-labelledby", "use-an-agent")
+      .id("use-an-agent")
+      .attr("aria-labelledby", "hand-it-to-your-agent")
       .children(
-        h.h2.id("use-an-agent").children("Use an agent"),
+        h.h2.id("hand-it-to-your-agent").children("Hand it to your agent"),
         h.div
           .class("agent-prompt")
           .children(
@@ -48,16 +47,8 @@ export const DocsAgentStart = Html.component({
         h.p
           .class("agent-links")
           .children(
-            h.a.attr("href", "/agents#agent-setup").children("Agent integrations →"),
-            h.a.attr("href", "/opencode").children("OpenCode setup →"),
-            h.a.attr("href", "/agents#mcp").children("MCP →"),
-          ),
-        h.p
-          .class("agent-search")
-          .children(
-            h.props.searchText,
-            " ",
-            h.a.attr("href", h.props.searchExample).children(h.code.children(h.props.searchExample)),
+            h.a.attr("href", "/terminal-mcp").children("Terminals over MCP →"),
+            h.a.attr("href", "/terminal-mcp#docs-mcp-server").children("These docs over MCP →"),
           ),
       ),
 });

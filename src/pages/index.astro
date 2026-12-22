@@ -5,6 +5,7 @@ import { PLAYGROUND } from "../features/playground/scenario";
 import SpareTerminal from "../features/home/SpareTerminal.astro";
 import History from "../features/home/History.astro";
 import ClientComparison from "../features/home/ClientComparison.astro";
+import Agents from "../features/agents/Agents.astro";
 import ClientDeck from "../features/home/ClientDeck.astro";
 import "../features/home/palette.css";
 import "../features/home/home.css";
@@ -148,6 +149,8 @@ const pillars = [
       <summary>Compare native screenshots: Rune and the TUI</summary>
       <ClientComparison />
     </details>
+
+    <Agents />
 
     <section class="pillars" aria-label="Core architecture">
       {pillars.map(({ title, body, command, href, link }) => (

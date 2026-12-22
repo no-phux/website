@@ -81,10 +81,15 @@ function splitHref(href: string) {
   };
 }
 
+/** Pictures in phux's docs/assets, which this site serves itself. */
+export const HOSTED_IMAGE = /^docs\/assets\/[\w.-]+\.(?:gif|png|jpe?g|webp|svg)$/i;
+
 const IMAGE_FILE = /\.(gif|png|jpe?g|webp|svg)$/i;
 
 function unhostedFile(path: string, resolved: string, anchor: string, blob: string, raw: string): string | null {
-  // An image needs the file's bytes: a blob URL is GitHub's HTML page for it.
+  // The docs' own pictures are copied beside the pages (docs-output.ts).
+  if (HOSTED_IMAGE.test(resolved)) return resolved.replace("docs/assets/", "/docs-assets/");
+  // Any other image needs the file's bytes: a blob URL is GitHub's HTML page for it.
   if (IMAGE_FILE.test(path)) return `${raw}/${resolved}`;
   if (/\.(md|rs|toml|zig|sh|nix|ya?ml)$/.test(path) || resolved.includes("/")) {
     return `${blob}/${resolved}${anchor}`;

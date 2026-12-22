@@ -57,9 +57,9 @@ export async function verifyDiscovery() {
     "- [Plugin API: build extensions for the phux terminal multiplexer](https://docs.phux.sh/plugins): a directory with a `phux-plugin.toml` manifest that adds actions, panes, sidebar sections, status-bar widgets, themes, hooks, and agent declarations.",
     "- [Embed phux](https://docs.phux.sh/embedding): put a phux terminal in your own app with `phux-gpui`, `phux-client-runtime`, or `phux-client-ffi`. None is on crates.io yet.",
     "- [Server protocol](https://docs.phux.sh/protocol): how a client talks to a phux server in length-prefixed frames, with the handshake, capabilities, and the 1.x compatibility rule.",
-    "- [Know when Claude Code or Codex is waiting for you](https://docs.phux.sh/agent-waiting): `phux agent list` prints each pane's agent state; `blocked` means Claude Code, Codex, or another recognized agent is waiting on you.",
+    "- [Who's waiting for you](https://docs.phux.sh/agent-waiting): `phux ls` and `phux agent list` show which agent is `blocked`; `phux agent wait --any --until blocked` waits for the next one.",
     "- [Run a command in a tmux pane and get its output and exit code](https://docs.phux.sh/pane-command): tmux `send-keys`, `wait-for`, and `capture-pane` read the output and an exit-code marker; `phux run` types the command, waits, and exits with its status.",
-    "- [Give your agent a terminal over MCP](https://docs.phux.sh/terminal-mcp): register `phux mcp`, the MCP server built into phux, so your agent can drive local panes.",
+    "- [Give your agent a terminal over MCP](https://docs.phux.sh/terminal-mcp): `phux mcp`, the MCP server built into phux, and searching these docs from a program.",
     "- [Reach your coding agents over Tailscale and SSH](https://docs.phux.sh/tailscale): list tailnet machines with `phux host discover`, or add one over SSH, then `phux attach`.",
   ]) {
     assert.ok(llms.includes(line), `llms.txt line: ${line}`);
@@ -173,7 +173,7 @@ export async function verifyCrawlMetadata(
     assert.ok(!/iPhone|Android|phone/i.test(String(application?.operatingSystem)), `${file}: JSON-LD names shipped systems only`);
   }
   const overview = await readFile(resolve(root, "overview.html"), "utf8");
-  assert.match(overview, /<title>Documentation overview — phux<\/title>/, "overview title names the page");
+  assert.match(overview, /<title>phux docs: your terminals and coding agents, still running<\/title>/, "the docs home title names the docs");
   const building = await readFile(resolve(root, "building.html"), "utf8");
   const buildingTitle = "Build on phux: JSON CLI, MCP, wire protocol, OSC 7501 and plugins";
   const buildingDescription = "There is no published SDK or client library yet. A program builds on the JSON CLI, MCP, the wire protocol, unpublished Rust client crates, OSC 7501, or plugins.";

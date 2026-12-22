@@ -32,9 +32,9 @@ describe("source Markdown rendering interface", () => {
     expect(text).toContain(`sourcePath: "docs/clients.md"\nsourceRevision: "${revision}"`);
   });
 
-  test("images point at the raw file, never GitHub's HTML blob page", () => {
+  test("the docs' own pictures come from this site; other images from the raw file, never GitHub's blob page", () => {
     const text = render("# Remote\n\nA summary.\n\n![Demo](./assets/minimal-demo.gif) [Shot](./shot.PNG)\n", [entry]);
-    expect(text).toContain(`![Demo](https://raw.githubusercontent.com/no-phux/phux/${revision}/docs/assets/minimal-demo.gif)`);
+    expect(text).toContain("![Demo](/docs-assets/minimal-demo.gif)");
     expect(text).toContain(`[Shot](https://raw.githubusercontent.com/no-phux/phux/${revision}/docs/shot.PNG)`);
     expect(text).not.toContain("/blob/");
   });
@@ -80,12 +80,12 @@ describe("collection output interface", () => {
     expect(await readFile(join(out, "config.md"), "utf8")).toContain('sourcePath: "docs/config.md"');
     expect(await readFile(join(out, "reference/index.md"), "utf8")).toContain('sourcePath: "docs/reference/README.md"');
     expect(await metadata(out, "reference")).toEqual({ title: "Reference", pages: ["index", "cli", "config", "zebra"] });
-    // One flat list from the catalog: the overview leads, the all-docs map closes Get started.
+    // One flat list from the catalog: the overview leads, the all-docs map closes Start.
     expect(await metadata(out)).toEqual({
       pages: [
-        "---Get started---", "overview", "installation", "docs", "---Customize---", "config",
-        "---Automate---", "pane-command", "arrange-panes", "agent-waiting", "terminal-mcp",
-        "---Machines and clients---", "tailscale",
+        "---Start---", "overview", "installation", "docs", "---Everyday---", "agent-waiting", "---Make it yours---", "config",
+        "---Scripts and automation---", "pane-command", "arrange-panes", "terminal-mcp",
+        "---Machines and access---", "tailscale",
         "---Reference---", "...reference",
       ],
     });
@@ -93,7 +93,7 @@ describe("collection output interface", () => {
     expect(overview).toContain(`sourcePath: "src/pages/overview.astro"\nsourceBase: "https://github.com/no-phux/website"\nsourceRevision: "${siteRevision}"`);
     expect(overview).toMatch(/sourceMtime: "\d{4}-\d{2}-\d{2}T[^"]+"/);
     expect(overview).toContain('protocolVersion: "1.2.3"\nprojectVersion: "0.4.5"');
-    expect(overview).toContain("[Install phux](/installation)");
+    expect(overview).toContain("curl -fsSL https://phux.sh/install | sh");
     const waiting = await readFile(join(out, "agent-waiting.md"), "utf8");
     expect(waiting).toContain('sourcePath: "src/site-docs/agent-waiting.md"\nsourceBase: "https://github.com/no-phux/website"');
     expect(waiting).toContain(`sourceRevision: "${siteRevision}"`);

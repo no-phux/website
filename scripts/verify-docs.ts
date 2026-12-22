@@ -8,6 +8,7 @@ import handler from "../host/index";
 import { DOCS_HOST, SITE_HOST, routeRequest } from "../host/routes";
 import { htmlToMarkdown } from "../host/markdown";
 import { AGENT_START, OVERVIEW } from "../src/lib/site";
+import { GROUPS, MAIN_GROUPS } from "../src/lib/docs-groups";
 import { SITE_PAGE_CATALOG } from "./site-pages";
 import { asset, root, sitemapFiles, verifyCrawlMetadata, verifyDiscovery } from "./verify-docs-published";
 import { verifyReaderHydration } from "./verify-docs-hydration";
@@ -39,20 +40,24 @@ async function verifyOverview() {
   const html = await readFile(resolve(root, "overview.html"), "utf8");
   assert.ok(overview.includes(AGENT_START.prompt));
   for (const { label, action, detail } of OVERVIEW.firstRun) {
-    assert.ok(overview.includes(`**${label}:** \`${action}\` — ${detail}`), `overview Markdown shows ${label}`);
+    assert.ok(overview.includes(`**${label}:** \`${action}\`. ${detail}`), `overview Markdown shows ${label}`);
   }
-  for (const text of [OVERVIEW.continuity, OVERVIEW.model]) {
+  assert.ok(overview.includes(OVERVIEW.install), "overview Markdown shows the install command");
+  assert.ok(html.includes(`>${OVERVIEW.install}<`), "visible overview shows the install command");
+  for (const text of [OVERVIEW.continuity, OVERVIEW.picture.caption]) {
     assert.ok(overview.includes(text), `overview Markdown: ${text}`);
     assert.ok(htmlToMarkdown(html).includes(text), `visible overview: ${text}`);
   }
-  assert.ok(html.includes('href="/concepts#what-survives-what"'), "continuity uses the live Concepts heading");
-  const concepts = await readFile(resolve(root, "concepts.html"), "utf8");
-  assert.ok(concepts.includes('id="what-survives-what"'), "continuity heading exists");
-  assert.ok(overview.includes("[All documentation](/docs)"));
+  await readFile(resolve(root, `.${OVERVIEW.picture.src}`));
+  for (const { href, name } of OVERVIEW.agents) {
+    assert.ok(overview.includes(`[${name}](${href})`), `overview Markdown links ${name}`);
+    assert.ok(html.includes(`href="${href}"`), `overview links ${name}`);
+  }
+  assert.ok(overview.includes("[all the docs](/docs)"));
   assert.ok(overview.includes("[Docs MCP (read-only)]"));
   const negotiated = htmlToMarkdown(html);
   assert.ok(negotiated.includes(AGENT_START.prompt), "negotiated Markdown retains the handoff");
-  assert.ok(negotiated.includes("[All documentation](/docs)"), "negotiated Markdown retains reference links");
+  assert.ok(negotiated.includes("[all the docs](/docs)"), "negotiated Markdown retains the way to every page");
 }
 
 /** llms-full.txt carries every page in sidebar order; each page advertises its Markdown and card. */
@@ -83,8 +88,14 @@ async function verifyReaderShell(page: Page, base: string) {
   const firstGroup = await sidebar.locator(".reader-nav-group").first().locator(".reader-nav-link").evaluateAll(
     (links) => links.map((link) => link.getAttribute("href")),
   );
-  assert.deepEqual(firstGroup.slice(0, 2), ["/overview", "/installation"], "the overview leads Get started, then install");
-  assert.equal(firstGroup.at(-1), "/docs", "the all-docs map closes Get started");
+  assert.deepEqual(firstGroup.slice(0, 2), ["/overview", "/installation"], "home leads Start, then install");
+  const labels = () => sidebar.locator(".reader-nav-label").allTextContents();
+  assert.deepEqual(await labels(), [...MAIN_GROUPS, GROUPS.customize], "a shelf page adds its own shelf to the main path");
+  assert.equal(await sidebar.locator(".reader-nav-all").getAttribute("href"), "/docs", "every page links to all docs");
+  await page.goto(`${base}/overview`);
+  assert.deepEqual(await labels(), [...MAIN_GROUPS], "the home shows the main path only");
+  assert.ok(await sidebar.locator(".reader-nav-link").count() <= 20, "a newcomer sees at most twenty links");
+  await page.goto(`${base}/config`);
   assert.ok(await sidebar.getByRole("list", { name: "On this page" }).locator("a").count() > 2, "active page shows its outline");
   // The search keys are live from first paint (src/features/docs/reader/reader-keys.ts).
   await page.locator('.reader[data-search-ready="true"]').waitFor();
@@ -137,7 +148,7 @@ async function verifySearchApi(pages: { url: string }[]) {
 
   const hits = (await (await search("?q=install+script")).json()) as Hit[];
   assert.ok(hits.length > 0 && hits.length <= 10, "at most ten results");
-  assert.ok(hits.slice(0, 3).some((hit) => hit.url === `https://${DOCS_HOST}/installation#install-script`), "install script ranks near the top");
+  assert.ok(hits.slice(0, 3).some((hit) => hit.url === `https://${DOCS_HOST}/install-options#install-script`), "install script ranks near the top");
   const unbind = ((await (await search("?q=unbind+key")).json()) as Hit[]).map((hit) => hit.url);
   // The keys page itself, not an index that links to it. The heading is phux's to rename.
   assert.ok(unbind[0]?.startsWith(`https://${DOCS_HOST}/keys#`), "content outranks the link lists that point at it");
@@ -147,7 +158,7 @@ async function verifySearchApi(pages: { url: string }[]) {
   assert.equal(bounced.headers.get("location"), `https://${DOCS_HOST}/search.json?q=detach`, "phux.sh bounces search to the docs host");
   const llms = await readFile(resolve(root, "llms.txt"), "utf8");
   assert.ok(llms.includes(`https://${DOCS_HOST}/search.json?q=`), "llms.txt advertises search");
-  assert.ok((await readFile(resolve(root, "overview.md"), "utf8")).includes(AGENT_START.search.example), "overview advertises search");
+  assert.ok((await readFile(resolve(root, "terminal-mcp.md"), "utf8")).includes(AGENT_START.search.example), "the MCP page advertises search");
   return sections.length;
 }
 
@@ -218,15 +229,13 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
   await verifyPageCopy(page, base, "/overview");
   assert.equal(await page.locator(".overview-first-run-steps li").count(), 3);
-  assert.equal(await page.getByRole("heading", { name: "Try it", exact: true }).count(), 1);
-  assert.ok(await page.getByText("A terminal multiplexer whose server you can drive from code.", { exact: true }).isVisible());
-  assert.ok(await page.getByText("A server crash or reboot ends it", { exact: false }).isVisible());
-  assert.ok(await page.getByText("Sessions own resources. Arrangements place them. Views show them.", { exact: false }).isVisible());
+  assert.equal(await page.getByRole("heading", { name: "Which agent do you run?", exact: true }).count(), 1);
+  assert.ok(await page.getByText(OVERVIEW.summary, { exact: true }).isVisible());
+  assert.ok(await page.getByText(OVERVIEW.continuity, { exact: false }).isVisible());
   await page.getByRole("button", { name: "Copy agent prompt" }).click();
   await page.locator(".agent-prompt [role=status]").filter({ hasText: "Agent prompt copied." }).waitFor();
   assert.equal(await readClipboard(page), AGENT_START.prompt);
-  assert.ok(await page.getByRole("link", { name: "Agent integrations" }).isVisible());
-  assert.ok(await page.getByRole("link", { name: AGENT_START.search.example }).isVisible(), "overview shows the search API");
+  assert.ok(await page.getByRole("link", { name: "Terminals over MCP" }).isVisible());
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 1000 });
     // Wait for readable content width after the resize, rather than
@@ -275,7 +284,7 @@ try {
   const staticContext = await localContext(browser, base, { javaScriptEnabled: false });
   const staticPage = await staticContext.newPage();
   await staticPage.goto(`${base}/overview`);
-  assert.equal(await staticPage.getByRole("heading", { name: "Try it", exact: true }).count(), 1);
+  assert.equal(await staticPage.getByRole("heading", { name: "Which agent do you run?", exact: true }).count(), 1);
   assert.ok(await staticPage.locator(".agent-prompt pre").isVisible());
   assert.equal(await staticPage.getByRole("link", { name: "Open Markdown" }).getAttribute("href"), "/overview.md");
   const markdown = await staticContext.request.get(`${base}/overview.md`);

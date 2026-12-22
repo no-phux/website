@@ -124,6 +124,12 @@ multiplexer (`#live-workspace`) above the fold. There is no separate `/try`
 page; legacy `/try` requests redirect to `/#live-workspace`. `HOME` in
 `src/lib/site.ts` owns the headline, lede and metadata.
 
+Below the live workspace, `#agents` (`src/features/agents/`) is Fluid's Tabs
+over the agent integrations in `src/data/agents.ts`: what changes, the setup
+commands with Fluid's copy control, how to see it worked, and a desktop capture
+(Claude Code's with the phone in front). The captures are dark in both modes.
+Without JavaScript the tabs are hidden and every agent shows in turn.
+
 The comparison below the live workspace pairs native terminal and Rune captures
 of the storefront session. Recordings remain in `/demos`; the standalone `/concepts/workspace` tour also
 handles legacy native sign-in returns.
@@ -187,7 +193,11 @@ the synchronized revision). Each icon has an accessible name and a tooltip; copy
 outcomes are announced in a polite live region. The links work without
 JavaScript.
 
-The article ends with quiet previous/next links from the page tree, then a meta
+A picture in the prose is centred, at most 34rem tall, and carries its size
+(`rehypeImageSizes` in `astro.config.mjs`); an *italic line* directly under it is
+its caption. Pictures in phux's `docs/assets` are served from `/docs-assets`.
+
+The article ends with quiet previous/next links along the page's path, then a meta
 line (non-stable status, wire version on protocol pages, Privacy, Support).
 Heading IDs and deep links must survive presentation changes.
 
@@ -220,17 +230,19 @@ diagrams or clip commands to fit a viewport.
 
 ## Navigation and overview
 
-`/overview` is the primary docs home. Its first-run steps, model figure, and
-guide cards connect the reader's goal to a working path. `/docs` remains the
-addressable complete index and leads the first group after the overview.
+`/overview` is the primary docs home: a real capture, the agent chooser, a
+first-session panel, and three next steps. On a phone the capture shows its
+sidebar part, larger. `/docs` is every page on shelves, two columns of titles
+with a line each (`styles/shelf.css`).
 
 The sidebar is the only navigation: the fox mark and wordmark, a pill search
-button with its shortcut, then one flat list. `scripts/docs-output.ts` derives
-it from each source page's `group` and `order` frontmatter
-(`scripts/docs-catalog.ts`): a quiet, always-open label per `GROUPS` entry in
-`GROUPS` order, then that group's pages by `order`. Top-level
-folders such as `reference/` are extracted in place, so every page keeps its
-URL. Do not hand-maintain a second page list.
+button with its shortcut, then the main path in three labelled groups and one
+quiet "All docs" link. On a shelf page that shelf's group joins the path
+(`readerGroups` in `reader/nav.ts`; groups in `src/lib/docs-groups.ts`). No group
+collapses. `scripts/docs-output.ts` derives the tree from each source page's
+`group` and `order` frontmatter. Top-level folders such as `reference/` are
+extracted in place, so every page keeps its URL. Do not hand-maintain a second
+page list. Previous and next stay on the main path, or within the shelf.
 
 The active page expands to show its outline: H2s, plus H3s while the outline
 stays at 24 entries or fewer, on thin branch lines. The section in view is inked

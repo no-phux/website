@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
 import { existsSync } from "node:fs";
+import sharp from "sharp";
 import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
 import {
@@ -64,6 +65,52 @@ function rehypeAccessibleTables() {
 }
 
 rehypePlugins.push(rehypeAccessibleTables);
+
+// The docs' own pictures state their size, so the page doesn't move as they
+// load; those after the first wait until they are near the screen.
+function rehypeImageSizes() {
+  return async (tree) => {
+    const images = [];
+    (function visit(node) {
+      if (node.type === "element" && node.tagName === "img") images.push(node);
+      node.children?.forEach(visit);
+    })(tree);
+    await Promise.all(images.map(async (image, index) => {
+      const src = String(image.properties.src ?? "");
+      if (index > 0) image.properties.loading = "lazy";
+      image.properties.decoding = "async";
+      if (!src.startsWith("/docs-assets/")) return;
+      const { width, height } = await sharp(fileURLToPath(new URL(`./public${src}`, import.meta.url))).metadata();
+      image.properties.width = width;
+      image.properties.height = height;
+    }));
+  };
+}
+
+rehypePlugins.push(rehypeImageSizes);
+
+// "All docs" lists each page as `[Title](/page): what it is for`. On the
+// shelf the two sit on their own lines (src/features/docs/reader/styles/shelf.css).
+function rehypeShelf() {
+  return (tree, file) => {
+    if (file.data.astro?.frontmatter?.sourcePath !== "docs/README.md") return;
+    (function visit(node) {
+      if (node.type === "element" && node.tagName === "li") {
+        const [link, colon, ...rest] = node.children;
+        if (link?.tagName !== "a" || colon?.type !== "text" || !colon.value.startsWith(": ")) return;
+        const text = colon.value.slice(2);
+        node.children = [link, {
+          type: "element", tagName: "span", properties: {},
+          children: [{ type: "text", value: /^(?:phux|macOS)\b/.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1) }, ...rest],
+        }];
+        return;
+      }
+      node.children?.forEach(visit);
+    })(tree);
+  };
+}
+
+rehypePlugins.push(rehypeShelf);
 
 // Emits the static search index into dist/api/search.json after every build so
 // the site deploys fully static (see scripts/build-search.mjs).

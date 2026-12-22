@@ -56,26 +56,38 @@ decisions a prerequisite for starting a terminal.
 
 ## Documentation navigation
 
-`/overview` is the primary documentation home. `/docs` remains the complete
-addressable documentation index, not a competing start button. Navigation
-is derived by `scripts/docs-output.ts` from `GROUPS` in
-`scripts/docs-catalog.ts` and each phux `docs/*.md` page's own frontmatter
-(`group`, `order`, optional `slug`, or `publish: false`): one labelled section
-per group, pages by `order`. A new phux page needs no edit in this repo.
+`/overview` is the primary documentation home: a picture of phux, "Which agent
+do you run?", four lines to a first session, and three next steps. `/docs` is
+the shelf: every page on one list, one line each.
 
-- **Start here:** supported installation, first terminal, essential concepts,
-  and the translation from tmux.
-- **Use phux:** terminal interaction, configuration, desktop/browser interfaces,
-  and recording.
-- **Run coding agents:** a concrete first-success guide, then host-specific
-  integrations and MCP.
-- **Connect machines:** SSH setup first, then pairing, routes, and recovery.
-- **Performance & comparisons:** measured results and product fit, clearly
-  separated from one another.
-- **Troubleshoot & maintain:** diagnosis, safe recovery, and operational detail.
-- **Reference:** generated command/configuration facts and terminal automation.
-- **Protocol:** exact interoperability requirements and a worked tutorial.
-- **Build & contribute:** client development, architecture, and design records.
+A newcomer sees a **main path** of at most twenty links, in the sidebar on every
+page. Everything else sits on a **shelf**: it keeps its address, stays in search,
+llms.txt and llms-full.txt, is listed on `/docs`, and joins the sidebar only
+while the reader is on one of its pages. A page earns a place on the main path
+by being something most readers do; exact or rare things go to a shelf.
+
+Placement is each phux `docs/*.md` page's own frontmatter (`group`, `order`,
+optional `slug`, or `publish: false`); the groups are in `src/lib/docs-groups.ts`.
+A new phux page needs no edit in this repo.
+
+- **Main path:** Start (`start`), Your agent (`agents`), Everyday (`everyday`).
+- **Shelves:** Good to know (`more`), Make it yours (`customize`), Scripts and
+  automation (`automate`), Machines and access (`connect`), Reference, Build on
+  phux (`build`), Work on phux (`internals`).
+
+Pages on the main path have one job each and about 300 to 500 words. They open
+with what changes for the reader, not with exceptions or tables, and end with one
+next step. When text moves off a page, its old anchors stay there on a line that
+links to the new home, and a retired URL goes in `host/docs-redirects.ts`.
+
+### Agent integrations
+
+Each agent has a page of the same shape: what changes, set it up, see that it
+worked, what you get, good to know, next. The landing's "Bring the agent you
+already use" tells the same from `src/data/agents.ts`. Claim only what someone
+saw that agent do on a released phux; agents differ (some can't say they are
+waiting, some read mail only when asked). `public/product/README.md` records how
+the pictures were made.
 
 ## Page contracts
 
@@ -93,14 +105,12 @@ followed by an expandable duplicate. Source provenance is available without
 interrupting the task. Descriptive link labels explain destinations. Keep
 existing deep-link headings stable or migrate their callers.
 
-The overview routes readers by task and illustrates the server/client model.
-Its title, summary, and task links come from `OVERVIEW` in `src/lib/site.ts`,
-shared with the generated search representation.
+The docs home's words come from `OVERVIEW` in `src/lib/site.ts`, shared with
+its generated Markdown.
 
 Agent onboarding is a visible reading path, not only discovery metadata. The
-overview offers a copyable handoff prompt, the skills installer, and the hosted
-docs MCP connection. `AGENT_START` supplies both the visible block and its
-Markdown/search representation. Distinguish skills (operating instructions),
+home offers a copyable handoff prompt (`AGENT_START`) and links to the MCP page,
+which also documents the JSON search. Distinguish skills (operating instructions),
 host tools/local MCP (terminal control), and the hosted docs MCP (read-only
 documentation search). Installing one is not consent to mutate terminals.
 
@@ -140,7 +150,7 @@ methodology link. Do not hide conditions behind tooltips.
 
 The landing at `src/pages/index.astro` stays minimal: a short top bar, the
 headline and one paragraph with a direct live-demo link, the TUI/desktop
-capture, four exhibits (agents, scripting, machines, Crew), the browser demo,
+capture, the agent integrations (one tab per agent), four exhibits (agents, scripting, machines, Crew), the browser demo,
 and the floating CLI / Desktop install switcher. Desktop is the Phux Rune DMG
 (`/download/rune`, with the curl installer as the alternative). Desktop and
 terminal installs name their actual platform requirements, including the native

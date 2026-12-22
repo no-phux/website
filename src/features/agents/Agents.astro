@@ -1,0 +1,28 @@
+---
+// The landing's agent integrations: one tab per agent, from src/data/agents.ts.
+import { HtmlServer } from "@effect/ui/html";
+import { Effect } from "effect";
+import { AGENTS } from "../../data/agents";
+import { docsHref } from "../../lib/site";
+import { islandOptions, renderIsland } from "../../ui/render";
+import { InputCopyWrite } from "../../vendor/effect-ui/fluid/input-copy";
+import { AgentSetup } from "./agent-setup";
+import "./agents.css";
+
+const agents = AGENTS.map((agent) => ({ ...agent, href: docsHref(agent.href) }));
+const setup = await renderIsland(
+  "AgentSetup",
+  HtmlServer.renderToHtml(AgentSetup, { agents }, islandOptions("AgentSetup")).pipe(
+    Effect.provide(InputCopyWrite.toLayer(() => Effect.never)),
+  ),
+  { load: "visible" },
+);
+---
+
+<section class="agents" id="agents" aria-labelledby="agents-title">
+  <header class="agents-head">
+    <h2 id="agents-title">Bring the agent you already use.</h2>
+    <p>It runs unchanged, in a terminal that stays open without you. A small plugin lets the two talk.</p>
+  </header>
+  <Fragment set:html={setup} />
+</section>

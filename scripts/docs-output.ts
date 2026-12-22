@@ -176,46 +176,47 @@ async function writeSitePages(outDir: string, versions: Versions, siteRevision: 
 }
 
 async function writeOverviewPage(outDir: string, versions: Versions, siteRevision: string): Promise<number> {
-  const { title, summary, pitch } = OVERVIEW;
+  const { title, nav, summary, picture } = OVERVIEW;
   const body = `# ${title}
 
 ${summary}
 
-${pitch.text}
+![${picture.alt}](${picture.src})
+*${picture.caption}*
 
-[Install phux](/installation) · [Try in your browser](${SITE.url}/#live-workspace) · [Use an agent](#use-an-agent)
+## Which agent do you run?
 
-## Try it
+${OVERVIEW.agents.map(({ href, name }) => `- [${name}](${href})`).join("\n")}
+- [Something else](/other-agents)
 
-${OVERVIEW.firstRun.map(({ label, action, detail }, index) => `${index + 1}. **${label}:** \`${action}\` — ${detail}`).join("\n")}
+## New here? Two minutes.
 
-${OVERVIEW.continuity} [What survives what](/concepts#what-survives-what).
+\`\`\`sh
+${OVERVIEW.install}
+\`\`\`
 
-## The model
+${OVERVIEW.firstRun.map(({ label, action, detail }, index) => `${index + 1}. **${label}:** \`${action}\`. ${detail}`).join("\n")}
 
-${OVERVIEW.model} A server owns running terminals; each client chooses its local views and focus. [Concepts](/concepts).
+${OVERVIEW.continuity} [Walk through it](/getting-started).
 
-## Guides
+## Then try
 
-${OVERVIEW.paths.map(({ href, title, text }) => `- [${title}](${href}) — ${text}`).join("\n")}
+${OVERVIEW.paths.map(({ href, title, text }) => `- [${title}](${href}): ${text}`).join("\n")}
 
-## Use an agent
+After something exact? Search, or browse [all the docs](/docs).
+
+## Hand it to your agent
 
 \`\`\`text
 ${AGENT_START.prompt}
 \`\`\`
 
-[Coding agents](/agents) · [OpenCode setup](/opencode) · [Driving terminals from scripts](/scripting)
-
-${AGENT_START.search.text} [${AGENT_START.search.example}](${AGENT_START.search.example})
-
-## Reference
-
-[Concepts](/concepts) · [CLI and configuration](/reference) · [Protocol](/protocol) · [Architecture](/architecture) · [Troubleshooting](/troubleshooting) · [All documentation](/docs) · [Docs MCP (read-only)](/terminal-mcp#docs-mcp-server)
+[Give it terminals over MCP](/terminal-mcp) · [Docs MCP (read-only)](/terminal-mcp#docs-mcp-server)
 `;
   const fm = [
     "---",
     `title: ${yamlString(title)}`,
+    `nav: ${yamlString(nav)}`,
     `summary: ${yamlString(summary)}`,
     `description: ${yamlString(summary)}`,
     `group: ${yamlString(GROUPS.start)}`,

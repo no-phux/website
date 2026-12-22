@@ -42,9 +42,10 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { discover } from "./docs-catalog";
+import { HOSTED_IMAGE } from "./docs-markdown";
 import { writeDocumentation } from "./docs-output";
 import { phuxRoot } from "./phux-root";
 
@@ -119,6 +120,17 @@ async function syncInstaller(): Promise<void> {
   console.log("sync-docs: published /install and /install-desktop (+.sh)");
 }
 
+/** Serve the pictures the pages show from this site, not from GitHub (gitignored, rebuilt each run). */
+async function syncImages(): Promise<void> {
+  const out = join(ROOT, "public/docs-assets");
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  const assets = join(DOCS_DIR, "assets");
+  const images = (await readdir(assets)).filter((name) => HOSTED_IMAGE.test(`docs/assets/${name}`));
+  for (const name of images) await cp(join(assets, name), join(out, name));
+  console.log(`sync-docs: published ${images.length} picture(s) at /docs-assets`);
+}
+
 async function readVersionMetadata() {
   const [protocolSource, cargoSource] = await Promise.all([
     readFile(join(PHUX_ROOT, "crates/phux-protocol/src/lib.rs"), "utf8"),
@@ -162,6 +174,7 @@ async function run() {
   const { entries, excluded, unpublished } = await discover(DOCS_DIR);
   const { written, failed } = await writeDocumentation(OUT_DIR, entries, SOURCE_REVISION, versions, siteRevision(), unpublished);
   await syncInstaller();
+  await syncImages();
   const routes = [...new Set(entries.map(({ slug }) => `/${slug.split("/")[0]}`))].sort();
   await writeFile(SYNCED_ROUTES_PATH, `${JSON.stringify(routes, null, 2)}\n`);
   await writeFile(

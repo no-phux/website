@@ -8,15 +8,17 @@
  */
 import { HtmlServer } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
-import { findNeighbour, type Root } from "fumadocs-core/page-tree";
-import { AGENT_START, SITE } from "../../../lib/site.ts";
+import type { Root } from "fumadocs-core/page-tree";
+import { AGENT_START, OVERVIEW, SITE } from "../../../lib/site.ts";
 import { islandOptions, renderIsland, renderStatic } from "../../../ui/render.ts";
 import { DocsAgentStart } from "./agent-start.ts";
 import { DocsCodeCopy } from "./code-copy.ts";
 import { DocsPageActions } from "./page-actions.ts";
 import { ApplyReadingTheme, DocsReader, FocusSearchInput, OpenSearchResult, ReadEnvironment, SearchDocs } from "./reader.ts";
-import { navGroups, outline, type NavPage, type TocItem } from "./nav.ts";
-import { OverviewLead, OverviewReference, ReaderFooter } from "./views.ts";
+import { ALL_DOCS, MAIN_GROUPS } from "../../../lib/docs-groups.ts";
+import { navGroups, neighbours, outline, readerGroups, type TocItem } from "./nav.ts";
+import { INSTALL_SLOT, OverviewGuides, OverviewLead, ReaderFooter } from "./views.ts";
+import { renderCopyCommand } from "../../install/server.ts";
 
 const readerServerLayer = Layer.mergeAll(
   ReadEnvironment.toLayer(() => Effect.never),
@@ -32,13 +34,15 @@ export interface ReaderChrome {
   readonly toc: ReadonlyArray<TocItem>;
 }
 
+const visibleGroups = (tree: Root, pathname: string) => readerGroups(navGroups(tree.children as never), pathname, MAIN_GROUPS, ALL_DOCS);
+
 /**
  * The reader's chrome. It starts when the browser is idle; the docs layout
  * starts it at once for a search key or a press on its search or menu button.
  */
 export function renderReaderChrome({ tree, pathname, toc }: ReaderChrome): Promise<string> {
   const props = {
-    groups: navGroups(tree.children as never),
+    groups: visibleGroups(tree, pathname),
     pathname,
     outline: outline(toc),
     anchors: toc.map((item) => item.url.replace(/^#/, "")),
@@ -65,33 +69,32 @@ export function renderCodeCopy(): Promise<string> {
   return renderIsland("DocsCodeCopy", HtmlServer.renderToHtml(DocsCodeCopy, props, islandOptions("DocsCodeCopy")), { load: "idle" });
 }
 
-const asPage = (item: { name: unknown; url: string; external?: boolean | undefined } | undefined): NavPage | null =>
-  item ? { name: String(item.name), url: item.url, external: item.external === true } : null;
-
-/** Previous and next in the page tree, then the page's meta. */
+/** Previous and next on the page's path (nav.ts `neighbours`), then the page's meta. */
 export function renderReaderFooter(options: { tree: Root; pathname: string; stability: string; wire: string }): Promise<string> {
-  const { previous, next } = findNeighbour(options.tree, options.pathname);
+  const { previous, next } = neighbours(visibleGroups(options.tree, options.pathname), options.pathname, MAIN_GROUPS);
   return renderStatic("ReaderFooter", (h) =>
-    ReaderFooter(h, { previous: asPage(previous), next: asPage(next), stability: options.stability, wire: options.wire }),
+    ReaderFooter(h, { previous, next, stability: options.stability, wire: options.wire }),
   );
 }
 
 /**
- * The overview's body: static, with the agent handoff as an island. The
- * handoff is eager like the page actions: its Copy button is visible from the
- * first paint, and the page loads the runtime for the actions anyway, so a
- * press never lands before it listens (Safari has no idle callback to wait on).
+ * The docs home's body: static, with the install command's copy control and
+ * the agent handoff as islands. Both are eager: their Copy buttons are visible
+ * from the first paint, and the page loads the runtime for the page actions
+ * anyway, so a press never lands before they listen (Safari has no idle
+ * callback to wait on).
  */
 export async function renderOverview(): Promise<string> {
   const lead = await renderStatic("OverviewLead", (h) => OverviewLead(h));
+  const install = await renderCopyCommand({ id: "overview-install", value: OVERVIEW.install, accessibleLabel: "Copy install command" });
+  const guides = await renderStatic("OverviewGuides", (h) => OverviewGuides(h));
   const agent = await renderIsland(
     "DocsAgentStart",
     HtmlServer.renderToHtml(
       DocsAgentStart,
-      { prompt: AGENT_START.prompt, searchText: AGENT_START.search.text, searchExample: AGENT_START.search.example },
+      { prompt: AGENT_START.prompt },
       islandOptions("DocsAgentStart"),
     ),
   );
-  const reference = await renderStatic("OverviewReference", (h) => OverviewReference(h));
-  return `<div class="docs-overview">${lead}${agent}${reference}</div>`;
+  return `<div class="docs-overview">${lead.replace(INSTALL_SLOT, install)}${guides}${agent}</div>`;
 }

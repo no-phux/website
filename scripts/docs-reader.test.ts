@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { HtmlServer } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
 import { docsSource } from "../src/features/docs/docs-tree";
-import { navGroups, outline, samePath, tocFromHeadings, type TocItem } from "../src/features/docs/reader/nav";
+import { navGroups, neighbours, outline, readerGroups, samePath, tocFromHeadings, type TocItem } from "../src/features/docs/reader/nav";
 import { DocsPageActions } from "../src/features/docs/reader/page-actions";
 import { ApplyReadingTheme, DocsReader, FocusSearchInput, OpenSearchResult, ReadEnvironment, SearchDocs, searchEmptyText } from "../src/features/docs/reader/reader";
 import { SECTIONS_PER_PAGE, rankPages, segments } from "../src/features/docs/reader/search";
@@ -42,6 +42,36 @@ describe("reader navigation", () => {
       index: { name: "CLI", url: "/reference", external: false },
       children: [{ kind: "page", name: "Actions", url: "/reference/actions", external: false }],
     });
+  });
+
+  test("the sidebar shows the main path, and a shelf only to a reader on it", () => {
+    const groups = navGroups([
+      { type: "separator", name: "Start" },
+      { type: "page", name: "Home", url: "/overview" },
+      { type: "page", name: "Install", url: "/installation" },
+      { type: "page", name: "All docs", url: "/docs" },
+      { type: "separator", name: "Make it yours" },
+      { type: "page", name: "Configuration", url: "/config" },
+      { type: "page", name: "Themes", url: "/themes" },
+      { type: "separator", name: "Everyday" },
+      { type: "page", name: "Waiting", url: "/agent-waiting" },
+      { type: "separator", name: "Work on phux" },
+      { type: "page", name: "Architecture", url: "/architecture" },
+    ]);
+    const main = ["Start", "Everyday"];
+    const shown = (path: string) => readerGroups(groups, path, main, "/docs").map((group) => [group.label, group.nodes.length]);
+    expect(shown("/installation")).toEqual([["Start", 2], ["Everyday", 1]]);
+    expect(shown("/docs")).toEqual([["Start", 2], ["Everyday", 1]]);
+    expect(shown("/themes")).toEqual([["Start", 2], ["Make it yours", 2], ["Everyday", 1]]);
+    const visible = (path: string) => readerGroups(groups, path, main, "/docs");
+    const near = (path: string) => {
+      const { previous, next } = neighbours(visible(path), path, main);
+      return [previous?.url, next?.url];
+    };
+    expect(near("/installation")).toEqual(["/overview", "/agent-waiting"]);
+    expect(near("/agent-waiting")).toEqual(["/installation", undefined]);
+    expect(near("/themes")).toEqual(["/config", undefined]);
+    expect(near("/docs")).toEqual([undefined, undefined]);
   });
 
   test("the outline keeps H3s while short, and only H2s for long references", () => {

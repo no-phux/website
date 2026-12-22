@@ -92,6 +92,41 @@ export function navGroups(children: ReadonlyArray<TreeNode>): ReadonlyArray<NavG
   return out.filter((group) => group.nodes.length > 0);
 }
 
+const groupPages = (nodes: ReadonlyArray<NavNode>): ReadonlyArray<NavPage> =>
+  nodes.flatMap((item) => (item.kind === "page" ? [item] : [...(item.index ? [item.index] : []), ...groupPages(item.children)]));
+
+const holds = (group: NavGroup, pathname: string) => groupPages(group.nodes).some((item) => samePath(item.url, pathname));
+
+/**
+ * The groups the sidebar shows on `pathname`: the main path, then the one
+ * shelf the reader is on. The all-docs index sits at the sidebar's foot
+ * instead of in its group.
+ */
+export function readerGroups(
+  groups: ReadonlyArray<NavGroup>,
+  pathname: string,
+  main: ReadonlyArray<string>,
+  allDocs: string,
+): ReadonlyArray<NavGroup> {
+  return groups
+    .map((group) => ({ ...group, nodes: group.nodes.filter((item) => item.kind === "folder" || !samePath(item.url, allDocs)) }))
+    .filter((group) => group.nodes.length > 0 && (group.label === null || main.includes(group.label) || holds(group, pathname)));
+}
+
+/** Previous and next: along the main path, or within the page's own shelf. */
+export function neighbours(
+  groups: ReadonlyArray<NavGroup>,
+  pathname: string,
+  main: ReadonlyArray<string>,
+): { readonly previous: NavPage | null; readonly next: NavPage | null } {
+  const onPath = (group: NavGroup) => group.label === null || main.includes(group.label);
+  const own = groups.find((group) => holds(group, pathname));
+  if (!own) return { previous: null, next: null };
+  const pages = (onPath(own) ? groups.filter(onPath) : [own]).flatMap((group) => groupPages(group.nodes));
+  const at = pages.findIndex((item) => samePath(item.url, pathname));
+  return { previous: pages[at - 1] ?? null, next: pages[at + 1] ?? null };
+}
+
 export function samePath(url: string, pathname: string) {
   return url.replace(/\/$/, "") === pathname.replace(/\/$/, "");
 }

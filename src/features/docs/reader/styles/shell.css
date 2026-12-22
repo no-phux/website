@@ -154,6 +154,11 @@
   color: var(--color-fg);
   font-weight: 500;
 }
+/* The way to every other page: one quiet link after the path. */
+.reader-nav-all {
+  margin-top: 1.5rem;
+  color: var(--color-subtle);
+}
 .reader-nav-folder-name {
   color: var(--color-subtle);
 }

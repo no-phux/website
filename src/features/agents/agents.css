@@ -1,0 +1,160 @@
+/* The landing's agent integrations (Agents.astro). Colours and sizes are the
+   homepage's (src/features/home/palette.css) and the phux tokens. */
+.home .agents {
+  margin-block-start: clamp(4rem, 8vw, 7rem);
+}
+.home .agents-head {
+  display: grid;
+  gap: var(--phux-space-s3);
+  margin-block-end: clamp(1.5rem, 3vw, 2.25rem);
+}
+.home .agents-head h2 {
+  margin: 0;
+  font-size: var(--home-heading);
+  font-weight: var(--phux-weight-semibold);
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+.home .agents-head p {
+  margin: 0;
+  max-inline-size: 46ch;
+  color: var(--home-muted);
+  font-size: var(--home-statement);
+  line-height: 1.5;
+}
+/* Fluid trims a label to its capitals and clips the rest; these have tails. */
+.home .agent-tabs .fluid-tabs-label,
+.home .agent-tabs .fluid-tabs-label > span { overflow: visible; }
+.home .agent-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  row-gap: clamp(1.75rem, 3vw, 2.5rem);
+  align-items: start;
+  padding-block-start: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+.home .agent-panel h3 {
+  margin: 0;
+  font-size: var(--home-pillar);
+  font-weight: var(--phux-weight-semibold);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.home .agent-gains {
+  display: grid;
+  gap: var(--phux-space-s4);
+  margin: var(--phux-space-s5) 0 0;
+}
+.home .agent-gains dt {
+  font-size: var(--phux-type-body-size);
+  font-weight: var(--phux-weight-medium);
+  line-height: 1.5;
+}
+.home .agent-gains dd,
+.home .agent-note {
+  margin: 0;
+  color: var(--home-muted);
+  font-size: var(--phux-type-body-size);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* The capture: the desktop, and the phone standing in front of it. */
+.home .agent-picture {
+  margin: 0;
+  min-inline-size: 0;
+}
+.home .agent-picture-stage {
+  position: relative;
+}
+.home .agent-picture-stage[data-phone] {
+  padding-inline-end: 9%;
+  padding-block-end: 7%;
+}
+.home .agent-picture img {
+  display: block;
+  block-size: auto;
+}
+.home .agent-picture-desktop {
+  inline-size: 100%;
+  border-radius: var(--phux-radius-lg);
+  box-shadow: var(--pg-depth);
+}
+.home .agent-picture-phone {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: 27%;
+  border-radius: var(--phux-radius-xl);
+  box-shadow: var(--pg-handset);
+}
+.home .agent-picture figcaption {
+  margin-block-start: var(--phux-space-s4);
+  color: var(--home-muted);
+  font-size: var(--phux-type-label-size);
+  line-height: 1.5;
+}
+
+.home .agent-steps {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  row-gap: var(--phux-space-s3);
+  padding-block-start: clamp(1.25rem, 2.4vw, 1.75rem);
+  border-block-start: var(--phux-space-hairline) solid var(--home-rule);
+}
+.home .agent-panel:not([data-pictured]) .agent-steps {
+  grid-column: auto;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--phux-space-s6);
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+.home .agent-steps > div {
+  display: grid;
+  align-content: start;
+  gap: var(--phux-space-s2);
+  min-inline-size: 0;
+}
+.home .agent-steps h4 {
+  margin: 0;
+  color: var(--home-ink);
+  font-size: var(--phux-type-body-size);
+  font-weight: var(--phux-weight-semibold);
+}
+.home .agent-steps mark,
+.home .agent-steps span.truncate {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.home .agent-output {
+  margin: 0;
+  overflow-x: auto;
+  color: var(--home-ink);
+  font: var(--phux-type-label-size)/1.6 var(--font-code);
+}
+.home .agent-steps .pillar-link {
+  margin-block-start: 0;
+  justify-self: start;
+}
+
+@media (max-width: 56rem) {
+  .home .agent-panel,
+  .home .agent-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home .agent-steps { row-gap: var(--phux-space-s6); }
+}
+/* Without JavaScript nothing can switch tabs: show every agent in turn. */
+@media (scripting: none) {
+  .home .agents [role="tablist"] { display: none; }
+}
+/* In the base layer, where Tailwind hides [hidden] with !important. */
+@layer base {
+  @media (scripting: none) {
+    .home .agents [data-slot="fluid-tabs-panel"][hidden] { display: block !important; }
+  }
+}

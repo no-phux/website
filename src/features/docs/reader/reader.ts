@@ -22,6 +22,7 @@ import { CommandMenuFooter, CommandMenuShortcut } from "../../../vendor/effect-u
 import { cn } from "../../../vendor/effect-ui/fluid/lib/utils.ts";
 import { CloseIcon, HashIcon, MenuIcon, SearchIcon } from "./icons.ts";
 import { NavNode, NavPage, samePath } from "./nav.ts";
+import { ALL_DOCS } from "../../../lib/docs-groups.ts";
 import { Wordmark } from "../../../ui/wordmark.ts";
 import { READER_REQUEST_EVENT, takeReaderRequest, type ReaderRequest } from "./reader-events.ts";
 import { RevealActivePage, TrackActiveHeading } from "./outline-spy.ts";
@@ -236,6 +237,11 @@ const Navigation = DocsReaderDef.fragment((h, model: Model, place: Place) =>
                 h.ul.attr("aria-labelledby", group.label !== null ? id : undefined).children(NavTree(h, group.nodes, model, place)),
               );
           }),
+          h.a
+            .class("reader-nav-link reader-nav-all")
+            .attrs({ href: ALL_DOCS, "aria-current": samePath(ALL_DOCS, h.props.pathname) ? "page" : undefined })
+            .on("click", () => followed(place))
+            .children("All docs"),
         ),
     ),
 );

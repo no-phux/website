@@ -4,6 +4,7 @@
 // copy controls are islands; the article, header and footer are static HTML
 // that reads and navigates without JavaScript.
 import type { Root } from "fumadocs-core/page-tree";
+import { ALL_DOCS } from "../../../lib/docs-groups";
 import type { TocItem } from "./nav";
 import { renderCodeCopy, renderPageActions, renderReaderChrome, renderReaderFooter } from "./render";
 
@@ -23,6 +24,7 @@ interface Props {
 
 const { tree, pathname, toc = [], sourceUrl, title, summary, description, stability, protocolVersion, actions: showActions = true } = Astro.props;
 const isOverview = pathname.replace(/\/$/, "") === "/overview";
+const isShelf = pathname === ALL_DOCS;
 const isProtocol = pathname === "/protocol" || pathname.startsWith("/protocol/");
 const lead = summary || description;
 
@@ -43,7 +45,7 @@ const footer = await renderReaderFooter({ tree, pathname, stability, wire: isPro
         </div>
         {lead && <p class="reader-lead">{lead}</p>}
       </header>
-      <div class={isOverview ? "reader-overview" : "reader-prose"}><slot /></div>
+      <div class:list={[isOverview ? "reader-overview" : "reader-prose", isShelf && "reader-shelf"]}><slot /></div>
       <Fragment set:html={codeCopy} />
       <Fragment set:html={footer} />
     </article>

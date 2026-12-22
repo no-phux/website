@@ -10,8 +10,10 @@ export async function verifyReaderErgonomics(page: Page, base: string) {
   const labels = await sidebar.locator(".reader-nav-link").allTextContents();
   const long = labels.filter((label) => label.trim().length > 32);
   assert.deepEqual(long, [], "every sidebar label fits the column (32 characters)");
+  await page.goto(`${base}/compare`);
   const hrefs = await sidebar.locator(".reader-nav-link").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   assert.equal(hrefs[hrefs.indexOf("/compare") + 1], "/performance", "/performance follows the comparison");
+  await page.goto(`${base}/config`);
   // Code blocks: only the ones that scroll are tab stops, and those are named.
   await page.locator(".docs-code-copy").first().waitFor();
   const blocks = await page.locator(".reader-prose pre").evaluateAll((pres) =>

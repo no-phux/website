@@ -154,6 +154,13 @@ Fumadocs' now). Nav/footer copy moves into the Fumadocs chrome. `CONTENT.md`
 and `DEPLOY.md` notes that reference the old layout stay accurate (URLs don't
 change).
 
+### 5c. A main path and shelves (2026-12-22)
+
+The sidebar no longer lists every page. The page tree is unchanged (all pages, in
+group order: search, llms-full.txt and routes read it); the reader shows the main
+path plus the current shelf (`readerGroups`, `neighbours` in `reader/nav.ts`), so
+`findNeighbour` is no longer used.
+
 ## Risks / trade-offs
 
 - Astro is bumped to v7 (Fumadocs' Astro path tracks it). The Effect UI islands

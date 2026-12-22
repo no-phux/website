@@ -3,7 +3,8 @@
 > A terminal multiplexer whose server you can drive from code.
 
 A background server owns terminals; clients and automation control them
-through a public protocol, locally or across machines.
+through a public protocol, locally or across machines. Coding agents keep running
+when the window closes, and phux shows which one needs its person.
 
 Start with the task guide below, not the complete architecture or decision archive.
 Every documentation page has a direct .md URL, for example
@@ -63,26 +64,42 @@ npx skills add no-phux/skills                    # agent skills
 
 ## Documentation (docs.phux.sh)
 
-- [Start here](https://docs.phux.sh/overview): guides and reference.
-- [Install](https://docs.phux.sh/installation): supported platforms and installation channels.
-- [Quickstart](https://docs.phux.sh/getting-started): start, split, detach, and inspect your first terminal.
-- [Compare](https://docs.phux.sh/compare): phux, tmux, Herdr, and cmux.
-- [Migrate from tmux](https://docs.phux.sh/config#coming-from-another-multiplexer): `phux migrate --source tmux` translates the tmux key bindings it can into phux config; `phux config import-tmux` writes a config layer from a running tmux without an agent.
-- [Performance](https://docs.phux.sh/performance): measurements published with the comparison.
-- [Use phux as an agent](https://docs.phux.sh/agent-quickstart): install phux and drive sessions from code.
-- [Run coding agents](https://docs.phux.sh/agents): choose an integration and verify it works.
-- [OpenCode terminal tabs](https://docs.phux.sh/opencode): install, verify, reconnect, update or remove `@phux/opencode`. The command-line plugin and optional zsh startup block are configured separately.
-- [Know when Claude Code or Codex is waiting for you](https://docs.phux.sh/agent-waiting): `phux agent list` prints each pane's agent state; `blocked` means Claude Code, Codex, or another recognized agent is waiting on you.
+- [Home](https://docs.phux.sh/overview): choose your agent, first steps.
+- [Install](https://docs.phux.sh/installation): one command and a check. [Other ways to install](https://docs.phux.sh/install-options): packages, Nix, Windows (WSL), channels, uninstall.
+- [Your first session](https://docs.phux.sh/getting-started): start, split, leave and come back.
+- [How phux works](https://docs.phux.sh/concepts): sessions, tabs, panes, the server and its clients.
+- [All docs](https://docs.phux.sh/docs): every page on one list, with what each is for.
+
+### Set up one agent
+
+- [Pick your agent](https://docs.phux.sh/agents): what phux changes for a coding agent, and the list below.
+- [Claude Code](https://docs.phux.sh/claude-code): `claude plugin marketplace add no-phux/phux`, then `claude plugin install phux@phux`.
+- [Codex](https://docs.phux.sh/codex): `codex plugin marketplace add no-phux/phux`, then `codex plugin add phux@phux`.
+- [OpenCode](https://docs.phux.sh/opencode): `opencode plugin add @phux/opencode`.
+- [Pi](https://docs.phux.sh/pi): `pi install npm:@phux/pi`.
+- [Oh My Pi](https://docs.phux.sh/omp): `omp plugin install @phux/omp`.
+- [Grok](https://docs.phux.sh/grok): `grok plugin install 'no-phux/phux#integrations/grok' --trust`.
+- [Any other agent](https://docs.phux.sh/other-agents): run it, add `phux mcp`, or have it report its own state.
+- [Give your agent a terminal over MCP](https://docs.phux.sh/terminal-mcp): `phux mcp`, the MCP server built into phux, and searching these docs from a program.
+
+### Work with agents
+
+- [Who's waiting for you](https://docs.phux.sh/agent-waiting): `phux ls` and `phux agent list` show which agent is `blocked`; `phux agent wait --any --until blocked` waits for the next one.
+- [Agents working together](https://docs.phux.sh/agent-quickstart): two agents, one hand-off.
+- [Agent commands and states](https://docs.phux.sh/agent-reference): prompt, answer, wait, mail, claims, approvals.
+- [ACP sessions](https://docs.phux.sh/acp): run an agent on the server without its screen.
+
+### Everything else
+
+- [From another machine](https://docs.phux.sh/remote): attach to a phux server elsewhere. [Remote access in detail](https://docs.phux.sh/remote-reference): routes, relays, hubs, devices.
+- [Reach your coding agents over Tailscale and SSH](https://docs.phux.sh/tailscale): list tailnet machines with `phux host discover`, or add one over SSH, then `phux attach`.
+- [Desktop and phone](https://docs.phux.sh/clients): the apps.
 - [Run a command in a tmux pane and get its output and exit code](https://docs.phux.sh/pane-command): tmux `send-keys`, `wait-for`, and `capture-pane` read the output and an exit-code marker; `phux run` types the command, waits, and exits with its status.
 - [Split, swap, and move tmux-style panes from a script](https://docs.phux.sh/arrange-panes): tmux `split-window`, `swap-pane`, and `join-pane` paired with `phux spawn --target`, `phux swap-pane`, `phux mv`, and `phux insert-pane`, which arrange panes without attaching.
-- [Give your agent a terminal over MCP](https://docs.phux.sh/terminal-mcp): register `phux mcp`, the MCP server built into phux, so your agent can drive local panes.
-- [ACP-owned sessions](https://docs.phux.sh/acp): provider readiness, typed commands, human permissions, and uncertain outcomes.
-- [Remote access](https://docs.phux.sh/remote): connect machines and repair connections.
-- [Reach your coding agents over Tailscale and SSH](https://docs.phux.sh/tailscale): list tailnet machines with `phux host discover`, or add one over SSH, then `phux attach`.
-- [Clients](https://docs.phux.sh/clients): TUI, desktop, web, and native consumer paths.
+- [Migrate from tmux](https://docs.phux.sh/config#coming-from-another-multiplexer): `phux migrate --source tmux` translates the tmux key bindings it can into phux config; `phux config import-tmux` writes a config layer from a running tmux without an agent.
+- [Compare](https://docs.phux.sh/compare): phux, tmux, Herdr, and cmux. [Performance](https://docs.phux.sh/performance): measurements published with the comparison.
 - [Embed phux](https://docs.phux.sh/embedding): put a phux terminal in your own app with `phux-gpui`, `phux-client-runtime`, or `phux-client-ffi`. None is on crates.io yet.
-- [Troubleshoot](https://docs.phux.sh/troubleshooting): diagnostics, persistence boundaries, and recovery.
-- [Concepts](https://docs.phux.sh/concepts): running terminals, sessions, and shared control.
+- [When something breaks](https://docs.phux.sh/troubleshooting): what to check first. [After a restart](https://docs.phux.sh/recovery): what comes back.
 - [Automation reference](https://docs.phux.sh/scripting): selectors, input, waits, and structured results.
 - [Build on phux](https://docs.phux.sh/building): the entry point for building on phux (CLI --json, MCP, watch, wire protocol, OSC 7501, plugins).
 - [Command reference](https://docs.phux.sh/reference/cli): generated CLI documentation.

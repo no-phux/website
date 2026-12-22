@@ -66,22 +66,23 @@ describe("flat page frontmatter", () => {
     await guide("started.md", { group: "start", order: 3 });
     const { out } = await writeSite();
     expect((await metadata(out)).pages).toEqual([
-      "---Get started---", "overview", "started",
-      "---Customize---", "first", "second", "third",
-      "---Automate---", "pane-command", "arrange-panes", "agent-waiting", "terminal-mcp",
-      "---Machines and clients---", "tailscale",
+      "---Start---", "overview", "started",
+      "---Everyday---", "agent-waiting",
+      "---Make it yours---", "first", "second", "third",
+      "---Scripts and automation---", "pane-command", "arrange-panes", "terminal-mcp",
+      "---Machines and access---", "tailscale",
       "---Work on phux---", "internals",
     ]);
   });
 
-  test("the tmux how-to follows the agent and scripting guides in Automate", async () => {
+  test("the tmux how-to follows the agent and scripting guides in Scripts and automation", async () => {
     await guide("agent-quickstart.md", { group: "automate", order: 0 });
     await guide("scripting.md", { group: "automate", order: 1 });
     await guide("agents.md", { group: "automate", order: 2 });
     const { out } = await writeSite();
     const pages: string[] = (await metadata(out)).pages;
-    const automate = pages.slice(pages.indexOf("---Automate---") + 1, pages.indexOf("---Machines and clients---"));
-    expect(automate).toEqual(["agent-quickstart", "scripting", "pane-command", "arrange-panes", "agents", "agent-waiting", "terminal-mcp"]);
+    const automate = pages.slice(pages.indexOf("---Scripts and automation---") + 1, pages.indexOf("---Machines and access---"));
+    expect(automate).toEqual(["agent-quickstart", "scripting", "pane-command", "arrange-panes", "agents", "terminal-mcp"]);
   });
 
   test("long titles get a short sidebar label; the title stays", async () => {
@@ -177,7 +178,7 @@ describe("flat page frontmatter", () => {
 
   test("an unknown group fails", async () => {
     await guide("future-guide.md", { group: "misc", order: 1 });
-    await expect(discover(state.docs)).rejects.toThrow('docs/future-guide.md: unknown group "misc"; use one of start, agents, everyday, more, customize, automate, connect, build, help, internals');
+    await expect(discover(state.docs)).rejects.toThrow('docs/future-guide.md: unknown group "misc"; use one of start, agents, everyday, more, customize, automate, connect, help, build, internals');
   });
 
   test("the reference group belongs to the generated section", async () => {

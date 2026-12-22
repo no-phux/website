@@ -68,3 +68,6 @@ worker/.dev.vars
 # Beads / Dolt files (added by bd init)
 *.gate.lock*
 .live-check/
+
+# The docs' pictures, copied from phux by scripts/sync-docs.ts
+public/docs-assets/

@@ -46,106 +46,72 @@ export function ReaderFooter<M>(h: Html.H<M>, options: ReaderFooterOptions) {
 
 const arrow = <M>(h: Html.H<M>, glyph: string) => h.span.attr("aria-hidden", "true").children(glyph);
 
-/** The overview above the agent handoff: pitch, actions, first run, the model, guides. */
+/** The heading's old anchor, for links made before the page was rewritten. */
+const was = <M>(h: Html.H<M>, id: string) => h.span.id(id);
+
+/** Where the install command's copy control goes (render.ts puts the island there). */
+export const INSTALL_SLOT = "overview-install-slot";
+
+/** The docs home: the picture, the agent chooser, and the first four minutes. */
 export function OverviewLead<M>(h: Html.H<M>) {
+  const { picture } = OVERVIEW;
   return h.div.class("contents").children(
-    h.section.class("overview-pitch").children(h.p.children(OVERVIEW.pitch.text)),
-    h.div
-      .class("overview-actions")
+    h.figure
+      .class("overview-picture")
       .children(
-        h.a.class("overview-primary").attr("href", "/installation").children("Install phux ", arrow(h, "→")),
-        h.a.attr("href", `${SITE.url}/#live-workspace`).children("Try in your browser ", arrow(h, "↗")),
-        h.a.attr("href", "#use-an-agent").children("Use with an agent ", arrow(h, "↓")),
+        h.img.attrs({ src: picture.src, alt: picture.alt, width: String(picture.width), height: String(picture.height), decoding: "async" }),
+        h.figcaption.children(picture.caption),
       ),
     h.section
-      .class("overview-first-run")
-      .attr("aria-labelledby", "try-it")
+      .attr("aria-labelledby", "which-agent-do-you-run")
       .children(
-        h.div
-          .class("overview-first-run-heading")
-          .children(h.h2.id("try-it").children("Try it"), h.a.attr("href", "/getting-started").children("Full quickstart →")),
-        h.ol
-          .class("overview-first-run-steps")
+        h.h2.id("which-agent-do-you-run").children("Which agent do you run?"),
+        h.ul
+          .class("overview-agents")
           .children(
-            OVERVIEW.firstRun.map(({ label, action, detail }) =>
-              h.li.children(h.span.class("overview-step-label").children(label), h.code.children(action), h.span.children(detail)),
-            ),
+            OVERVIEW.agents.map(({ href, name }) => h.li.children(h.a.attr("href", href).children(name, " ", arrow(h, "→")))),
+            h.li.children(h.a.class("overview-agents-other").attr("href", "/other-agents").children("Something else ", arrow(h, "→"))),
+          ),
+      ),
+    h.section
+      .attr("aria-labelledby", "new-here-two-minutes")
+      .children(
+        h.h2.id("new-here-two-minutes").children(was(h, "try-it"), was(h, "the-model"), "New here? Two minutes."),
+        h.div
+          .class("overview-first-run")
+          .children(
+            h.div.class("overview-install").children(INSTALL_SLOT),
+            h.ol
+              .class("overview-first-run-steps")
+              .children(
+                OVERVIEW.firstRun.map(({ label, action, detail }) =>
+                  h.li.children(h.span.class("overview-step-label").children(label), h.code.children(action), h.span.children(detail)),
+                ),
+              ),
           ),
         h.p
           .class("overview-first-run-result")
-          .children(OVERVIEW.continuity, " ", h.a.attr("href", "/concepts#what-survives-what").children("Continuity details →")),
-      ),
-    h.section
-      .attr("aria-labelledby", "the-model")
-      .children(
-        h.h2.id("the-model").children("The model"),
-        h.figure
-          .class("overview-model")
-          .attr("aria-labelledby", "overview-model-caption")
-          .children(
-            h.div
-              .class("overview-model-server")
-              .children(
-                h.strong.children("Server"),
-                h.div
-                  .class("overview-model-sessions")
-                  .children(
-                    h.div
-                      .class("overview-model-session")
-                      .children(
-                        h.strong.children("Session"),
-                        h.div
-                          .class("overview-model-resource")
-                          .children(h.strong.children("Resource · terminal"), h.span.children("shell + output")),
-                      ),
-                    h.div
-                      .class("overview-model-intake")
-                      .children(h.strong.children("Intake · session"), h.span.children("Work without a destination")),
-                  ),
-              ),
-            h.div
-              .class("overview-model-clients")
-              .children(
-                h.span.children(h.strong.children("View · TUI pane")),
-                h.span.children(h.strong.children("View · desktop tile")),
-                h.span.children(h.strong.children("Agent · read / type")),
-              ),
-            h.figcaption.id("overview-model-caption").children(OVERVIEW.model, " ", h.a.attr("href", "/concepts").children("Full model →")),
-          ),
-      ),
-    h.section
-      .attr("aria-labelledby", "guides")
-      .children(
-        h.h2.id("guides").children("Guides"),
-        h.div
-          .class("overview-paths")
-          .children(
-            OVERVIEW.paths.map(({ href, title, text }) =>
-              h.a.attr("href", href).children(h.h3.children(title, " ", arrow(h, "→")), h.p.children(text)),
-            ),
-          ),
+          .children(OVERVIEW.continuity, " ", h.a.attr("href", "/getting-started").children("Walk through it")),
       ),
   );
 }
 
-const REFERENCE: ReadonlyArray<readonly [string, string]> = [
-  ["/concepts", "Core concepts"],
-  ["/reference", "CLI and configuration"],
-  ["/protocol", "Wire protocol"],
-  ["/architecture", "Architecture"],
-  ["/clients", "Clients and embedding"],
-  ["/terminal-mcp#docs-mcp-server", "Docs MCP (read-only)"],
-  ["/troubleshooting", "Troubleshooting"],
-  ["/docs", "All documentation"],
-];
-
-/** The overview's closing reference links, after the agent handoff. */
-export function OverviewReference<M>(h: Html.H<M>) {
+/** The docs home's next steps, and the way to everything else. */
+export function OverviewGuides<M>(h: Html.H<M>) {
   return h.section
-    .class("overview-reference")
-    .attr("aria-labelledby", "reference")
+    .attr("aria-labelledby", "then-try")
     .children(
-      h.div.children(h.h2.id("reference").children("Reference")),
-      h.div.class("overview-reference-links").children(REFERENCE.map(([href, label]) => h.a.attr("href", href).children(label))),
+      h.h2.id("then-try").children(was(h, "guides"), "Then try"),
+      h.div
+        .class("overview-paths")
+        .children(
+          OVERVIEW.paths.map(({ href, title, text }) =>
+            h.a.attr("href", href).children(h.h3.children(title, " ", arrow(h, "→")), h.p.children(text)),
+          ),
+        ),
+      h.p
+        .class("overview-everything")
+        .id("reference")
+        .children("After something exact? Press ", h.kbd.children("/"), " to search, or browse ", h.a.attr("href", "/docs").children("all the docs"), "."),
     );
 }

@@ -39,25 +39,38 @@ export function pageTitle(topic: string): string {
   return new RegExp(`\\b${SITE.name}\\b`, "i").test(topic) ? topic : `${topic} — ${SITE.name}`;
 }
 
-// Shared by the visible docs landing and its searchable Markdown representation.
+// Shared by the docs home and its searchable Markdown representation.
 export const OVERVIEW = {
-  title: "Overview",
-  summary: "A terminal multiplexer whose server you can drive from code.",
-  pitch: {
-    text:
-      "A background server owns the terminal. The TUI, desktop, and agents connect to it.",
+  title: "Your agents, still running",
+  nav: "Home",
+  summary:
+    "phux keeps your terminals, and the coding agents in them, going after you close the window. It shows which one needs you, and you can pick it up at your desk, on your phone or over SSH.",
+  picture: {
+    src: "/product/agents/claude-code.webp",
+    width: 1800,
+    height: 1080,
+    alt: "The phux desktop app. The sidebar lists two Claude Code sessions: api, which is working, and web, marked needs you.",
+    caption: "Two Claudes. One is busy, one needs an answer, and you can tell from here.",
   },
-  continuity: "Detach leaves it running. A server crash or reboot ends it.",
-  model: "Sessions own resources. Arrangements place them. Views show them.",
-  firstRun: [
-    { label: "Start", action: "phux", detail: "Open a shell." },
-    { label: "Detach", action: "C-a, then d", detail: "Leave it running." },
-    { label: "Return", action: "phux", detail: "Same shell, same output." },
+  agents: [
+    { href: "/claude-code", name: "Claude Code" },
+    { href: "/codex", name: "Codex" },
+    { href: "/opencode", name: "OpenCode" },
+    { href: "/pi", name: "Pi" },
+    { href: "/omp", name: "Oh My Pi" },
+    { href: "/grok", name: "Grok" },
   ],
+  install: "curl -fsSL https://phux.sh/install | sh",
+  firstRun: [
+    { label: "Start", action: "phux new work", detail: "A shell, in a session called work." },
+    { label: "Leave", action: "Ctrl-A, then d", detail: "Or just close the window." },
+    { label: "Come back", action: "phux attach work", detail: "Same shell, same output." },
+  ],
+  continuity: "Leaving never stops anything. A reboot does.",
   paths: [
-    { href: "/agents", title: "Coding agents", text: "Connect your agent host and see what its agents are doing." },
-    { href: "/remote", title: "Remote machines", text: "Reach another machine's server with one command." },
-    { href: "/getting-started", title: "Getting started", text: "First session, keys, and the tmux differences." },
+    { href: "/agent-waiting", title: "Who’s waiting for you", text: "One key takes you to the agent that stopped to ask." },
+    { href: "/agent-quickstart", title: "Agents working together", text: "Two agents, one hand-off, start to finish." },
+    { href: "/remote", title: "From another machine", text: "Your desktop’s sessions, on your laptop." },
   ],
 } as const;
 
