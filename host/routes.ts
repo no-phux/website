@@ -171,6 +171,7 @@ export function isMarketingOnlyPath(pathname: string): boolean {
     path === "/playground.json" ||
     path === "/try" || path.startsWith("/try/") ||
     /^\/install(?:-desktop)?(?:$|[./])/.test(path) ||
+    path === "/preview-2" ||
     path === "/demos" || path.startsWith("/demos/");
 }
 

@@ -38,6 +38,12 @@
 /install-desktop.sh
   Cache-Control: public, max-age=300
 
+# Printed by the last phux 1.x, so the address is permanent. Plain text, so a
+# browser shows the script instead of downloading it.
+/preview-2
+  Cache-Control: public, max-age=300
+  Content-Type: text/plain; charset=utf-8
+
 /embed
   Content-Security-Policy: frame-ancestors https://phall.io
   Referrer-Policy: strict-origin-when-cross-origin

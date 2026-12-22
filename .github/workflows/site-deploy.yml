@@ -88,6 +88,7 @@ jobs:
         run: |
           cmp phux/scripts/install-desktop.sh dist/install-desktop
           cmp phux/scripts/install-desktop.sh dist/install-desktop.sh
+          cmp phux/scripts/preview-2.sh dist/preview-2
           bun run --parallel check:built check:links verify:brand verify:docs verify:home verify:live-layout
 
       - name: Save verified assets
@@ -254,3 +255,18 @@ jobs:
             rm "$downloaded"
           done
           echo "desktop installer verified byte-for-byte at /install-desktop and /install-desktop.sh"
+          # The last phux 1.x prints this address and can't be changed: no -L,
+          # so a redirect fails here too. curl and a browser get the same bytes.
+          for agent in curl/8 Mozilla/5.0; do
+            downloaded="$(mktemp)"
+            answer="$(curl -sS --max-time 10 --retry 6 --retry-delay 5 --retry-all-errors \
+              -A "$agent" -H 'accept: text/html,*/*' -o "$downloaded" -w '%{http_code} %{content_type}' \
+              "https://phux.sh/preview-2?deployed=${GITHUB_SHA}")"
+            if [ "$answer" != '200 text/plain; charset=utf-8' ]; then
+              echo "https://phux.sh/preview-2 answered '${answer}' to ${agent}" >&2
+              exit 1
+            fi
+            cmp dist/preview-2 "$downloaded"
+            rm "$downloaded"
+          done
+          echo "preview-2 verified byte-for-byte"

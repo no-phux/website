@@ -175,6 +175,10 @@ installs the GPUI `Phux.app` from `desktop-vX.Y.Z` releases.
 `scripts/sync-docs.ts` copies both into `public/` on every build and all
 four destinations are gitignored, so a published installer cannot drift from
 the script the release tests exercise.
+`https://phux.sh/preview-2` serves `scripts/preview-2.sh` the same way, as plain
+text. The last phux 1.x prints that address and can't be changed, so it must
+never redirect or disappear; `host/preview-2.test.ts` and the deploy's own check
+hold it. Nothing on the site links to it.
 Two real files per installer rather than a redirect, because
 `curl https://phux.sh/install` has to work without `-L`.
 

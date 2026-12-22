@@ -65,7 +65,7 @@ const SYNCED_ROUTES_PATH = join(ROOT, "host/synced-docs.json");
 // bytes verbatim. Both filenames get the identical script rather than one
 // redirecting to the other, so `curl https://phux.sh/install` needs no -L to
 // follow.
-const INSTALLERS: { src: string; dests: readonly [string, string] }[] = [
+const INSTALLERS: { src: string; dests: readonly string[] }[] = [
   {
     src: join(PHUX_ROOT, "scripts/install.sh"),
     dests: ["public/install", "public/install.sh"],
@@ -73,6 +73,12 @@ const INSTALLERS: { src: string; dests: readonly [string, string] }[] = [
   {
     src: join(PHUX_ROOT, "scripts/install-desktop.sh"),
     dests: ["public/install-desktop", "public/install-desktop.sh"],
+  },
+  {
+    // What moving to phux 2.0 would do. The last phux 1.x prints this address
+    // and can't be changed, so it stays (host/preview-2.test.ts).
+    src: join(PHUX_ROOT, "scripts/preview-2.sh"),
+    dests: ["public/preview-2"],
   },
 ];
 
@@ -117,7 +123,7 @@ async function syncInstaller(): Promise<void> {
       await writeFile(join(ROOT, dest), script, { mode: 0o755 });
     }
   }
-  console.log("sync-docs: published /install and /install-desktop (+.sh)");
+  console.log("sync-docs: published /install and /install-desktop (+.sh), and /preview-2");
 }
 
 /** Serve the pictures the pages show from this site, not from GitHub (gitignored, rebuilt each run). */
