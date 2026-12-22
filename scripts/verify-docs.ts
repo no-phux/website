@@ -256,7 +256,7 @@ try {
     assert.ok(await page.getByRole("heading", { level: 1 }).isVisible(), `${slug}: readable task page`);
     await verifyPageCopy(page, base, `/${slug}`);
   }
-  await page.goto(`${base}/agents`);
+  await page.goto(`${base}/docs`);
   await page.locator('main a[href="/acp"]').first().click();
   await page.waitForURL(`${base}/acp`);
   await verifyPageCopy(page, base, "/acp");
