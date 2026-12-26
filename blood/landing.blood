@@ -1,93 +1,36 @@
 namespace landing
 
 priv const PAGE: str = """
-<section class="cover">
-  <div class="intro">
-    <p class="channel">Desktop preview / macOS + Linux</p>
-    <div class="title">
-      <span aria-hidden="true">Close the window.<br>Keep the session.</span>
-      <h1>Phux <em>Blood</em></h1>
-    </div>
-    <p class="lead">New desktop. Same session.</p>
-    <p>We’re rewriting our terminal multiplexer in Blood. Start a build in Phux, open the new desktop app and watch it finish in the same pane.</p>
-    <div class="actions">
-      <a href="https://github.com/no-phux/phux/blob/BLOOD/docs/blood-desktop.md#install">Get Phux Blood ↓</a>
-      <a href="/classic">Stable Phux →</a>
-    </div>
-    <small>Installing Blood also switches your phux CLI to the Blood channel.</small>
+<canvas class="world" aria-hidden="true" hidden></canvas>
+<div class="credit">
+  <h1>Phux <i>Blood</i></h1>
+  <p>Terminal multiplexer for macOS and Linux</p>
+  <div class="actions">
+    <a href="https://github.com/no-phux/phux/blob/BLOOD/docs/blood-desktop.md#install">Install preview <span>↗</span></a>
+    <a href="/classic">Stable release</a>
+    <a href="https://github.com/no-phux/phux/tree/BLOOD/blood">Source</a>
   </div>
-  <figure>
-    <div class="print">
-      <img src="/brand/images/mark.svg" alt="" width="512" height="512">
-      <canvas class="portrait" width="512" height="512" hidden></canvas>
-      <canvas class="world" aria-hidden="true" hidden></canvas>
-    </div>
-    <figcaption hidden>
-      <button type="button" data-position="0">Classic</button>
-      <input type="range" min="0" max="100" value="100" aria-label="Transition from classic Phux to Blood">
-      <button type="button" data-position="100">Blood</button>
-    </figcaption>
-    <div class="transport" hidden>
-      <button type="button" class="cut">Split the light</button>
-      <button type="button" class="hold">Pause</button>
-    </div>
-  </figure>
-</section>
-<section class="source">
-  <h2>Inside the rewrite</h2>
-  <p>The interactive film runs inside this tab. Phux splits the scene into panes and <a href="https://blood-lang.org">Blood</a> directs the flight through them. No remote shell or account.</p>
-  <nav aria-label="Blood source code">
-    <a href="https://github.com/no-phux/phux/tree/BLOOD/blood/engine">01 &nbsp; Terminal engine ↗</a>
-    <a href="https://github.com/no-phux/phux/tree/BLOOD/blood/client">02 &nbsp; Terminal client ↗</a>
-    <a href="https://github.com/no-phux/phux/tree/BLOOD/blood/desktop">03 &nbsp; Desktop app ↗</a>
-  </nav>
-  <a href="/classic#live-workspace">Try stable Phux in your browser →</a>
-</section>
+</div>
+<div class="transport" hidden>
+  <button type="button" class="cut" aria-label="Split pane" title="Split pane">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg>
+  </button>
+  <button type="button" class="hold" aria-label="Pause" title="Pause">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg>
+  </button>
+  <button type="button" class="cinema" aria-label="Film only" title="Film only" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg>
+  </button>
+</div>
+<aside>
+  <p>Phux Blood uses your existing sessions. The preview installer also switches the CLI to the Blood channel.</p>
+  <a href="/classic#live-workspace">Browser demo</a>
+  <a href="https://github.com/no-phux/website/tree/main/blood">Film source</a>
+</aside>
 """
 
-// Astro reads the UTF-8 fragment at build time, including for script-free visits.
 @export("page_byte")
-pub fn page_byte(offset: u32) -> u32 {
-    let i = offset.to_u64()
-    if i >= PAGE.len() { return 0 }
-    PAGE.byte(i).to_u32()
-}
-
-@export("progress")
-pub fn progress(ms: i32) -> i32 {
-    std.num.clamp<i32>((ms - 400) / 26, 0, 100)
-}
-
-// A different capillary length for each four-pixel column.
-@export("front")
-pub fn front(x: i32, percent: i32) -> i32 {
-    let col = x / 4
-    let drip = (col * col * 131 + col * 71) % 113
-    (percent * 656 / 100) + drip - 120
-}
-
-// Bend the reflected strips around two offset centres.
-priv fn fold(n: i32) -> i32 {
-    let v = (n + 16384) % 512 - 256
-    std.num.max<i32>(v, -v)
-}
-
-@export("shade")
-pub fn shade(x: i32, y: i32) -> i32 {
-    let a = (x - 196) * (x - 196) + (y - 285) * (y - 285)
-    let b = (x - 365) * (x - 365) + (y - 165) * (y - 165)
-    let ripple = fold(b / 93 + x)
-    let light = fold(a / 56 + y * 3 - x + ripple * ripple / 240)
-    let red = std.num.min<i32>(255, 47 + light * 2)
-    let green = light / 8 + std.num.max<i32>(0, light - 208) * 4
-    let blue = green + 18
-    red + green * 256 + blue * 65536
-}
-
-test "every column starts silver and ends red" {
-    for i in 0..512 {
-        let x = i.to_i32()
-        assert front(x, progress(0)) < 0
-        assert front(x, progress(3000)) >= 512
-    }
+pub fn page_byte(i: u32) -> u32 {
+    if i.to_u64() >= PAGE.len() { return 0 }
+    PAGE.byte(i.to_u64()).to_u32()
 }

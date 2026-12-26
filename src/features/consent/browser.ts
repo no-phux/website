@@ -9,6 +9,8 @@ function startConsent() {
 }
 
 export function startConsentIfUndecided() {
+  // Keep the screening uninterrupted. Opt-in remains available in the footer.
+  if (document.querySelector(".blood .world")) return;
   if (consentState() !== null) return;
   if ("requestIdleCallback" in window) requestIdleCallback(startConsent, { timeout: 2000 });
   else setTimeout(startConsent, 200);

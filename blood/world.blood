@@ -1,78 +1,206 @@
 namespace landing
 
-// A single 22-second take. Both ends meet on the fox. The layout can also
-// change mid-shot: the projection eases towards the new Phux rectangles.
-priv fn ease(x: f32) -> f32 {
-    let t = std.num.clamp<f32>(x, 0.0, 1.0)
-    t * t * (3.0 - 2.0 * t)
+priv fn ramp(t: f32) -> f32 {
+    let x = std.num.clamp<f32>(t, 0.0, 1.0)
+    x * x * (3.0 - 2.0 * x)
 }
 
-@export("aperture")
-pub fn aperture(s: f32) -> f32 {
-    ease((s - 2.8) / 2.6) * ease((21.8 - s) / 3.1)
-}
+// The first exposure goes from the silver of the old mark to red.
+@export("exposure")
+pub fn exposure(s: f32) -> f32 { ramp(s / 2.4) }
 
 @export("division")
 pub fn division(s: f32) -> i32 {
-    if s >= 9.0 && s < 16.0 { return 2 }
+    if s >= 15.0 && s < 23.0 { return 2 }
     1
 }
 
-// A luminous filament winds twice around the centre and three times
-// around the tube. Open the braid into two rotating, corrugated discs.
+@export("approach")
+pub fn approach(s: f32) -> f32 {
+    let fall = ramp((s - 2.0) / 13.0)
+    1.0 + 3.8 * fall * fall * ramp((21.0 - s) / 6.0)
+}
+
 priv const VERTEX: str = """
 #version 300 es
-precision highp float;
-layout(location=0) in vec2 seed;
-uniform vec2 gaze, centre, scale, size;
-uniform float seconds, flight, branch, ink;
-out vec3 radiance;
-float hash(float v) { return fract(sin(v * 13.521) * 4375.35); }
-mat2 turn(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
 void main() {
-  float i = float(gl_VertexID);
-  float u = hash(i + 17.), v = hash(i + 53.), w = hash(i + 91.);
-  float t = seconds, a = 6.283185 * u;
-  float b = 6.283185 * v + a * 23. + t;
-  float dust = pow(w, 18.);
-  float tube = .086 + .035 * sin(5.*b) + .65 * dust;
-  float r = .77 + .32*cos(3.*a) + tube*cos(b);
-  vec3 knot = vec3(r*cos(2.*a), r*sin(2.*a), .32*sin(3.*a) + tube*sin(b));
-  knot.yz = turn(.45*t + gaze.y) * knot.yz;
-  knot.xy = turn(.28*t + gaze.x) * knot.xy;
-  float radius = .16 + .91*sqrt(v);
-  float angle = a + t * (.22 + branch*.04) / radius;
-  vec3 disk = vec3(radius*cos(angle),radius*sin(angle),
-    .14*sin(4.*angle + 11.*radius + t) + .25*dust);
-  disk.yz = turn(.94 + gaze.y) * disk.yz;
-  disk.xy = turn(.5*sin(t*.46) + gaze.x + branch) * disk.xy;
-  float unfold = smoothstep(8.,11.,t) * (1.-smoothstep(15.,18.,t));
-  vec3 p = mix(knot, disk, unfold);
-  float dive = exp(-pow(abs(t-6.7)*.85,2.)) + exp(-pow(abs(t-17.8),2.));
-  float lens = (1. + 1.65*dive) / max(.28, 1.42-p.z*.57);
-  vec2 target = p.xy*lens + gaze*.12;
-  vec2 pos = mix(seed, target, flight);
-  gl_Position = vec4((centre + pos*scale) / size * 2.,0.,1.);
-  float pulse = pow(.5+.5*cos(a-t*1.27),12.);
-  float band = pow(.5+.5*sin(43.*radius-t*3.),6.);
-  float heat = mix(pulse,band,unfold);
-  float blur = dust * 5. + abs(p.z)*dive*4.;
-  gl_PointSize = (1.55 + w + blur) * clamp(size.y/780.,.75,1.7);
-  vec3 hot = mix(vec3(1.,.028,.044),vec3(1.,.65,.38),heat);
-  vec3 hue = mix(vec3(.44,.58,.72),hot,ink);
-  float strand = .25 + .75*pow(.5+.5*cos(b*4.),4.);
-  radiance = hue * (.19 + heat*1.6) * strand / (1.+blur*.5);
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(p * 2.0 - 1.0, 0., 1.);
 }
 """
 
+// An art-directed lens. The near side of the disc crosses the silhouette;
+// its far side is sampled again in a curved strip above and below the rim.
 priv const FRAGMENT: str = """
 #version 300 es
 precision highp float;
-in vec3 radiance;
+uniform vec2 dimensions, origin, gaze, screenSize;
+uniform float seconds, red, zoom, branch, manual;
 out vec4 color;
+
+float rand(vec2 p) {
+  vec3 v = fract(p.xyx * vec3(.1031,.1030,.0973));
+  v += dot(v, v.yzx + 33.33);
+  return fract((v.x + v.y) * v.z);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f*f*(3.-2.*f);
+  return mix(mix(rand(i),rand(i+vec2(1,0)),f.x),
+             mix(rand(i+vec2(0,1)),rand(i+1.),f.x),f.y);
+}
+float stream(vec2 p) {
+  float n = .54*noise(p);
+  p = p*2.17+13.7;
+  n += .27*noise(p);
+  p = p*2.13-4.6;
+  return n + .13*noise(p) + .06*noise(p*2.31);
+}
+float stars(vec2 p, float grid) {
+  vec2 cell = p*grid;
+  float seed = rand(floor(cell));
+  vec2 d = fract(cell) - (.12+.76*vec2(fract(seed*43.),fract(seed*71.)));
+  return smoothstep(.94,1.,seed)*exp(-dot(d,d)*460.);
+}
+vec3 fire(float power) {
+  vec3 heat = vec3(1.65,.116,.034)*power + vec3(.3,.21,.115)*power*power;
+  return mix(vec3(.72,.81,.93)*power,heat,red);
+}
+vec3 lens(vec2 uv, vec2 size, float t) {
+  float shortSide = min(size.x,size.y);
+  float wide = smoothstep(.8,1.35,size.x/size.y);
+  vec2 centre = mix(vec2(.5,.625),vec2(.59,.56),wide);
+  vec2 p = (uv-centre)*size/(shortSide*mix(.265,.215,wide)*zoom);
+  p -= gaze*.18;
+  float fly = smoothstep(1.,4.8,zoom);
+  float roll = .175 + .067*sin(t*.19635) + gaze.x*.09 + fly*1.34;
+  p = mat2(cos(roll),-sin(roll),sin(roll),cos(roll))*p;
+  p -= vec2(1.02,.06)*fly;
+  float r = max(.001,length(p));
+  float angle = atan(p.y,p.x);
+  float x = p.x;
+  float side = clamp(.58-.28*x,.08,1.);
+  float edge = max(fwidth(r),.002);
+  float outside = smoothstep(1.-edge,1.+edge,r);
+  vec2 sky = p*(1.-.82/(r*r+.05)) + gaze*.13;
+  float dust = stars(sky,13.)*.83 + stars(sky,32.)*.29;
+  float haze = pow(stream(sky*.82+vec2(.014*t,0.)),3.);
+  float halo = exp(-abs(r-1.)*1.55);
+  vec3 c = vec3(.7,.79,1.)*dust + fire(haze*(.15+.51*halo) + .054*halo);
+
+  // High, thin image of the far disc. The lower reflection is compressed.
+  float h = p.y > 0. ? 1. : .93;
+  float d = length(vec2(x,p.y/h));
+  float elevation = abs(p.y)/r;
+  float bend = d - 1.035 - .075*elevation;
+  float flow = t*.29 + angle*2.7;
+  float ripple = stream(vec2(flow,bend*31.));
+  float thread = mix(noise(vec2(flow*3.,bend*151.+ripple*2.)),.5,smoothstep(.5,1.5,edge*151.));
+  float arc = exp(-abs(bend)*mix(8.,33.,step(bend,0.))) * (.18+2.2*ripple*ripple+thread);
+  arc *= (.28+.9*side)*smoothstep(.03,.45,elevation);
+  c += fire(arc*(p.y>0.?1.25:.47));
+  c *= outside;
+  float rim = abs(r-1.);
+  c += fire(.14*exp(-rim*18.) + 1.6*exp(-rim/max(edge,.004)))*(.36+side);
+
+  // Orbiting bands, foreshortened almost to a line at the horizon.
+  float height = .115 + .04*sin(.19635*t)+.06*gaze.y;
+  float y = p.y + .105/(.55+x*x);
+  float radius = length(vec2(x,y/height));
+  float front = 1.-smoothstep(-.025,.025,y);
+  float occlusion = max(front, outside*smoothstep(.8,1.42,abs(x)));
+  float orbit = atan(y/height,x)*2. + t*1.36/max(1.,radius);
+  float gas = stream(vec2(orbit,radius*5.));
+  float footprint = fwidth(radius);
+  float fine = mix(noise(vec2(orbit*4.,radius*43.+gas*4.)),.5,smoothstep(.4,1.4,footprint*43.));
+  float band = pow(.5+.5*sin(radius*52.+gas*7.),4.);
+  band = mix(band,.2734,smoothstep(.7,3.1,footprint*52.));
+  float mass = smoothstep(1.22,1.52,radius)*exp(-.61*max(0.,radius-1.52));
+  float energy = (.14+gas*gas*2.9+fine*.31+band*.65)*mass*(.56+side);
+  c += fire(energy*occlusion);
+  float line = abs(y);
+  c += fire((.25*exp(-line*6.) + 1.3*exp(-line*63.))*exp(-abs(x)*.44)) * max(outside,.12);
+  c += fire(.09*exp(-abs(p.y)*1.7)*haze);
+  return c;
+}
+
+// The other side of the split. The first light grazes cloud tops before
+// crossing the limb. The moon passes in front of the light a moment later.
+vec3 dawn(vec2 uv, vec2 size, float t) {
+  float duration = clamp((t-15.)/14.,0.,1.);
+  float pull = smoothstep(0.,1.,duration);
+  float aspect = size.x/size.y;
+  vec2 p = (uv-vec2(.5,.58))*vec2(aspect,1.);
+  p += gaze*.032;
+  float tilt = .32-.53*pull;
+  p = mat2(cos(tilt),-sin(tilt),sin(tilt),cos(tilt))*p;
+  float radius = 1.58-.96*pull;
+  vec2 q = p+vec2(.13-.24*pull,radius-.1+.19*pull);
+  float d = length(q)-radius;
+  float aa = max(fwidth(d),.0005);
+  float sky = smoothstep(-aa,aa,d);
+  float a = -.17+.46*duration;
+  vec2 sun = vec2(sin(a),cos(a))*(radius-.042+.19*pull);
+  vec2 delta = q-sun;
+  float s = length(delta);
+  vec2 space = p*.9+vec2(.007*t,0.);
+  vec3 c = vec3(.59,.78,1.)*(stars(space,24.)+.3*stars(space,57.));
+  float nebula = stream(space*3.3+4.);
+  c += vec3(.054,.10,.22)*pow(nebula,3.)*exp(-abs(p.y-.45*p.x)*4.);
+  // Pass the moon over the star, then match its silhouette to the first shot.
+  float pass = smoothstep(21.,26.,t);
+  float eclipse = smoothstep(24.,29.,t);
+  float wide = smoothstep(.8,1.35,aspect);
+  vec2 frame = mix(vec2(.5,.625),vec2(.59,.56),wide);
+  float targetRadius = min(1.,aspect)*mix(.265,.215,wide);
+  vec2 target = (frame-vec2(.5,.58))*vec2(aspect,1.) + gaze*(.032+.18*targetRadius);
+  target = mat2(cos(tilt),-sin(tilt),sin(tilt),cos(tilt))*target;
+  vec2 transit = mix(vec2(.32-.24*duration,.215),sun-q+p,pass);
+  vec2 centre = mix(transit,target,eclipse);
+  float mr = mix(.037,targetRadius,eclipse);
+  vec2 lunar = p-centre;
+  float moon = length(lunar)-mr;
+  float transmission = 1.-smoothstep(24.,26.,t);
+  float scatter = exp(-s*4.7)*(.15+.85*transmission);
+  vec3 air = mix(vec3(.055,.28,.77),vec3(2.4,.39,.1),scatter);
+  c += air*(.45*exp(-max(0.,d)*29.)+1.6*exp(-abs(d)*163.));
+  c += vec3(1.,.64,.32)*(scatter*.6+4.*exp(-s*31.)*transmission) + vec3(11.)*exp(-s*s*1750.)*transmission;
+  c *= sky;
+  float depth = sqrt(max(0.,radius*radius-dot(q,q)));
+  vec2 ground = vec2(atan(q.x,q.y)*radius+.012*t,depth);
+  float cloud = stream(ground*vec2(12.,27.)+stream(ground*4.)*3.);
+  float ridge = smoothstep(.48,.81,cloud+noise(ground*160.)*.16);
+  float night = smoothstep(.0,.35,depth);
+  float ports = pow(rand(floor(ground*650.)),18.)*smoothstep(.55,.73,stream(ground*19.));
+  vec3 terrain = vec3(.34,.54,.87)*(.09+ridge)*exp(-depth*5.);
+  terrain += vec3(1.,.39,.085)*ports*night;
+  terrain += vec3(2.,.46,.18)*scatter*ridge*exp(-depth*7.);
+  c += terrain*(1.-sky);
+  c += air*exp(-abs(d)*310.)*1.85;
+  c *= smoothstep(-aa,aa,moon);
+  float rim = exp(-abs(moon)/max(.0014,aa));
+  c += mix(vec3(.67,.83,1.),vec3(1.,.26,.08),eclipse)*rim*(.55-.4*lunar.y/mr);
+  c += fire(2.6*exp(-abs(moon)*116.)*eclipse);
+  float flare = smoothstep(-.02,.01,length(sun)-radius)*smoothstep(.001,.035,moon)*transmission;
+  c += vec3(1.,.46,.22)*flare*(.29*exp(-s*5.)+exp(-abs(delta.y)*380.-s*6.));
+  return c;
+}
+
 void main() {
-  vec2 d = gl_PointCoord*2.-1.;
-  color = vec4(radiance*exp(-3.2*dot(d,d)),1.);
+  vec2 pixel = gl_FragCoord.xy;
+  float t = seconds;
+  // At both cuts the cameras share one projection across the divider.
+  float open = smoothstep(15.,17.,t)*(1.-smoothstep(19.,22.7,t));
+  float framing = mix(open,1.,manual);
+  vec2 size = mix(screenSize,dimensions,framing);
+  vec2 uv = (pixel-origin*framing)/size;
+  float sunrise = mix(smoothstep(20.7,22.7,t),smoothstep(15.,16.7,t),branch);
+  sunrise *= 1.-smoothstep(28.3,30.5,t);
+  sunrise = mix(sunrise,branch,manual);
+  vec3 c = vec3(0.);
+  if (sunrise < 1.) c = (1.-sunrise)*lens(uv,size,t-32.*step(26.,t));
+  if (sunrise > 0.) c += sunrise*dawn(uv,size,t);
+  color = vec4(1.-exp(-c)+(rand(pixel)-.5)*.038,1.);
 }
 """
 
@@ -88,10 +216,18 @@ pub fn fragment_byte(i: u32) -> u32 {
     FRAGMENT.byte(i.to_u64()).to_u32()
 }
 
-test "the take lands back on one unbroken fox" {
-    assert aperture(0.0) == 0.0
-    assert aperture(22.0) == 0.0
-    assert aperture(11.0) == 1.0
-    assert division(11.0) == 2
-    assert division(22.0) == 1
+test "the silver exposure happens once" {
+    assert exposure(0.0) == 0.0
+    assert exposure(3.0) == 1.0
+    assert exposure(32.0) == 1.0
+}
+
+test "both ends meet in one pane at the same distance" {
+    assert approach(0.0) == approach(32.0)
+    assert approach(12.0) > 2.0
+    assert division(0.0) == 1
+    assert division(15.0) == 2
+    assert division(19.0) == 2
+    assert division(23.0) == 1
+    assert division(32.0) == 1
 }

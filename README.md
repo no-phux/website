@@ -18,16 +18,19 @@ bun run dev
 
 ## Code layout
 
-`blood/landing.blood` owns the homepage HTML and the fox transition.
+`blood/landing.blood` owns the homepage HTML.
 `blood/world.blood` carries the shot timing and WebGL2 shaders. Astro
 reads the checked-in WebAssembly module at build time. The browser loads
-the same module for the interactive print. `src/features/home/world.ts`
-projects particles into the rectangles returned by one local instance of
+the same module for the film. `src/features/home/world.ts`
+draws a separate view into each rectangle returned by one local instance of
 the [Phux kernel](hero/README.md). There is no terminal or remote process
 behind the film. Stable downloads and the local
-playground remain at `/classic`. To retire the introduction, remove the old
-headline and scrubber, set the ink uniform to 1 in `src/features/home/world.ts`
-and paint at 100% directly in `src/features/home/blood.ts`.
+playground remain at `/classic`. The silver-to-red introduction runs once.
+To retire it, return `1.0` from `exposure` and update its test.
+Use `/?t=18` to hold the split or `/?t=27` to inspect the eclipse.
+Times are in seconds from 0 up to 32. Film only hides the page furniture;
+Escape brings it back. `public/horizon.webp` is a still from the shader
+for browsers without WebGL2 or JavaScript.
 
 Rebuild after editing the Blood source, using the Phux Blood compiler
 (`anomalyco/blood` revision `d431a07ee73d0be7ce9fdeb87f2321719a64516c`)
