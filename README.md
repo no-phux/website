@@ -18,6 +18,27 @@ bun run dev
 
 ## Code layout
 
+`blood/landing.blood` owns the homepage HTML and the fox transition.
+`blood/world.blood` carries the shot timing and WebGL2 shaders. Astro
+reads the checked-in WebAssembly module at build time. The browser loads
+the same module for the interactive print. `src/features/home/world.ts`
+projects particles into the rectangles returned by one local instance of
+the [Phux kernel](hero/README.md). There is no terminal or remote process
+behind the film. Stable downloads and the local
+playground remain at `/classic`. To retire the introduction, remove the old
+headline and scrubber, set the ink uniform to 1 in `src/features/home/world.ts`
+and paint at 100% directly in `src/features/home/blood.ts`.
+
+Rebuild after editing the Blood source, using the Phux Blood compiler
+(`anomalyco/blood` revision `d431a07ee73d0be7ce9fdeb87f2321719a64516c`)
+and `wasm-ld`:
+
+```sh
+cd blood
+blood test .
+blood build . --target wasm32 --emit cdylib --release -o landing.wasm
+```
+
 | Path | Owns |
 | --- | --- |
 | `src/pages/` | Astro routes, metadata, and page composition |

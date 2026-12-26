@@ -1,0 +1,97 @@
+namespace landing
+
+// A single 22-second take. Both ends meet on the fox. The layout can also
+// change mid-shot: the projection eases towards the new Phux rectangles.
+priv fn ease(x: f32) -> f32 {
+    let t = std.num.clamp<f32>(x, 0.0, 1.0)
+    t * t * (3.0 - 2.0 * t)
+}
+
+@export("aperture")
+pub fn aperture(s: f32) -> f32 {
+    ease((s - 2.8) / 2.6) * ease((21.8 - s) / 3.1)
+}
+
+@export("division")
+pub fn division(s: f32) -> i32 {
+    if s >= 9.0 && s < 16.0 { return 2 }
+    1
+}
+
+// A luminous filament winds twice around the centre and three times
+// around the tube. Open the braid into two rotating, corrugated discs.
+priv const VERTEX: str = """
+#version 300 es
+precision highp float;
+layout(location=0) in vec2 seed;
+uniform vec2 gaze, centre, scale, size;
+uniform float seconds, flight, branch, ink;
+out vec3 radiance;
+float hash(float v) { return fract(sin(v * 13.521) * 4375.35); }
+mat2 turn(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
+void main() {
+  float i = float(gl_VertexID);
+  float u = hash(i + 17.), v = hash(i + 53.), w = hash(i + 91.);
+  float t = seconds, a = 6.283185 * u;
+  float b = 6.283185 * v + a * 23. + t;
+  float dust = pow(w, 18.);
+  float tube = .086 + .035 * sin(5.*b) + .65 * dust;
+  float r = .77 + .32*cos(3.*a) + tube*cos(b);
+  vec3 knot = vec3(r*cos(2.*a), r*sin(2.*a), .32*sin(3.*a) + tube*sin(b));
+  knot.yz = turn(.45*t + gaze.y) * knot.yz;
+  knot.xy = turn(.28*t + gaze.x) * knot.xy;
+  float radius = .16 + .91*sqrt(v);
+  float angle = a + t * (.22 + branch*.04) / radius;
+  vec3 disk = vec3(radius*cos(angle),radius*sin(angle),
+    .14*sin(4.*angle + 11.*radius + t) + .25*dust);
+  disk.yz = turn(.94 + gaze.y) * disk.yz;
+  disk.xy = turn(.5*sin(t*.46) + gaze.x + branch) * disk.xy;
+  float unfold = smoothstep(8.,11.,t) * (1.-smoothstep(15.,18.,t));
+  vec3 p = mix(knot, disk, unfold);
+  float dive = exp(-pow(abs(t-6.7)*.85,2.)) + exp(-pow(abs(t-17.8),2.));
+  float lens = (1. + 1.65*dive) / max(.28, 1.42-p.z*.57);
+  vec2 target = p.xy*lens + gaze*.12;
+  vec2 pos = mix(seed, target, flight);
+  gl_Position = vec4((centre + pos*scale) / size * 2.,0.,1.);
+  float pulse = pow(.5+.5*cos(a-t*1.27),12.);
+  float band = pow(.5+.5*sin(43.*radius-t*3.),6.);
+  float heat = mix(pulse,band,unfold);
+  float blur = dust * 5. + abs(p.z)*dive*4.;
+  gl_PointSize = (1.55 + w + blur) * clamp(size.y/780.,.75,1.7);
+  vec3 hot = mix(vec3(1.,.028,.044),vec3(1.,.65,.38),heat);
+  vec3 hue = mix(vec3(.44,.58,.72),hot,ink);
+  float strand = .25 + .75*pow(.5+.5*cos(b*4.),4.);
+  radiance = hue * (.19 + heat*1.6) * strand / (1.+blur*.5);
+}
+"""
+
+priv const FRAGMENT: str = """
+#version 300 es
+precision highp float;
+in vec3 radiance;
+out vec4 color;
+void main() {
+  vec2 d = gl_PointCoord*2.-1.;
+  color = vec4(radiance*exp(-3.2*dot(d,d)),1.);
+}
+"""
+
+@export("vertex_byte")
+pub fn vertex_byte(i: u32) -> u32 {
+    if i.to_u64() >= VERTEX.len() { return 0 }
+    VERTEX.byte(i.to_u64()).to_u32()
+}
+
+@export("fragment_byte")
+pub fn fragment_byte(i: u32) -> u32 {
+    if i.to_u64() >= FRAGMENT.len() { return 0 }
+    FRAGMENT.byte(i.to_u64()).to_u32()
+}
+
+test "the take lands back on one unbroken fox" {
+    assert aperture(0.0) == 0.0
+    assert aperture(22.0) == 0.0
+    assert aperture(11.0) == 1.0
+    assert division(11.0) == 2
+    assert division(22.0) == 1
+}

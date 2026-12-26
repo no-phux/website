@@ -1,0 +1,5 @@
+Package {
+    name: "landing"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["page_byte", "front", "shade", "progress", "vertex_byte", "fragment_byte", "aperture", "division"] }
+}

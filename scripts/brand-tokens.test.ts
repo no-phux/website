@@ -56,6 +56,8 @@ describe("brand token stylesheet", () => {
       "src/features/docs/reader/styles/search.css",
       "src/features/docs/reader/styles/narrow.css",
       "src/pages/index.astro",
+      "src/pages/classic.astro",
+      "src/features/home/blood.css",
       "src/features/home/home.css",
       "src/features/home/Recordings.astro",
       "src/features/home/SpareTerminal.astro",

@@ -121,7 +121,7 @@ stage, three quiet feature columns and a dark closing panel. The hero pairs the
 two-tone headline with the device-aware install action, beside the lede and `All platforms`
 disclosure, leading directly into the interactive browser-local phux
 multiplexer (`#live-workspace`) above the fold. There is no separate `/try`
-page; legacy `/try` requests redirect to `/#live-workspace`. `HOME` in
+page at `/classic`; legacy `/try` requests redirect to `/classic#live-workspace`. `HOME` in
 `src/lib/site.ts` owns the headline, lede and metadata.
 
 Below the live workspace, `#agents` (`src/features/agents/`) is Fluid's Tabs

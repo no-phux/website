@@ -52,11 +52,12 @@ require .github/workflows/site-deploy.yml 'if [ "$shebang" != '"'"'#!/bin/sh'"'"
 
 require src/features/install/install.ts 'install-desktop | sh'
 require src/features/install/install.ts 'id: "mobile", label: "Mobile", command: ""'
-require src/pages/index.astro 'installTargets'
+require src/pages/index.astro 'blood/landing.wasm'
+require src/pages/classic.astro 'installTargets'
 # The homepage's iPhone access lives in the install dock island; /more keeps
 # the static form. Both post the same TestFlight request.
-require src/pages/index.astro 'renderInstallDock('
-require src/pages/index.astro 'testflight: iosDownload'
+require src/pages/classic.astro 'renderInstallDock('
+require src/pages/classic.astro 'testflight: iosDownload'
 require src/features/install/install-dock.ts '.id("beta-form")'
 require src/features/install/install-dock.ts 'href: h.props.testflight'
 require src/features/install/install-dock.ts 'requestBeta(email, website)'
@@ -65,10 +66,12 @@ require src/features/install/MobileAccessForm.astro 'href: iosDownload'
 require src/pages/more.astro '<MobileAccessForm'
 require src/pages/more.astro 'wireBetaRequest('
 # The homepage install switcher names only shipped platforms.
-forbid src/pages/index.astro 'iPhone'
-forbid src/pages/index.astro 'Android'
-forbid src/pages/index.astro 'TestFlight' 
-forbid src/pages/index.astro '-s -- --channel next'
+for page in src/pages/index.astro src/pages/classic.astro blood/landing.blood; do
+  forbid "$page" 'iPhone'
+  forbid "$page" 'Android'
+  forbid "$page" 'TestFlight'
+  forbid "$page" '-s -- --channel next'
+done
 forbid src/features/install/install.ts '-s -- --channel next'
 
 if [ "$failures" -ne 0 ]; then

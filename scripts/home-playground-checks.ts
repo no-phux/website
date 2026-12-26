@@ -24,7 +24,7 @@ export async function verifyPlayground(page: Page, base: string, artifacts: stri
     });
   });
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(base);
+  await page.goto(`${base}/classic`);
   const home = page.locator("#live-workspace");
   const snapshot = () => page.evaluate(() => window.phuxDemo.snapshot());
   const settle = () => home.evaluate(async el => {

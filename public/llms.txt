@@ -52,7 +52,7 @@ npx skills add no-phux/skills                    # agent skills
   [Server card](https://phux.sh/.well-known/mcp/server-card.json).
 - [Agent skills](https://phux.sh/.well-known/agent-skills/index.json):
   `using-phux`, `using-phux-mcp`, `using-phux-tools`.
-- [Try phux](https://phux.sh/#live-workspace): interactive browser-local
+- [Try phux](https://phux.sh/classic#live-workspace): interactive browser-local
   multiplexer with a live PHUX registry and sandboxed JavaScript programs.
   Scroll through browser, desktop, phone and terminal views. Split, swap, resize, zoom,
   detach and reattach in one tab. The [playground manifest](https://phux.sh/playground.json)

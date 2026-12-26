@@ -20,9 +20,48 @@ const root = resolve(import.meta.dir, "../dist");
 const artifacts = resolve(import.meta.dir, "../.home-check");
 const server = homeServer(root);
 const base = `http://127.0.0.1:${server.port}`;
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
 try {
   await mkdir(artifacts, { recursive: true });
+  const cover = await localContext(browser, base, { reducedMotion: "reduce" });
+  const landing = await cover.newPage();
+  await landing.goto(base);
+  await declineAnalytics(landing);
+  const slider = landing.getByRole("slider");
+  await slider.waitFor();
+  assert.equal(await slider.inputValue(), "100");
+  const fox = landing.locator(".blood .portrait");
+  const red = await fox.evaluate((node: HTMLCanvasElement) => node.toDataURL());
+  await landing.getByRole("button", { name: "Classic" }).click();
+  assert.equal(await slider.inputValue(), "0");
+  assert.notEqual(await fox.evaluate((node: HTMLCanvasElement) => node.toDataURL()), red);
+  await slider.press("End");
+  assert.equal(await slider.inputValue(), "100");
+  if (await landing.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))) {
+    const world = landing.locator(".world");
+    await world.waitFor();
+    await landing.locator(".cut").click();
+    assert.equal(await world.getAttribute("data-panes"), "2");
+    await landing.locator(".cut").click();
+    assert.equal(await world.getAttribute("data-panes"), "1");
+  }
+  await landing.emulateMedia({ reducedMotion: "no-preference" });
+  await landing.reload({ waitUntil: "domcontentloaded" });
+  await landing.waitForFunction(() => document.querySelector<HTMLInputElement>(".blood input")!.valueAsNumber < 100);
+  await landing.waitForFunction(() => document.querySelector<HTMLInputElement>(".blood input")?.value === "100");
+  for (const width of [320, 390, 800, 1440]) {
+    await landing.setViewportSize({ width, height: 900 });
+    assert.ok(await landing.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await capture(landing, `${artifacts}/blood-${width}.png`);
+  }
+  await cover.close();
+  const plain = await localContext(browser, base, { javaScriptEnabled: false });
+  const pageWithoutJs = await plain.newPage();
+  await pageWithoutJs.goto(base);
+  assert.equal(await pageWithoutJs.locator("h1").textContent(), "Phux Blood");
+  assert.equal(await pageWithoutJs.locator(".actions a").last().getAttribute("href"), "/classic");
+  assert.equal(await pageWithoutJs.locator("figcaption").isVisible(), false);
+  await plain.close();
   const context = await localContext(browser, base, { userAgent: platformVisitors.mac.userAgent, viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], hasTouch: true });
   await context.addInitScript(() => Object.defineProperty(navigator, "maxTouchPoints", { get: () => 0 }));
   // Offline acceptance: never allocate production demo sessions or use real identity.
@@ -43,7 +82,7 @@ try {
       body: JSON.stringify({ ok: true, status: "invited" }),
     });
   });
-  await page.goto(`${base}/`);
+  await page.goto(`${base}/classic`);
   assert.ok(!requests.some(url => url.endsWith(".mp4")), "no clips fetched before interaction");
   await declineAnalytics(page);
   await verifyHomeContent(page);
@@ -139,10 +178,10 @@ try {
   await verifyHomeAuthReturn(page, base);
   assert.deepEqual(errors, [], "no browser exceptions");
   await context.close();
-  await verifyDeviceInstalls(browser, base, artifacts);
-  await verifyLinuxRune(browser, base, artifacts);
+  await verifyDeviceInstalls(browser, `${base}/classic`, artifacts);
+  await verifyLinuxRune(browser, `${base}/classic`, artifacts);
   await verifyEmailFallback(browser, base);
-  await verifyStaticHome(browser, base);
+  await verifyStaticHome(browser, `${base}/classic`);
   console.log("PASS home: device installs and beta, local playground and agent hooks, responsive layouts, no-JS, idle budget, legacy auth.");
 } finally {
   await browser.close();

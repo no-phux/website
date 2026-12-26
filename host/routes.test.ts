@@ -290,7 +290,7 @@ describe("host routing", () => {
     });
     expect(routeRequest(SITE_HOST, urlOn(SITE_HOST, "/try"))).toEqual({
       kind: "redirect",
-      location: "https://phux.sh/#live-workspace",
+      location: "https://phux.sh/classic#live-workspace",
       status: 301,
     });
     expect(routeRequest(SITE_HOST, urlOn(SITE_HOST, "/try/manifest.json?from=agent"))).toEqual({
