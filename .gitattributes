@@ -17,3 +17,5 @@ src/data/vocabulary.json linguist-generated=true
 src/vendor/** linguist-vendored=true
 # Built by scripts/build-live.sh from www/; never edited by hand.
 public/live/** linguist-generated=true
+# Taken from a published phux by scripts/link-page.ts; never edited by hand.
+public/connect/2/** -text linguist-generated=true

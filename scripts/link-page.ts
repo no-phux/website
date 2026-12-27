@@ -1,0 +1,164 @@
+#!/usr/bin/env bun
+/**
+ * link-page.ts: the page behind a phux 2.0 share link, https://phux.sh/connect/2/.
+ *
+ *   bun scripts/link-page.ts update     take it from the newest published blood build
+ *   bun scripts/link-page.ts check DIR  DIR (public or dist) has exactly what link-page.lock.json names
+ *
+ * Nobody writes these files by hand. A published phux carries the page that its own
+ * `phux web` gives out, and the page is taken from there: the release key signs the
+ * checksum, the checksum names the archive, and the page is in the phux of that archive.
+ */
+import { createHash, createPublicKey, verify } from "node:crypto";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { gunzipSync } from "node:zlib";
+
+const ROOT = resolve(import.meta.dir, "..");
+const LOCK = join(ROOT, "link-page.lock.json");
+export const PLACE = "connect/2";
+const RELEASE = "https://api.github.com/repos/no-phux/phux/releases/tags/blood";
+const ARCHIVE = /^phux-blood\.([0-9a-f]{40})-x86_64-unknown-linux-gnu\.tar\.gz$/;
+
+/** RELEASE_KEYS of phux, crates/phux-client-runtime/src/release/signature.rs. */
+export const RELEASE_KEYS = [
+  "RWTJVmT0UFkQn2Zw1mG2cIcm5O/9kLuffefLpHw3vwhWAxgn/gcsoxiX",
+  "RWRq3CeWWTfkuYUoONcL0LsC/L3BYav/SIeHRPDMauxHAZnrUd+UoYU1",
+];
+
+/** What the page is made of here, and the file in phux that each comes from. */
+const FILES: Record<string, string> = {
+  "index.html": "index.html",
+  "phux.css": "phux.css",
+  "phux.js": "phux.js",
+  "phux.wasm": "phux.wasm.gz",
+  "PaperMono-Regular.woff2": "PaperMono-Regular.woff2",
+  "PaperMono-OFL.txt": "PaperMono-OFL.txt",
+};
+
+export interface Lock {
+  /** The commit of phux that the archive was built from. */
+  commit: string;
+  archive: string;
+  sha256: string;
+  files: Record<string, string>;
+}
+
+const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+
+/** Whether one of KEYS made this minisign signature over MESSAGE, and over its own comment. */
+export function isSigned(message: Uint8Array, minisig: string, keys = RELEASE_KEYS): boolean {
+  const [, first = "", comment = "", second = ""] = minisig.split("\n");
+  const signature = Buffer.from(first, "base64");
+  const ofAll = Buffer.from(second, "base64");
+  const trusted = "trusted comment: ";
+  if (signature.length !== 74 || ofAll.length !== 64 || !comment.startsWith(trusted)) return false;
+  // "ED": over the BLAKE2b of the message. phux takes no other kind either.
+  if (signature.toString("latin1", 0, 2) !== "ED") return false;
+  const known = keys.map((key) => Buffer.from(key, "base64")).find((key) => key.subarray(2, 10).equals(signature.subarray(2, 10)));
+  if (!known) return false;
+  const key = createPublicKey({
+    key: { kty: "OKP", crv: "Ed25519", x: known.subarray(10).toString("base64url") },
+    format: "jwk",
+  });
+  const made = signature.subarray(10);
+  const said = Buffer.concat([made, Buffer.from(comment.slice(trusted.length))]);
+  return verify(null, createHash("blake2b512").update(message).digest(), key, made) && verify(null, said, key, ofAll);
+}
+
+/** The checksum that a signed `.sha256` file gives for ARCHIVE. */
+export function signedSum(sums: Uint8Array, minisig: string, archive: string, keys = RELEASE_KEYS): string {
+  if (!isSigned(sums, minisig, keys)) throw new Error(`the checksum of ${archive} has no signature of a release key`);
+  const [sum = "", name] = Buffer.from(sums).toString().trim().split(/\s+\*?/);
+  if (name !== archive || !/^[0-9a-f]{64}$/.test(sum)) throw new Error(`the signed checksum is not one of ${archive}`);
+  return sum;
+}
+
+/** The page in a phux: a mark, 8 bytes that change with it, its length, the length of its place, then the place. */
+export function pageIn(phux: Buffer): Buffer {
+  const mark = Buffer.from("phux carries its web page here:\n");
+  const at = phux.indexOf(mark);
+  if (at < 0 || phux.includes(mark, at + 1)) throw new Error("this phux has no one place for a page");
+  const start = at + mark.length + 24;
+  if (start > phux.length) throw new Error("the page in this phux is cut short");
+  const [length, room] = [Number(phux.readBigUInt64LE(start - 16)), Number(phux.readBigUInt64LE(start - 8))];
+  if (length === 0 || length > room || start + room > phux.length) throw new Error("the page in this phux is cut short");
+  return phux.subarray(start, start + length);
+}
+
+/** Its files: a line `NAME LENGTH` for each, an empty line, then all of them in that order. */
+export function filesOf(page: Buffer): Map<string, Buffer> {
+  const end = page.indexOf("\n\n");
+  let at = end + 2;
+  const files = new Map<string, Buffer>();
+  for (const line of page.toString("utf8", 0, end).split("\n")) {
+    const [name = "", size] = line.split(" ");
+    files.set(name, page.subarray(at, (at += Number(size))));
+  }
+  if (end < 0 || at !== page.length) throw new Error("the page's files do not add up");
+  return files;
+}
+
+/** What is wrong with the page in DIRECTORY, one line for each file. */
+export function problems(directory: string, lock: Lock): string[] {
+  const there = new Set(readdirSync(directory));
+  const wrong = Object.entries(lock.files).flatMap(([name, sum]) => {
+    if (!there.delete(name)) return [`${name} is missing`];
+    return sha256(readFileSync(join(directory, name))) === sum ? [] : [`${name} is not the published one`];
+  });
+  return [...wrong, ...[...there].map((name) => `${name} is not of the page`)];
+}
+
+export const readLock = () => JSON.parse(readFileSync(LOCK, "utf8")) as Lock;
+
+async function fetched(url: string): Promise<Buffer> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+
+interface Asset {
+  name: string;
+  created_at: string;
+  browser_download_url: string;
+}
+
+async function update(): Promise<void> {
+  const { assets } = JSON.parse((await fetched(RELEASE)).toString()) as { assets: Asset[] };
+  const newest = assets.filter(({ name }) => ARCHIVE.test(name)).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  if (!newest) throw new Error("the blood release has no phux for Linux");
+  const url = newest.browser_download_url;
+  const [archive, sums, minisig] = await Promise.all([fetched(url), fetched(`${url}.sha256`), fetched(`${url}.sha256.minisig`)]);
+  const sum = signedSum(sums, minisig.toString(), newest.name);
+  if (sha256(archive) !== sum) throw new Error(`${newest.name} is not what its signed checksum says`);
+  const inside = `${newest.name.slice(0, -".tar.gz".length)}/phux`;
+  const phux = Bun.spawnSync(["tar", "-xzO", inside], { stdin: archive, maxBuffer: 1 << 30 });
+  if (phux.exitCode !== 0) throw new Error(`${newest.name} has no ${inside}`);
+  const files = filesOf(pageIn(phux.stdout));
+  const to = join(ROOT, "public", PLACE);
+  rmSync(to, { recursive: true, force: true });
+  mkdirSync(to, { recursive: true });
+  const lock: Lock = { commit: ARCHIVE.exec(newest.name)![1]!, archive: newest.name, sha256: sum, files: {} };
+  for (const [name, from] of Object.entries(FILES)) {
+    const packed = files.get(from);
+    if (!packed) throw new Error(`the page has no ${from}`);
+    const bytes = from.endsWith(".gz") ? gunzipSync(packed) : packed;
+    writeFileSync(join(to, name), bytes);
+    lock.files[name] = sha256(bytes);
+  }
+  writeFileSync(LOCK, `${JSON.stringify(lock, null, 2)}\n`);
+  console.log(`link-page: the page of phux ${lock.commit}`);
+}
+
+function check(directory: string): void {
+  const wrong = problems(join(directory, PLACE), readLock());
+  if (wrong.length > 0) throw new Error(wrong.join("\n"));
+  console.log(`link-page: ${directory}/${PLACE} is the page of phux ${readLock().commit}`);
+}
+
+if (import.meta.main) {
+  const [verb, directory] = process.argv.slice(2);
+  if (verb === "update") await update();
+  else if (verb === "check" && directory) check(directory);
+  else throw new Error("link-page.ts update | check DIR");
+}

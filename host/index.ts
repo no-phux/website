@@ -13,7 +13,7 @@
  * host/tripwire.ts).
  */
 import { docAliasCandidates } from "./docs-redirects";
-import { markdownFallbackPath, routeRequest, sitemapIndexAsset } from "./routes";
+import { isLinkPagePath, markdownFallbackPath, routeRequest, sitemapIndexAsset } from "./routes";
 import { handleAssociationRequest } from "./pairing";
 import { APP_RELEASE_PATH, handleAppRelease } from "./app-release";
 import type { TestFlightEnv } from "./testflight";
@@ -74,6 +74,9 @@ async function handle(request: Request, env: Env, ctx?: WaitUntil): Promise<Resp
     if (url.pathname.startsWith("/_astro/") && shouldSkipPath(url.pathname)) {
       return env.ASSETS.fetch(request);
     }
+
+    // The page of a share link: its files as they are, and nothing is counted.
+    if (isLinkPagePath(url.pathname)) return env.ASSETS.fetch(request);
 
     // Only the private binding supplies policy; unavailable ops means ordinary routing.
     // Keep analytics initialization behind an actual policy match, after the asset shortcut.

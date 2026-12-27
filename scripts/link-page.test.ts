@@ -1,0 +1,81 @@
+import { describe, expect, test } from "bun:test";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { filesOf, isSigned, pageIn, problems, readLock, RELEASE_KEYS, signedSum } from "./link-page";
+
+const root = new URL("../", import.meta.url).pathname;
+// The two files that CI published beside a phux of the blood channel.
+const sums = readFileSync(`${root}scripts/fixtures/link-page/phux.sha256`);
+const minisig = readFileSync(`${root}scripts/fixtures/link-page/phux.sha256.minisig`, "utf8");
+const [sum = "", archive = ""] = sums.toString().trim().split(/\s+/);
+
+describe("the checksum of a published phux", () => {
+  test("counts when a release key signed it", () => {
+    expect(signedSum(sums, minisig, archive)).toBe(sum);
+  });
+
+  test("counts for nothing when anything about it was changed", () => {
+    const other = Buffer.from(sums.toString().replace(sum[0]!, sum[0] === "a" ? "b" : "a"));
+    expect(isSigned(other, minisig)).toBe(false);
+    expect(isSigned(sums, minisig.replace("trusted comment: phux", "trusted comment: Phux"))).toBe(false);
+    expect(isSigned(sums, minisig, [RELEASE_KEYS[1]!])).toBe(false);
+    expect(isSigned(sums, "")).toBe(false);
+    expect(() => signedSum(other, minisig, archive)).toThrow("no signature of a release key");
+    // A signed one of another archive.
+    expect(() => signedSum(sums, minisig, "phux-blood.other.tar.gz")).toThrow("not one of");
+  });
+});
+
+describe("the page in a phux", () => {
+  const page = Buffer.from("a.html 2\nb.js 3\n\nhijs!");
+  const phuxOf = (length: number, room: number) => {
+    const numbers = Buffer.alloc(24);
+    numbers.writeBigUInt64LE(BigInt(length), 8);
+    numbers.writeBigUInt64LE(BigInt(room), 16);
+    return Buffer.concat([Buffer.from("...phux carries its web page here:\n"), numbers, page, Buffer.alloc(4)]);
+  };
+
+  test("is taken out with its files", () => {
+    const files = filesOf(pageIn(phuxOf(page.length, page.length + 4)));
+    expect([...files].map(([name, bytes]) => [name, bytes.toString()])).toEqual([["a.html", "hi"], ["b.js", "js!"]]);
+  });
+
+  test("is refused when it is not whole", () => {
+    expect(() => pageIn(Buffer.from("a phux without one"))).toThrow("no one place");
+    expect(() => pageIn(Buffer.concat([phuxOf(4, 4), phuxOf(4, 4)]))).toThrow("no one place");
+    expect(() => pageIn(phuxOf(0, 4))).toThrow("cut short");
+    expect(() => pageIn(phuxOf(page.length, 4))).toThrow("cut short");
+    expect(() => pageIn(phuxOf(page.length, 400))).toThrow("cut short");
+    expect(() => filesOf(page.subarray(0, -1))).toThrow("do not add up");
+  });
+});
+
+describe("the page in this repository", () => {
+  test("is the published one that the lock names", () => {
+    const lock = readLock();
+    expect(lock.archive).toContain(lock.commit);
+    expect(problems(`${root}public/connect/2`, lock)).toEqual([]);
+  });
+
+  test("a changed, a missing and a foreign file are each named", () => {
+    const directory = mkdtempSync(join(tmpdir(), "link-page-"));
+    try {
+      writeFileSync(join(directory, "phux.js"), "other");
+      writeFileSync(join(directory, "more.js"), "");
+      const lock = { ...readLock(), files: { "phux.js": "0", "index.html": "0" } };
+      expect(problems(directory, lock)).toEqual([
+        "phux.js is not the published one", "index.html is missing", "more.js is not of the page",
+      ]);
+    } finally {
+      rmSync(directory, { recursive: true });
+    }
+  });
+
+  test("loads nothing but its own files", () => {
+    const html = readFileSync(`${root}public/connect/2/index.html`, "utf8");
+    const loaded = [...html.matchAll(/(?:src|href)="([^"]*)"/g)].map((found) => found[1]);
+    expect(loaded).toEqual(["phux.css", "phux.js"]);
+    expect(html).toContain("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'");
+  });
+});

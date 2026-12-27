@@ -1,0 +1,13 @@
+{
+  "commit": "1e3e71dcdddcd19abae38ac51e87e81694190ae4",
+  "archive": "phux-blood.1e3e71dcdddcd19abae38ac51e87e81694190ae4-x86_64-unknown-linux-gnu.tar.gz",
+  "sha256": "80285f321b4223948a493ac29ce11e6aadb684d58a79b280b362dbcdec284b75",
+  "files": {
+    "index.html": "16415caee888080001cf64d696bd856d8554cda50fdddb33d11335a6fab67467",
+    "phux.css": "e71f36ebb6e406494336b142ac84f1bf7a6d3b3b61ca7cfebfcfb1eb0891e0ad",
+    "phux.js": "b7044caf3d3fb39ceefb718173a28c817917c09fbe0c6a9927ca17a08b7a9ade",
+    "phux.wasm": "60a4a957d674d7b7a2ebcedb730a4f57d57750451c8dd5fff63dd80166152481",
+    "PaperMono-Regular.woff2": "bb51ddbeb0bf288821b6cc4e16f94fcc475a1e069eedd6832a320afaf70bfecf",
+    "PaperMono-OFL.txt": "ae8bcaf5a046be7e096b5710a8532cdaa5a299462e182752b805dcfa44370e4c"
+  }
+}

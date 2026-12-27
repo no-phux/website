@@ -89,6 +89,7 @@ jobs:
           cmp phux/scripts/install-desktop.sh dist/install-desktop
           cmp phux/scripts/install-desktop.sh dist/install-desktop.sh
           cmp phux/scripts/preview-2.sh dist/preview-2
+          bun scripts/link-page.ts check dist
           bun run --parallel check:built check:links verify:brand verify:docs verify:home verify:live-layout
 
       - name: Save verified assets
@@ -270,3 +271,29 @@ jobs:
             rm "$downloaded"
           done
           echo "preview-2 verified byte-for-byte"
+
+      # Links with secrets lead here, so it has to be the published page, with
+      # its headers and nothing that the host put in. The names of the files are
+      # those of dist.
+      - name: Verify the page of a share link
+        if: "!cancelled()"
+        run: |
+          set -euo pipefail
+          for path in "" $(ls dist/connect/2); do
+            [ "$path" != index.html ] || continue
+            downloaded="$(mktemp)"
+            headers="$(mktemp)"
+            curl -fsS --max-time 20 --retry 6 --retry-delay 5 --retry-all-errors --compressed \
+              -A Mozilla/5.0 -H 'accept: text/html,*/*' -D "$headers" -o "$downloaded" \
+              "https://phux.sh/connect/2/${path}?deployed=${GITHUB_SHA}"
+            cmp "dist/connect/2/${path:-index.html}" "$downloaded"
+            for line in 'cache-control: no-cache' "content-security-policy: frame-ancestors 'none'" \
+              'cross-origin-opener-policy: same-origin' 'referrer-policy: no-referrer' 'x-content-type-options: nosniff'; do
+              if ! tr -d '\r' <"$headers" | grep -Fxiq "$line"; then
+                echo "https://phux.sh/connect/2/${path} came without '${line}'" >&2
+                exit 1
+              fi
+            done
+            rm "$downloaded" "$headers"
+          done
+          echo "the page of a share link verified byte-for-byte"

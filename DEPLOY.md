@@ -179,6 +179,15 @@ the script the release tests exercise.
 text. The last phux 1.x prints that address and can't be changed, so it must
 never redirect or disappear; `host/preview-2.test.ts` and the deploy's own check
 hold it. Nothing on the site links to it.
+`https://phux.sh/connect/2/` is the page behind a phux 2.0 share link. It is the
+page that a published phux carries for `phux web`, and nobody edits it here:
+`bun scripts/link-page.ts update` takes it from the newest build of the blood
+channel, after the release key's signature and the checksum, and writes
+`public/connect/2/` and `link-page.lock.json`. The build, a test and the deploy
+compare the files with the lock. The secret of a link is in its fragment, so the
+Worker hands these files out before anything else of the site: no telemetry, no
+analytics, no Markdown. `/connect` is another page, for pairing a device, and the
+only one that the iPhone app claims.
 Two real files per installer rather than a redirect, because
 `curl https://phux.sh/install` has to work without `-L`.
 

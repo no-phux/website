@@ -171,7 +171,7 @@ export function isMarketingOnlyPath(pathname: string): boolean {
     path === "/classic" || path === "/playground.json" ||
     path === "/try" || path.startsWith("/try/") ||
     /^\/install(?:-desktop)?(?:$|[./])/.test(path) ||
-    path === "/preview-2" ||
+    path === "/preview-2" || isLinkPagePath(path) ||
     path === "/demos" || path.startsWith("/demos/");
 }
 
@@ -232,6 +232,16 @@ function routeDocsHost({ pathname, search }: URL): HostRoute {
 export function isEmbedPath(pathname: string): boolean {
   const path = stripPageSuffix(pathname);
   return path === "/embed" || path.startsWith("/embed/");
+}
+
+/**
+ * The page behind a phux 2.0 share link, and its files (scripts/link-page.ts).
+ * The link's secret is in the fragment. So this page gets nothing of the site's:
+ * no counting, no other headers, no Markdown. /connect stays the pairing page,
+ * and the iPhone app claims that one alone.
+ */
+export function isLinkPagePath(pathname: string): boolean {
+  return pathname === "/connect/2" || pathname.startsWith("/connect/2/");
 }
 
 /** Pairing Universal Link. The page is noindex; the URL can carry a bearer token. */
