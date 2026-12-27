@@ -6,7 +6,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import handler, { type Env } from "./index";
 import { CLAIMED_PATHS } from "./pairing";
-import { DOCS_HOST, isConnectPath, isDocsPath, isLinkPagePath, routeRequest } from "./routes";
+import { DOCS_HOST, isConnectPath, isDocsPath, isLinkPagePath, LINK_HOST, routeRequest } from "./routes";
 
 const HTML = "<!doctype html><title>phux</title>";
 const asked: string[] = [];
@@ -68,5 +68,32 @@ describe("phux.sh/connect/2/", () => {
     // Else Cloudflare puts its analytics script into the page. A file that may not be changed is not compressed.
     expect(rule("/connect/2/")).toBe("  Cache-Control: no-cache, no-transform\n");
     for (const files of ["phux.*", "PaperMono-*"]) expect(rule(`/connect/2/${files}`).trim()).toBe("Cache-Control: no-cache");
+  });
+});
+
+describe("the page on a name of its own", () => {
+  const at = (path: string, scheme = "https") => handler.fetch(new Request(`${scheme}://${LINK_HOST}${path}`), env);
+
+  test("gives the page and its files, and counts nothing", async () => {
+    for (const [path, asset] of [["/", "/connect/2/"], ["/?url=wss%3A%2F%2Fmini.example", "/connect/2/"], ["/phux.js", "/connect/2/phux.js"]] as const) {
+      asked.length = touched.length = 0;
+      expect((await at(path)).status).toBe(200);
+      expect(asked).toEqual([asset]);
+      expect(touched).toEqual([]);
+    }
+  });
+
+  test("has nothing else of the site, whatever the path", async () => {
+    asked.length = touched.length = 0;
+    for (const path of ["/connect", "/connect/2/", "/index.html", "/mcp", "/overview", "/install", "/_astro/a.js", "/api/telemetry", "/.well-known/apple-app-site-association", "/..%2findex.html", "//phux.js"])
+      expect([path, (await at(path)).status]).toEqual([path, 404]);
+    expect(asked).toEqual([]);
+    expect(touched).toEqual([]);
+  });
+
+  test("is outside of phux.sh, whose cookies go to every name below it", async () => {
+    expect(LINK_HOST.endsWith(".phux.sh")).toBe(false);
+    const plain = await at("/?url=a", "http");
+    expect([plain.status, plain.headers.get("location")]).toEqual([301, `https://${LINK_HOST}/?url=a`]);
   });
 });

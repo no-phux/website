@@ -244,6 +244,21 @@ export function isLinkPagePath(pathname: string): boolean {
   return pathname === "/connect/2" || pathname.startsWith("/connect/2/");
 }
 
+/**
+ * Where that page has a name of its own. A link that lets somebody type leaves a
+ * secret in the tab's storage, which every page of the same origin can read. So
+ * nothing else is ever served under this name. It is not under phux.sh either,
+ * whose cookies go to all names below it.
+ */
+export const LINK_HOST = "link.phux.computer";
+
+/** The one file that LINK_HOST gives for PATHNAME: the page itself at /, its files beside it. */
+export function linkHostAsset(pathname: string): string | undefined {
+  // The assets would send index.html on to /connect/2/, which this name does not have.
+  if (pathname === "/index.html") return undefined;
+  return /^\/(?:[A-Za-z0-9-]+\.[a-z0-9]+)?$/.test(pathname) ? `/connect/2${pathname}` : undefined;
+}
+
 /** Pairing Universal Link. The page is noindex; the URL can carry a bearer token. */
 export function isConnectPath(pathname: string): boolean {
   const path = stripPageSuffix(pathname);

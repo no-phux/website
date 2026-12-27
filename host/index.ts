@@ -13,7 +13,9 @@
  * host/tripwire.ts).
  */
 import { docAliasCandidates } from "./docs-redirects";
-import { isLinkPagePath, markdownFallbackPath, routeRequest, sitemapIndexAsset } from "./routes";
+import {
+  hostnameOf, isLinkPagePath, LINK_HOST, linkHostAsset, markdownFallbackPath, routeRequest, sitemapIndexAsset,
+} from "./routes";
 import { handleAssociationRequest } from "./pairing";
 import { APP_RELEASE_PATH, handleAppRelease } from "./app-release";
 import type { TestFlightEnv } from "./testflight";
@@ -56,8 +58,22 @@ export default {
   },
 };
 
+/** Only the page of a link, on a name that has nothing else. */
+async function linkHost(request: Request, url: URL, env: Env): Promise<Response> {
+  if (url.protocol === "http:") {
+    url.protocol = "https:";
+    return Response.redirect(url.href, 301);
+  }
+  const path = linkHostAsset(url.pathname);
+  if (path === undefined) return new Response("Not found\n", { status: 404 });
+  url.pathname = path;
+  return env.ASSETS.fetch(new Request(url, request));
+}
+
 async function handle(request: Request, env: Env, ctx?: WaitUntil): Promise<Response> {
     const url = new URL(request.url);
+
+    if (hostnameOf(url.hostname) === LINK_HOST) return linkHost(request, url, env);
 
     const routed = routeRequest(url.hostname, url);
     if (routed.kind === "redirect") {

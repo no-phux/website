@@ -188,7 +188,10 @@ compare the files with the lock, and the nightly CI is red when the blood channe
 has a newer page: run `update` then, and push. The secret of a link is in its fragment, so the
 Worker hands these files out before anything else of the site: no telemetry, no
 analytics, no Markdown. `no-transform` keeps Cloudflare from putting its own
-analytics script into the HTML. `/connect` is another page, for pairing a device, and the
+analytics script into the HTML. The same page is at `https://link.phux.computer/`,
+where the links of phux lead. That name serves nothing else, ever: a page beside
+it could read what a link leaves in the tab, and a name under `phux.sh` would get
+the cookies of the site. `/connect` is another page, for pairing a device, and the
 only one that the iPhone app claims.
 Two real files per installer rather than a redirect, because
 `curl https://phux.sh/install` has to work without `-L`.

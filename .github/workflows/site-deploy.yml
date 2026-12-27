@@ -279,31 +279,42 @@ jobs:
         if: "!cancelled()"
         run: |
           set -euo pipefail
-          # Says what is wrong with one file of the page, and fails then.
+          # Says what is wrong with one file of the page at an address, and fails then.
           wrong() {
             local cache='cache-control: no-cache' line
-            [ -n "$1" ] || cache='cache-control: no-cache, no-transform'
+            [ -n "$2" ] || cache='cache-control: no-cache, no-transform'
             curl -fsS --max-time 20 --compressed -A Mozilla/5.0 -H 'accept: text/html,*/*' \
-              -D "$headers" -o "$downloaded" "https://phux.sh/connect/2/$1?deployed=${GITHUB_SHA}" 2>&1 || return 1
-            cmp "dist/connect/2/${1:-index.html}" "$downloaded" 2>&1 || return 1
+              -D "$headers" -o "$downloaded" "$1$2?deployed=${GITHUB_SHA}" 2>&1 || return 1
+            cmp "dist/connect/2/${2:-index.html}" "$downloaded" 2>&1 || return 1
             for line in "$cache" "content-security-policy: frame-ancestors 'none'" \
               'cross-origin-opener-policy: same-origin' 'referrer-policy: no-referrer' 'x-content-type-options: nosniff'; do
               tr -d '\r' <"$headers" | grep -Fxi "$line" >/dev/null || { echo "no header '$line'"; return 1; }
             done
-            [ "$1" != phux.wasm ] || grep -i '^content-encoding: ' "$headers" >/dev/null || { echo "not compressed"; return 1; }
+            [ "$2" != phux.wasm ] || grep -i '^content-encoding: ' "$headers" >/dev/null || { echo "not compressed"; return 1; }
           }
           downloaded="$(mktemp)"
           headers="$(mktemp)"
-          for path in "" $(ls dist/connect/2); do
-            [ "$path" != index.html ] || continue
-            # Cloudflare's edge may give the old answer for a while after a deploy.
-            until=$((SECONDS + 60))
-            while ! problem="$(wrong "$path")"; do
-              if [ "$SECONDS" -ge "$until" ]; then
-                echo "https://phux.sh/connect/2/${path}: ${problem}" >&2
-                exit 1
-              fi
-              sleep 5
+          for page in https://phux.sh/connect/2/ https://link.phux.computer/; do
+            for path in "" $(ls dist/connect/2); do
+              [ "$path" != index.html ] || continue
+              # Cloudflare's edge may give the old answer for a while after a deploy.
+              until=$((SECONDS + 60))
+              while ! problem="$(wrong "$page" "$path")"; do
+                if [ "$SECONDS" -ge "$until" ]; then
+                  echo "${page}${path}: ${problem}" >&2
+                  exit 1
+                fi
+                sleep 5
+              done
             done
+          done
+          # Nothing else has that name: another page there could read the secret of a link.
+          for path in connect install overview mcp; do
+            answer="$(curl -sS --max-time 10 --retry 6 --retry-delay 5 --retry-all-errors \
+              -o /dev/null -w '%{http_code}' "https://link.phux.computer/${path}" || true)"
+            if [ "$answer" != 404 ]; then
+              echo "https://link.phux.computer/${path} answered ${answer}, not 404" >&2
+              exit 1
+            fi
           done
           echo "the page of a share link verified byte-for-byte"
