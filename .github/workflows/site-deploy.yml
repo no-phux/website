@@ -310,11 +310,14 @@ jobs:
           done
           # Nothing else has that name: another page there could read the secret of a link.
           for path in connect install overview mcp; do
-            answer="$(curl -sS --max-time 10 --retry 6 --retry-delay 5 --retry-all-errors \
-              -o /dev/null -w '%{http_code}' "https://link.phux.computer/${path}" || true)"
-            if [ "$answer" != 404 ]; then
-              echo "https://link.phux.computer/${path} answered ${answer}, not 404" >&2
-              exit 1
-            fi
+            until=$((SECONDS + 60))
+            while answer="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "https://link.phux.computer/${path}" || true)"
+              [ "$answer" != 404 ]; do
+              if [ "$SECONDS" -ge "$until" ]; then
+                echo "https://link.phux.computer/${path} answered ${answer}, not 404" >&2
+                exit 1
+              fi
+              sleep 5
+            done
           done
           echo "the page of a share link verified byte-for-byte"
