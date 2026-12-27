@@ -50,3 +50,8 @@ jobs:
 
       - name: Test
         run: bun run --parallel test worker:check
+
+      # Nothing updates it by itself: run scripts/link-page.ts update and push.
+      - name: The page of a share link is the newest published one
+        if: "!cancelled() && github.event_name == 'schedule'"
+        run: bun scripts/link-page.ts behind

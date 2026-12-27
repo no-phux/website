@@ -184,7 +184,8 @@ page that a published phux carries for `phux web`, and nobody edits it here:
 `bun scripts/link-page.ts update` takes it from the newest build of the blood
 channel, after the release key's signature and the checksum, and writes
 `public/connect/2/` and `link-page.lock.json`. The build, a test and the deploy
-compare the files with the lock. The secret of a link is in its fragment, so the
+compare the files with the lock, and the nightly CI is red when the blood channel
+has a newer page: run `update` then, and push. The secret of a link is in its fragment, so the
 Worker hands these files out before anything else of the site: no telemetry, no
 analytics, no Markdown. `no-transform` keeps Cloudflare from putting its own
 analytics script into the HTML. `/connect` is another page, for pairing a device, and the

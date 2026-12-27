@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { filesOf, isSigned, pageIn, problems, readLock, RELEASE_KEYS, signedSum } from "./link-page";
+import { changed, filesOf, isSigned, pageIn, problems, readLock, RELEASE_KEYS, signedSum } from "./link-page";
 
 const root = new URL("../", import.meta.url).pathname;
 // The two files that CI published beside a phux of the blood channel.
@@ -25,6 +25,12 @@ describe("the checksum of a published phux", () => {
     // A signed one of another archive.
     expect(() => signedSum(sums, minisig, "phux-blood.other.tar.gz")).toThrow("not one of");
   });
+});
+
+test("only another page is behind, not another commit with the same one", () => {
+  const ours = readLock();
+  expect(changed(ours, { ...ours, commit: "other", sha256: "other" })).toEqual([]);
+  expect(changed(ours, { ...ours, files: { ...ours.files, "phux.js": "other", "new.js": "new" } })).toEqual(["phux.js", "new.js"]);
 });
 
 describe("the page in a phux", () => {

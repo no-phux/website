@@ -3,6 +3,7 @@
  * link-page.ts: the page behind a phux 2.0 share link, https://phux.sh/connect/2/.
  *
  *   bun scripts/link-page.ts update     take it from the newest published blood build
+ *   bun scripts/link-page.ts behind     fails when that one has another page than link-page.lock.json
  *   bun scripts/link-page.ts check DIR  DIR (public or dist) has exactly what link-page.lock.json names
  *
  * Nobody writes these files by hand. A published phux carries the page that its own
@@ -123,7 +124,8 @@ interface Asset {
   browser_download_url: string;
 }
 
-async function update(): Promise<void> {
+/** The page in the newest published blood build, and the lock that names it. */
+async function newestPage(): Promise<{ lock: Lock; page: Map<string, Uint8Array> }> {
   const { assets } = JSON.parse((await fetched(RELEASE)).toString()) as { assets: Asset[] };
   const newest = assets.filter(({ name }) => ARCHIVE.test(name)).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
   if (!newest) throw new Error("the blood release has no phux for Linux");
@@ -135,19 +137,40 @@ async function update(): Promise<void> {
   const phux = Bun.spawnSync(["tar", "-xzO", inside], { stdin: archive, maxBuffer: 1 << 30 });
   if (phux.exitCode !== 0) throw new Error(`${newest.name} has no ${inside}`);
   const files = filesOf(pageIn(phux.stdout));
-  const to = join(ROOT, "public", PLACE);
-  rmSync(to, { recursive: true, force: true });
-  mkdirSync(to, { recursive: true });
+  const page = new Map<string, Uint8Array>();
   const lock: Lock = { commit: ARCHIVE.exec(newest.name)![1]!, archive: newest.name, sha256: sum, files: {} };
   for (const [name, from] of Object.entries(FILES)) {
     const packed = files.get(from);
     if (!packed) throw new Error(`the page has no ${from}`);
     const bytes = from.endsWith(".gz") ? gunzipSync(packed) : packed;
-    writeFileSync(join(to, name), bytes);
+    page.set(name, bytes);
     lock.files[name] = sha256(bytes);
   }
+  return { lock, page };
+}
+
+async function update(): Promise<void> {
+  const { lock, page } = await newestPage();
+  const to = join(ROOT, "public", PLACE);
+  rmSync(to, { recursive: true, force: true });
+  mkdirSync(to, { recursive: true });
+  for (const [name, bytes] of page) writeFileSync(join(to, name), bytes);
   writeFileSync(LOCK, `${JSON.stringify(lock, null, 2)}\n`);
   console.log(`link-page: the page of phux ${lock.commit}`);
+}
+
+/** The files whose bytes differ between two locks. Another commit with the same page is no difference. */
+export function changed(ours: Lock, theirs: Lock): string[] {
+  const names = new Set([...Object.keys(ours.files), ...Object.keys(theirs.files)]);
+  return [...names].filter((name) => ours.files[name] !== theirs.files[name]);
+}
+
+async function behind(): Promise<void> {
+  const { lock } = await newestPage();
+  const files = changed(readLock(), lock);
+  if (files.length > 0)
+    throw new Error(`phux ${lock.commit} has a newer page (${files.join(", ")}): run bun scripts/link-page.ts update`);
+  console.log(`link-page: the page is the one of phux ${lock.commit}`);
 }
 
 function check(directory: string): void {
@@ -159,6 +182,7 @@ function check(directory: string): void {
 if (import.meta.main) {
   const [verb, directory] = process.argv.slice(2);
   if (verb === "update") await update();
+  else if (verb === "behind") await behind();
   else if (verb === "check" && directory) check(directory);
-  else throw new Error("link-page.ts update | check DIR");
+  else throw new Error("link-page.ts update | behind | check DIR");
 }
