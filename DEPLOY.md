@@ -186,7 +186,8 @@ channel, after the release key's signature and the checksum, and writes
 `public/connect/2/` and `link-page.lock.json`. The build, a test and the deploy
 compare the files with the lock. The secret of a link is in its fragment, so the
 Worker hands these files out before anything else of the site: no telemetry, no
-analytics, no Markdown. `/connect` is another page, for pairing a device, and the
+analytics, no Markdown. `no-transform` keeps Cloudflare from putting its own
+analytics script into the HTML. `/connect` is another page, for pairing a device, and the
 only one that the iPhone app claims.
 Two real files per installer rather than a redirect, because
 `curl https://phux.sh/install` has to work without `-L`.

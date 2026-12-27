@@ -58,10 +58,15 @@ describe("phux.sh/connect/2/", () => {
 
   test("its headers refuse frames, referrers and indexes, and a new page is seen at once", () => {
     const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
-    const rule = headers.split("\n/connect/2/*\n")[1]?.split("\n\n")[0] ?? "";
+    const rule = (path: string) => `${headers.split(`\n${path}\n`)[1]?.split("\n\n")[0]}\n`;
     for (const line of [
-      "Cache-Control: no-cache", "Content-Security-Policy: frame-ancestors 'none'", "Cross-Origin-Opener-Policy: same-origin",
+      "Content-Security-Policy: frame-ancestors 'none'", "Cross-Origin-Opener-Policy: same-origin",
       "Referrer-Policy: no-referrer", "X-Content-Type-Options: nosniff", "X-Robots-Tag: noindex",
-    ]) expect(rule).toContain(`  ${line}\n`);
+    ]) expect(rule("/connect/2/*")).toContain(`  ${line}\n`);
+    // Set twice, it would be joined.
+    expect(rule("/connect/2/*")).not.toContain("Cache-Control");
+    // Else Cloudflare puts its analytics script into the page. A file that may not be changed is not compressed.
+    expect(rule("/connect/2/")).toBe("  Cache-Control: no-cache, no-transform\n");
+    for (const files of ["phux.*", "PaperMono-*"]) expect(rule(`/connect/2/${files}`).trim()).toBe("Cache-Control: no-cache");
   });
 });

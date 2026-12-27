@@ -287,13 +287,19 @@ jobs:
               -A Mozilla/5.0 -H 'accept: text/html,*/*' -D "$headers" -o "$downloaded" \
               "https://phux.sh/connect/2/${path}?deployed=${GITHUB_SHA}"
             cmp "dist/connect/2/${path:-index.html}" "$downloaded"
-            for line in 'cache-control: no-cache' "content-security-policy: frame-ancestors 'none'" \
+            cache='cache-control: no-cache'
+            [ -n "$path" ] || cache='cache-control: no-cache, no-transform'
+            for line in "$cache" "content-security-policy: frame-ancestors 'none'" \
               'cross-origin-opener-policy: same-origin' 'referrer-policy: no-referrer' 'x-content-type-options: nosniff'; do
               if ! tr -d '\r' <"$headers" | grep -Fxiq "$line"; then
                 echo "https://phux.sh/connect/2/${path} came without '${line}'" >&2
                 exit 1
               fi
             done
+            if [ "$path" = phux.wasm ] && ! grep -iq '^content-encoding: ' "$headers"; then
+              echo "https://phux.sh/connect/2/phux.wasm came without compression" >&2
+              exit 1
+            fi
             rm "$downloaded" "$headers"
           done
           echo "the page of a share link verified byte-for-byte"

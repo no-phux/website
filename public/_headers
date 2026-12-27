@@ -85,11 +85,23 @@
 
 # The page behind a phux 2.0 share link, whose secret is in the fragment. Its
 # policy for scripts and connections is in the page itself; a frame can only be
-# refused here. The names have no hash, so each use asks whether they changed.
+# refused here.
 /connect/2/*
-  Cache-Control: no-cache
   Content-Security-Policy: frame-ancestors 'none'
   Cross-Origin-Opener-Policy: same-origin
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   X-Robots-Tag: noindex
+
+# The names have no hash, so each use asks whether they changed. no-transform is
+# for the HTML alone: Cloudflare puts its analytics script into each page that it
+# may change, and does not compress a file that it may not. Two rules that set
+# the same header are joined, so the one above leaves it out.
+/connect/2/
+  Cache-Control: no-cache, no-transform
+
+/connect/2/phux.*
+  Cache-Control: no-cache
+
+/connect/2/PaperMono-*
+  Cache-Control: no-cache
