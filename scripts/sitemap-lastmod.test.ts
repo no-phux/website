@@ -132,7 +132,7 @@ sourcePath: "docs/orphan.md"
     expect(repositoryShallow(root)).toBe(false);
     const dates = pageLastmods(root);
     for (const path of [
-      "/", "/brand", "/connect", "/demos", "/demos/program-status-osc7501",
+      "/", "/blood", "/brand", "/connect", "/demos", "/demos/program-status-osc7501",
       "/more", "/phone", "/privacy", "/support", "/teams", "/telemetry",
       "/overview", "/performance",
     ]) {

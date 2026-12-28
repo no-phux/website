@@ -1,0 +1,10 @@
+namespace guide_tests
+
+test "it is plain HTML that says how to go in and out" {
+    let page = guide.html()
+    assert page.contains(guide.INSTALL)
+    assert page.contains("phux channel stable</code></pre>")
+    assert page.contains("<code>phux doctor</code> names")
+    assert !page.contains("`")
+    assert !page.contains("<script")
+}

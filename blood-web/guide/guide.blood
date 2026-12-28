@@ -1,0 +1,98 @@
+/// phux.sh/blood: how to try phux 2.0, and how to go back.
+///
+/// What it says is from phux's docs on the BLOOD branch: recovery.md, blood-desktop.md,
+/// install-options.md and from-1x.md. Change it when they change.
+namespace guide
+
+priv const DOCS: str = "https://github.com/no-phux/phux/blob/BLOOD/docs/"
+
+pub const INSTALL: str = "curl -fsSL --retry 3 https://raw.githubusercontent.com/no-phux/phux/BLOOD/scripts/install.sh | sh -s -- --app --channel blood"
+
+/// Words, with `code` between backticks.
+priv fn say(text: str, mut v: web.View<web.NoMsg>) {
+    let is_code = false
+    for part in text.split("`") {
+        if is_code { v.code { v => v.text(part) } } else if !part.is_empty() { v.text(part) }
+        is_code = !is_code
+    }
+}
+
+priv fn p(text: str, mut v: web.View<web.NoMsg>) { v.p { v => say(text, mut v) } }
+
+priv fn li(text: str, mut v: web.View<web.NoMsg>) { v.li { v => say(text, mut v) } }
+
+priv fn run(command: str, mut v: web.View<web.NoMsg>) {
+    v.pre { v => v.tabindex("0"); v.code { v => v.text(command) } }
+}
+
+priv fn more(file: str, label: str, mut v: web.View<web.NoMsg>) {
+    v.p { v => v.a("$DOCS$file") { v => v.text(label) } }
+}
+
+priv fn part(id: str, title: str, mut v: web.View<web.NoMsg>, body: (mut web.View<web.NoMsg>) -> ()) {
+    v.section { v =>
+        v.aria("labelledby", id)
+        v.h2 { v => v.id(id); v.text(title) }
+        body(mut v)
+    }
+}
+
+pub fn draw(mut v: web.View<web.NoMsg>) {
+    v.header { v =>
+        v.class("policy-head")
+        v.h1 { v => v.text("Try phux 2.0") }
+        v.p { v =>
+            v.class("lede")
+            v.text("Phux Blood is the preview of phux 2.0: a new server, a new terminal UI and a new desktop app. Your sessions come along, and you can go back.")
+        }
+    }
+    part("install", "Install it", mut v) { v =>
+        p("This installs the desktop app, Phux Blood, and moves `phux` to the `blood` channel. It is the same command if you have phux already.", mut v)
+        run(INSTALL, mut v)
+        p("Only want the command line? If the phux installer put phux there, switch its channel:", mut v)
+        run("phux channel blood", mut v)
+        v.ul { v =>
+            li("Mac: Apple silicon and macOS 14.4 or newer.", mut v)
+            li("Linux: x86_64 or arm64, with glibc 2.35 or newer. The app needs a Vulkan driver too.", mut v)
+        }
+        more("blood-desktop.md#install", "More about the app", mut v)
+    }
+    part("sessions", "What happens to your sessions", mut v) { v =>
+        p("The first time a 2.0 server starts, it copies the names, tabs, splits and folders of your 1.x sessions. It changes nothing in 1.x.", mut v)
+        v.ul { v =>
+            li("Shells start in their folders. Everything else waits until you press Enter, because it may still run in the old server.", mut v)
+            li("Programs that are running stay in the 1.x server for as long as it runs.", mut v)
+            li("Panes on other computers, documents and pages do not come along.", mut v)
+            li("It copies once. What you open in 1.x later is not in 2.0.", mut v)
+        }
+        more("recovery.md#coming-from-phux-1x", "What comes along, in detail", mut v)
+    }
+    part("both", "Both at once", mut v) { v =>
+        p("The 1.x server goes on beside the new one. `phux status` shows how your devices reach 2.0 meanwhile: it uses a port two higher, 8790 instead of 8788, so a firewall has to let that one through as well.", mut v)
+        p("2.0 and 1.x do not talk to each other. Move each of your computers before you connect them again. `phux doctor` names plugins and apps here that know only 1.x.", mut v)
+        p("Once nothing you need runs in 1.x, `phux` prints the command that stops it. That ends the programs still in it.", mut v)
+    }
+    part("back", "Go back", mut v) { v =>
+        run("phux channel stable", mut v)
+        p("Your 1.x sessions are as you left them. Their programs still run if that server does; otherwise you get new shells in the same folders. What you made in 2.0 stays there for the next time.", mut v)
+    }
+    part("missing", "Not there yet", mut v) { v =>
+        p("This is a preview and changes every day. A few 1.x commands are gone or not in 2.0 yet. Each one says so when you run it.", mut v)
+        more("from-1x.md", "The commands that changed", mut v)
+        v.p { v =>
+            v.text("Something broken? ")
+            v.a("https://github.com/no-phux/phux/issues") { v => v.text("Tell us on GitHub") }
+            v.text(".")
+        }
+    }
+}
+
+pub fn html() -> str {
+    let v = web.View.new<web.NoMsg>()
+    draw(mut v)
+    v.render_html(.Static)
+}
+
+pub fn main() -> () fails { std.sys.IoError } {
+    provide { std.sys.Host } { std.sys.Stdio.write_out("${html()}\n")? }
+}

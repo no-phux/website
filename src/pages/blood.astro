@@ -1,0 +1,74 @@
+---
+// How to try phux 2.0, and how to go back. The text is made by the Blood program in
+// blood-web/ (its README says how); this page gives it the site around it.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { pageTitle } from "../lib/site";
+import guide from "../../blood-web/guide.html?raw";
+---
+
+<BaseLayout
+  title={pageTitle("Try phux 2.0")}
+  description="Install the phux 2.0 preview, Phux Blood, keep your sessions, and go back to 1.x whenever you like."
+>
+  <article class="wrap policy" set:html={guide} />
+</BaseLayout>
+
+<style is:global>
+  .policy {
+    max-width: calc(var(--reading-width) + 2 * var(--page-gutter));
+    padding-block: clamp(32px, 6vw, 72px) 96px;
+  }
+  .policy .policy-head {
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 24px;
+    margin-bottom: 8px;
+  }
+  .policy h1 {
+    font-size: clamp(var(--phux-type-display-size), 4vw, 2.5rem);
+    margin: 0 0 8px;
+  }
+  .policy .lede {
+    color: var(--color-muted);
+    margin: 0;
+  }
+  .policy section {
+    border-bottom: 1px solid var(--color-rule);
+    padding-block: 24px;
+  }
+  .policy section:last-child {
+    border-bottom: 0;
+  }
+  .policy h2 {
+    font-size: var(--phux-type-title-size);
+    margin: 0 0 12px;
+  }
+  .policy p, .policy ul {
+    margin: 0 0 12px;
+  }
+  .policy ul {
+    padding-inline-start: 1.25em;
+  }
+  .policy li + li {
+    margin-top: 6px;
+  }
+  .policy a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .policy a:hover, .policy a:focus-visible {
+    text-decoration-thickness: 2px;
+  }
+  .policy code {
+    font-size: 0.9em;
+  }
+  .policy pre {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--color-rule);
+    background: var(--color-surface);
+    padding: 12px;
+    margin: 0 0 12px;
+  }
+</style>
