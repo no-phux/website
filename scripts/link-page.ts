@@ -14,6 +14,7 @@ import { createHash, createPublicKey, verify } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { linkHostAsset } from "../host/routes";
 
 const ROOT = resolve(import.meta.dir, "..");
 const LOCK = join(ROOT, "link-page.lock.json");
@@ -27,15 +28,8 @@ export const RELEASE_KEYS = [
   "RWRq3CeWWTfkuYUoONcL0LsC/L3BYav/SIeHRPDMauxHAZnrUd+UoYU1",
 ];
 
-/** What the page is made of here, and the file in phux that each comes from. */
-const FILES: Record<string, string> = {
-  "index.html": "index.html",
-  "phux.css": "phux.css",
-  "phux.js": "phux.js",
-  "phux.wasm": "phux.wasm.gz",
-  "PaperMono-Regular.woff2": "PaperMono-Regular.woff2",
-  "PaperMono-OFL.txt": "PaperMono-OFL.txt",
-};
+/** Without one of these there is no page. It may bring more, such as its fonts and their licences. */
+const NEEDED = ["index.html", "phux.css", "phux.js", "phux.wasm"];
 
 export interface Lock {
   /** The commit of phux that the archive was built from. */
@@ -100,6 +94,20 @@ export function filesOf(page: Buffer): Map<string, Buffer> {
   return files;
 }
 
+/** The files as this site gives them out: unpacked, since Cloudflare compresses them itself. */
+export function unpacked(files: Map<string, Buffer>): Map<string, Uint8Array> {
+  const page = new Map<string, Uint8Array>();
+  for (const [from, bytes] of files) {
+    const name = from.replace(/\.gz$/, "");
+    // Only what the page's own host gives out, and nothing that leads out of its directory.
+    if (name !== "index.html" && (name === "" || !linkHostAsset(`/${name}`))) throw new Error(`the page has a file named ${from}`);
+    if (page.has(name)) throw new Error(`the page has ${name} twice`);
+    page.set(name, name === from ? bytes : gunzipSync(bytes));
+  }
+  for (const name of NEEDED) if (!page.has(name)) throw new Error(`the page has no ${name}`);
+  return page;
+}
+
 /** What is wrong with the page in DIRECTORY, one line for each file. */
 export function problems(directory: string, lock: Lock): string[] {
   const there = new Set(readdirSync(directory));
@@ -136,16 +144,9 @@ async function newestPage(): Promise<{ lock: Lock; page: Map<string, Uint8Array>
   const inside = `${newest.name.slice(0, -".tar.gz".length)}/phux`;
   const phux = Bun.spawnSync(["tar", "-xzO", inside], { stdin: archive, maxBuffer: 1 << 30 });
   if (phux.exitCode !== 0) throw new Error(`${newest.name} has no ${inside}`);
-  const files = filesOf(pageIn(phux.stdout));
-  const page = new Map<string, Uint8Array>();
+  const page = unpacked(filesOf(pageIn(phux.stdout)));
   const lock: Lock = { commit: ARCHIVE.exec(newest.name)![1]!, archive: newest.name, sha256: sum, files: {} };
-  for (const [name, from] of Object.entries(FILES)) {
-    const packed = files.get(from);
-    if (!packed) throw new Error(`the page has no ${from}`);
-    const bytes = from.endsWith(".gz") ? gunzipSync(packed) : packed;
-    page.set(name, bytes);
-    lock.files[name] = sha256(bytes);
-  }
+  for (const [name, bytes] of page) lock.files[name] = sha256(bytes);
   return { lock, page };
 }
 

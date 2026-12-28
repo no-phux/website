@@ -282,7 +282,10 @@ jobs:
           # Says what is wrong with one file of the page at an address, and fails then.
           wrong() {
             local cache='cache-control: no-cache' line
-            [ -n "$2" ] || cache='cache-control: no-cache, no-transform'
+            case "$2" in
+              "") cache='cache-control: no-cache, no-transform' ;;
+              Icons.ttf) cache='cache-control: public, max-age=604800, stale-while-revalidate=86400' ;;
+            esac
             curl -fsS --max-time 20 --compressed -A Mozilla/5.0 -H 'accept: text/html,*/*' \
               -D "$headers" -o "$downloaded" "$1$2?deployed=${GITHUB_SHA}" 2>&1 || return 1
             cmp "dist/connect/2/${2:-index.html}" "$downloaded" 2>&1 || return 1
@@ -290,7 +293,12 @@ jobs:
               'cross-origin-opener-policy: same-origin' 'referrer-policy: no-referrer' 'x-content-type-options: nosniff'; do
               tr -d '\r' <"$headers" | grep -Fxi "$line" >/dev/null || { echo "no header '$line'"; return 1; }
             done
-            [ "$2" != phux.wasm ] || grep -i '^content-encoding: ' "$headers" >/dev/null || { echo "not compressed"; return 1; }
+            case "$2" in
+              Icons.ttf) grep -i '^content-type: font/ttf' "$headers" >/dev/null || { echo "not a font by its type"; return 1; } ;;
+            esac
+            case "$2" in
+              phux.wasm | Icons.ttf) grep -i '^content-encoding: ' "$headers" >/dev/null || { echo "not compressed"; return 1; } ;;
+            esac
           }
           downloaded="$(mktemp)"
           headers="$(mktemp)"

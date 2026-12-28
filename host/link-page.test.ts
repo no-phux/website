@@ -6,6 +6,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import handler, { type Env } from "./index";
 import { CLAIMED_PATHS } from "./pairing";
+import { readLock } from "../scripts/link-page";
 import { DOCS_HOST, isConnectPath, isDocsPath, isLinkPagePath, LINK_HOST, routeRequest } from "./routes";
 
 const HTML = "<!doctype html><title>phux</title>";
@@ -67,7 +68,13 @@ describe("phux.sh/connect/2/", () => {
     expect(rule("/connect/2/*")).not.toContain("Cache-Control");
     // Else Cloudflare puts its analytics script into the page. A file that may not be changed is not compressed.
     expect(rule("/connect/2/")).toBe("  Cache-Control: no-cache, no-transform\n");
-    for (const files of ["phux.*", "PaperMono-*"]) expect(rule(`/connect/2/${files}`).trim()).toBe("Cache-Control: no-cache");
+    for (const files of ["phux.*", "PaperMono-*", "JetBrainsMono-*"]) expect(rule(`/connect/2/${files}`).trim()).toBe("Cache-Control: no-cache");
+    // Large, and hardly ever another one.
+    expect(rule("/connect/2/Icons.*").trim()).toBe("Cache-Control: public, max-age=604800, stale-while-revalidate=86400");
+    // A file that a newer page brings needs a rule before it is served.
+    const rules = [...headers.matchAll(/^\/connect\/2\/(.+)\*$/gm)].map((found) => found[1]!);
+    for (const name of Object.keys(readLock().files).filter((name) => name !== "index.html"))
+      expect([name, rules.filter((start) => name.startsWith(start)).length]).toEqual([name, 1]);
   });
 });
 

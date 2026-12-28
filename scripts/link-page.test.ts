@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { changed, filesOf, isSigned, pageIn, problems, readLock, RELEASE_KEYS, signedSum } from "./link-page";
+import { gzipSync } from "node:zlib";
+import { changed, filesOf, isSigned, pageIn, problems, readLock, RELEASE_KEYS, signedSum, unpacked } from "./link-page";
 
 const root = new URL("../", import.meta.url).pathname;
 // The two files that CI published beside a phux of the blood channel.
@@ -45,6 +46,25 @@ describe("the page in a phux", () => {
   test("is taken out with its files", () => {
     const files = filesOf(pageIn(phuxOf(page.length, page.length + 4)));
     expect([...files].map(([name, bytes]) => [name, bytes.toString()])).toEqual([["a.html", "hi"], ["b.js", "js!"]]);
+  });
+
+  const whole: [string, Buffer][] = [
+    ["index.html", Buffer.from("hi")], ["phux.css", Buffer.from("hi")], ["phux.js", Buffer.from("hi")], ["phux.wasm.gz", gzipSync("module")],
+  ];
+
+  test("is given out unpacked, with each file that it brings", () => {
+    const files = new Map([...whole, ["Icons.ttf.gz", gzipSync("icons")], ["JetBrainsMono-OFL.txt", Buffer.from("free")]]);
+    expect([...unpacked(files)].map(([name, bytes]) => [name, Buffer.from(bytes).toString()])).toEqual([
+      ["index.html", "hi"], ["phux.css", "hi"], ["phux.js", "hi"], ["phux.wasm", "module"], ["Icons.ttf", "icons"], ["JetBrainsMono-OFL.txt", "free"],
+    ]);
+  });
+
+  test("is refused with a file that its host would not give out, or without one that it needs", () => {
+    for (const name of ["../a.js", "a/b.js", "", ".js", "a.js?b"])
+      expect(() => unpacked(new Map([...whole, [name, Buffer.from("")]]))).toThrow("a file named");
+    expect(() => unpacked(new Map([...whole, ["a.js", Buffer.from("")], ["a.js.gz", gzipSync("")]]))).toThrow("a.js twice");
+    for (const [missing] of whole)
+      expect(() => unpacked(new Map(whole.filter(([name]) => name !== missing)))).toThrow(`no ${missing.replace(".gz", "")}`);
   });
 
   test("is refused when it is not whole", () => {

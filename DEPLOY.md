@@ -183,7 +183,8 @@ hold it. Nothing on the site links to it.
 page that a published phux carries for `phux web`, and nobody edits it here:
 `bun scripts/link-page.ts update` takes it from the newest build of the blood
 channel, after the release key's signature and the checksum, and writes
-`public/connect/2/` and `link-page.lock.json`. The build, a test and the deploy
+`public/connect/2/` and `link-page.lock.json`. It takes each file that the page
+brings; a new one first needs a cache rule in `public/_headers`, or a test is red. The build, a test and the deploy
 compare the files with the lock, and the nightly CI is red when the blood channel
 has a newer page: run `update` then, and push. The secret of a link is in its fragment, so the
 Worker hands these files out before anything else of the site: no telemetry, no
