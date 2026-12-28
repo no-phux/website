@@ -1,12 +1,12 @@
 {
-  "commit": "1e3e71dcdddcd19abae38ac51e87e81694190ae4",
-  "archive": "phux-blood.1e3e71dcdddcd19abae38ac51e87e81694190ae4-x86_64-unknown-linux-gnu.tar.gz",
-  "sha256": "80285f321b4223948a493ac29ce11e6aadb684d58a79b280b362dbcdec284b75",
+  "commit": "e4e94a9c7759745081955f0da8b47917eabaac11",
+  "archive": "phux-blood.e4e94a9c7759745081955f0da8b47917eabaac11-x86_64-unknown-linux-gnu.tar.gz",
+  "sha256": "96d7f5924ec973f585c66db7c5fc2ce4ed4e7685278fae5826cb652bce48f058",
   "files": {
     "index.html": "16415caee888080001cf64d696bd856d8554cda50fdddb33d11335a6fab67467",
     "phux.css": "e71f36ebb6e406494336b142ac84f1bf7a6d3b3b61ca7cfebfcfb1eb0891e0ad",
-    "phux.js": "b7044caf3d3fb39ceefb718173a28c817917c09fbe0c6a9927ca17a08b7a9ade",
-    "phux.wasm": "60a4a957d674d7b7a2ebcedb730a4f57d57750451c8dd5fff63dd80166152481",
+    "phux.js": "63a04c3451a2d44679f99283c9ba89b1070da1e51460e7a6a8af3670002dc894",
+    "phux.wasm": "16301df3637d31f17e2706cf01179c84c1065c7ec36eeb32f0b76d0404f42088",
     "PaperMono-Regular.woff2": "bb51ddbeb0bf288821b6cc4e16f94fcc475a1e069eedd6832a320afaf70bfecf",
     "PaperMono-OFL.txt": "ae8bcaf5a046be7e096b5710a8532cdaa5a299462e182752b805dcfa44370e4c"
   }
