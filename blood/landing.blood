@@ -23,7 +23,7 @@ priv const PAGE: str = """
   </button>
 </div>
 <aside>
-  <p>Phux Blood uses your existing sessions. The preview installer also switches the CLI to the Blood channel.</p>
+  <p>Phux Blood opens a copy of your sessions and leaves 1.x running. Its installer switches the CLI to Blood.</p>
   <a href="/classic#live-workspace">Browser demo</a>
   <a href="https://github.com/no-phux/website/tree/main/blood">Film source</a>
 </aside>
