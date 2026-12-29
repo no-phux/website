@@ -179,21 +179,6 @@ the script the release tests exercise.
 text. The last phux 1.x prints that address and can't be changed, so it must
 never redirect or disappear; `host/preview-2.test.ts` and the deploy's own check
 hold it. Nothing on the site links to it.
-`https://phux.sh/connect/2/` is the page behind a phux 2.0 share link. It is the
-page that a published phux carries for `phux web`, and nobody edits it here:
-`bun scripts/link-page.ts update` takes it from the newest build of the blood
-channel, after the release key's signature and the checksum, and writes
-`public/connect/2/` and `link-page.lock.json`. It takes each file that the page
-brings; a new one first needs a cache rule in `public/_headers`, or a test is red. The build, a test and the deploy
-compare the files with the lock, and the nightly CI is red when the blood channel
-has a newer page: run `update` then, and push. The secret of a link is in its fragment, so the
-Worker hands these files out before anything else of the site: no telemetry, no
-analytics, no Markdown. `no-transform` keeps Cloudflare from putting its own
-analytics script into the HTML. The same page is at `https://link.phux.computer/`,
-where the links of phux lead. That name serves nothing else, ever: a page beside
-it could read what a link leaves in the tab, and a name under `phux.sh` would get
-the cookies of the site. `/connect` is another page, for pairing a device, and the
-only one that the iPhone app claims.
 Two real files per installer rather than a redirect, because
 `curl https://phux.sh/install` has to work without `-L`.
 
@@ -208,6 +193,49 @@ of leaving phux.sh on the old script. `sync-docs.ts` refuses to publish a
 script whose shebang is not `#!/bin/sh`, and `_headers` caps all four routes at
 five minutes of edge cache so a fix propagates while somebody is still running
 the broken one.
+
+### The page behind a share link
+
+`https://link.phux.computer/` and `https://phux.sh/connect/2/` serve the page that a
+published phux carries for `phux web`. Nobody edits it here: its source is
+`blood/web/page` in no-phux/phux. `scripts/link-page.ts` takes it from the newest
+build of the blood channel, after the release key's signature and the checksum, and
+writes `public/connect/2/` and `link-page.lock.json`.
+
+**Nothing updates it by itself.** The nightly CI is red when the blood channel has a
+newer page. Then, in a clean checkout of `main`, with nothing but Bun:
+
+```sh
+bun scripts/link-page.ts behind         # names the files that differ, or says that none do
+bun scripts/link-page.ts update
+bun scripts/link-page.ts check public
+bun run test
+git add link-page.lock.json public/connect/2
+git commit -m "feat(host): take the page of phux COMMIT"
+git push                                # deploys
+```
+
+Two tests of `scripts/prototype-fabric.test.ts` need a native host. Where none can start they
+fail with "Native host did not start"; the CI runs them too.
+
+A push that ends in a 401 is too large for Git's buffer: use
+`git -c http.postBuffer=16777216 push`, and compare `git ls-remote origin main` with
+your commit. When `site-deploy` is green, the live file has to be the same as yours:
+
+```sh
+curl -s --compressed https://link.phux.computer/phux.wasm | cmp - public/connect/2/phux.wasm
+```
+
+A file that the page never had before first needs a cache rule in `public/_headers`, or
+a test is red. The build, a test and the deploy compare the files with the lock.
+
+The secret of a link is in its fragment, so the Worker hands these files out before
+anything else of the site: no telemetry, no analytics, no Markdown. `no-transform`
+keeps Cloudflare from putting its own analytics script into the HTML. The links of phux
+lead to `link.phux.computer`. That name serves nothing else, ever: a page beside it
+could read what a link leaves in the tab, and a name under `phux.sh` would get the
+cookies of the site. `/connect` is another page, for pairing a device, and the only one
+that the iPhone app claims.
 
 ## 2. The backend → Worker + Durable Objects
 
