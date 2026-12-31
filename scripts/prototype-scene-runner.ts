@@ -1,8 +1,8 @@
 // Local preview instrument. This process lives in an isolated, real PHUX PTY.
 import { createInterface } from "node:readline";
 import { parseSceneCommand } from "./prototype-intent";
-const endpoint = process.env.PHUX_SCENE_ENDPOINT!;
-const token = process.env.PHUX_SCENE_TOKEN!;
+const endpoint = process.env.SCENE_ENDPOINT!;
+const token = process.env.SCENE_TOKEN!;
 const startedAt = Date.now();
 let scene = { speed: 1, amplitude: 1, shape: "torus", color: "amber", paused: false, burst: 0, ticks: 0, startedAt, lastCommand: "scene start", commandRevision: 0, sceneTime: 0, phaseAt: startedAt, pid: process.pid };
 let phaseAt = performance.now();

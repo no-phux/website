@@ -44,7 +44,7 @@ async function fixture() {
   } });
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("PHUX_") && key !== "TYPESAFE_API_KEY"));
   fabric = new NativeFabric({ phux: phux!, root: resolve(import.meta.dir, ".."), runtime, socket: join(runtime, "fixture-root"), rootPid: process.pid,
-    token, env: { ...inherited, SHELL: "/bin/sh", TERM: "xterm-256color", PHUX_FABRIC_ENDPOINT: `http://127.0.0.1:${bridge.port}`, PHUX_FABRIC_TOKEN: token },
+    token, env: { ...inherited, HOME: runtime, SHELL: "/bin/sh", TERM: "xterm-256color", FABRIC_ENDPOINT: `http://127.0.0.1:${bridge.port}`, FABRIC_TOKEN: token },
     rootState: () => ({}), rootCommand: async () => { throw new Error("Fixture root has no native scene."); },
   });
   return { fabric, token, runtime, close: async () => {

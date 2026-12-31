@@ -17,7 +17,7 @@ const apiKey = await loadTypeSafeKey();
 let jevAvailable = Boolean(apiKey);
 // Only the bridge receives the API key, never the scene PTY or browser.
 const inherited = Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith("PHUX_") && key !== "TYPESAFE_API_KEY"));
-const env = { ...inherited, PHUX_SOCKET: socket, XDG_RUNTIME_DIR: runtime, XDG_CONFIG_HOME: join(runtime, "config"), XDG_STATE_HOME: join(runtime, "state"), XDG_DATA_HOME: join(runtime, "data"), PHUX_SCENE_ENDPOINT: `http://127.0.0.1:${bridgePort}/tick`, PHUX_SCENE_TOKEN: token, PHUX_FABRIC_ENDPOINT: `http://127.0.0.1:${bridgePort}/fabric/tick`, PHUX_FABRIC_TOKEN: token, SHELL: "/bin/sh", TERM: "xterm-256color" };
+const env = { ...inherited, PHUX_SOCKET: socket, XDG_RUNTIME_DIR: runtime, XDG_CONFIG_HOME: join(runtime, "config"), XDG_STATE_HOME: join(runtime, "state"), XDG_DATA_HOME: join(runtime, "data"), SCENE_ENDPOINT: `http://127.0.0.1:${bridgePort}/tick`, SCENE_TOKEN: token, FABRIC_ENDPOINT: `http://127.0.0.1:${bridgePort}/fabric/tick`, FABRIC_TOKEN: token, SHELL: "/bin/sh", TERM: "xterm-256color" };
 let fabric: NativeFabric;
 let state: Record<string, unknown> = { connected: false };
 let updatedAt = 0;

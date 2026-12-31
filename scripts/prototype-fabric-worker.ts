@@ -8,8 +8,9 @@ export type { WorkloadKind, WorkloadMetrics } from "../src/features/light-lab/ru
 async function main() {
   const [sessionId, kind] = process.argv.slice(2) as [string, WorkloadKind];
   if (!["render", "compute", "signals"].includes(kind)) throw new Error("Unsupported fabric workload.");
-  const endpoint = process.env.PHUX_FABRIC_ENDPOINT!;
-  const token = process.env.PHUX_FABRIC_TOKEN!;
+  // Not PHUX_*: a phux 2.0 server drops those names from what it starts.
+  const endpoint = process.env.FABRIC_ENDPOINT!;
+  const token = process.env.FABRIC_TOKEN!;
   const step = createWorkload(kind);
   const startedAt = Date.now();
   const state = { sessionId, kind, pid: process.pid, ticks: 0, paused: false, metrics: {} as WorkloadMetrics, lastCommand: "start", commandRevision: 0, startedAt, recentlines: [] as string[] };
