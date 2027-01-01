@@ -2,7 +2,7 @@
 /**
  * link-page.ts: the page behind a phux 2.0 share link, https://phux.sh/connect/2/.
  *
- *   bun scripts/link-page.ts update     take it from the newest published blood build
+ *   bun scripts/link-page.ts update     take it from the newest published build of next or blood
  *   bun scripts/link-page.ts behind     fails when that one has another page than link-page.lock.json
  *   bun scripts/link-page.ts check DIR  DIR (public or dist) has exactly what link-page.lock.json names
  *
@@ -19,8 +19,9 @@ import { linkHostAsset } from "../host/routes";
 const ROOT = resolve(import.meta.dir, "..");
 const LOCK = join(ROOT, "link-page.lock.json");
 export const PLACE = "connect/2";
-const RELEASE = "https://api.github.com/repos/no-phux/phux/releases/tags/blood";
-const ARCHIVE = /^phux-blood\.([0-9a-f]{40})-x86_64-unknown-linux-gnu\.tar\.gz$/;
+/** The channel blood ends in next: its last builds stay out, and next gets the newer ones. */
+const RELEASES = ["next", "blood"].map((tag) => `https://api.github.com/repos/no-phux/phux/releases/tags/${tag}`);
+const ARCHIVE = /^phux-(?:next|blood)\.([0-9a-f]{40})-x86_64-unknown-linux-gnu\.tar\.gz$/;
 
 /** RELEASE_KEYS of phux, crates/phux-client-runtime/src/release/signature.rs. */
 export const RELEASE_KEYS = [
@@ -69,12 +70,13 @@ export function signedSum(sums: Uint8Array, minisig: string, archive: string, ke
   return sum;
 }
 
+const MARK = Buffer.from("phux carries its web page here:\n");
+
 /** The page in a phux: a mark, 8 bytes that change with it, its length, the length of its place, then the place. */
 export function pageIn(phux: Buffer): Buffer {
-  const mark = Buffer.from("phux carries its web page here:\n");
-  const at = phux.indexOf(mark);
-  if (at < 0 || phux.includes(mark, at + 1)) throw new Error("this phux has no one place for a page");
-  const start = at + mark.length + 24;
+  const at = phux.indexOf(MARK);
+  if (at < 0 || phux.includes(MARK, at + 1)) throw new Error("this phux has no one place for a page");
+  const start = at + MARK.length + 24;
   if (start > phux.length) throw new Error("the page in this phux is cut short");
   const [length, room] = [Number(phux.readBigUInt64LE(start - 16)), Number(phux.readBigUInt64LE(start - 8))];
   if (length === 0 || length > room || start + room > phux.length) throw new Error("the page in this phux is cut short");
@@ -126,28 +128,41 @@ async function fetched(url: string): Promise<Buffer> {
   return Buffer.from(await response.arrayBuffer());
 }
 
-interface Asset {
+export interface Asset {
   name: string;
   created_at: string;
   browser_download_url: string;
 }
 
-/** The page in the newest published blood build, and the lock that names it. */
-async function newestPage(): Promise<{ lock: Lock; page: Map<string, Uint8Array> }> {
-  const { assets } = JSON.parse((await fetched(RELEASE)).toString()) as { assets: Asset[] };
-  const newest = assets.filter(({ name }) => ARCHIVE.test(name)).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
-  if (!newest) throw new Error("the blood release has no phux for Linux");
-  const url = newest.browser_download_url;
+/** The archives of phux for Linux among ASSETS, newest first. */
+export const archivesOf = (assets: Asset[]): Asset[] =>
+  assets.filter(({ name }) => ARCHIVE.test(name)).sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+/** The phux in a published archive, whose signed checksum it has to match, and that checksum. */
+async function phuxOf({ name, browser_download_url: url }: Asset): Promise<{ phux: Buffer; sum: string }> {
   const [archive, sums, minisig] = await Promise.all([fetched(url), fetched(`${url}.sha256`), fetched(`${url}.sha256.minisig`)]);
-  const sum = signedSum(sums, minisig.toString(), newest.name);
-  if (sha256(archive) !== sum) throw new Error(`${newest.name} is not what its signed checksum says`);
-  const inside = `${newest.name.slice(0, -".tar.gz".length)}/phux`;
-  const phux = Bun.spawnSync(["tar", "-xzO", inside], { stdin: archive, maxBuffer: 1 << 30 });
-  if (phux.exitCode !== 0) throw new Error(`${newest.name} has no ${inside}`);
-  const page = unpacked(filesOf(pageIn(phux.stdout)));
-  const lock: Lock = { commit: ARCHIVE.exec(newest.name)![1]!, archive: newest.name, sha256: sum, files: {} };
-  for (const [name, bytes] of page) lock.files[name] = sha256(bytes);
-  return { lock, page };
+  const sum = signedSum(sums, minisig.toString(), name);
+  if (sha256(archive) !== sum) throw new Error(`${name} is not what its signed checksum says`);
+  const inside = `${name.slice(0, -".tar.gz".length)}/phux`;
+  const { exitCode, stdout } = Bun.spawnSync(["tar", "-xzO", inside], { stdin: archive, maxBuffer: 1 << 30 });
+  if (exitCode !== 0) throw new Error(`${name} has no ${inside}`);
+  return { phux: stdout, sum };
+}
+
+/** The page in the newest published build that has one, and the lock that names it. */
+export async function newestPage(): Promise<{ lock: Lock; page: Map<string, Uint8Array> }> {
+  const releases = await Promise.all(RELEASES.map(fetched));
+  const assets = releases.flatMap((release) => (JSON.parse(release.toString()) as { assets: Asset[] }).assets);
+  for (const asset of archivesOf(assets)) {
+    const { phux, sum } = await phuxOf(asset);
+    // next had phux 1.x until 2.0 was on main.
+    if (!phux.includes(MARK)) continue;
+    const page = unpacked(filesOf(pageIn(phux)));
+    const lock: Lock = { commit: ARCHIVE.exec(asset.name)![1]!, archive: asset.name, sha256: sum, files: {} };
+    for (const [name, bytes] of page) lock.files[name] = sha256(bytes);
+    return { lock, page };
+  }
+  throw new Error("neither next nor blood has a phux for Linux with a page");
 }
 
 async function update(): Promise<void> {

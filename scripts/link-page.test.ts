@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { changed, filesOf, isSigned, pageIn, problems, readLock, RELEASE_KEYS, signedSum, unpacked } from "./link-page";
+import { archivesOf, changed, filesOf, isSigned, pageIn, problems, readLock, RELEASE_KEYS, signedSum, unpacked } from "./link-page";
 
 const root = new URL("../", import.meta.url).pathname;
 // The two files that CI published beside a phux of the blood channel.
@@ -32,6 +32,19 @@ test("only another page is behind, not another commit with the same one", () => 
   const ours = readLock();
   expect(changed(ours, { ...ours, commit: "other", sha256: "other" })).toEqual([]);
   expect(changed(ours, { ...ours, files: { ...ours.files, "phux.js": "other", "new.js": "new" } })).toEqual(["phux.js", "new.js"]);
+});
+
+test("the newest phux of next and blood comes first, whichever it is", () => {
+  const commit = "a".repeat(40);
+  const asset = (name: string, created_at: string) => ({ name, created_at, browser_download_url: "" });
+  const linux = (channel: string) => `phux-${channel}.${commit}-x86_64-unknown-linux-gnu.tar.gz`;
+  const names = (next: string, blood: string) =>
+    archivesOf([
+      asset(linux("blood"), blood), asset(linux("next"), next), asset(`${linux("next")}.sha256`, "2027-09-09T00:00:00Z"),
+      asset(linux("desktop-next"), "2027-09-09T00:00:00Z"), asset(linux("next").replace("x86_64", "aarch64"), "2027-09-09T00:00:00Z"),
+    ]).map(({ name }) => name);
+  expect(names("2026-12-31T00:00:00Z", "2027-01-01T00:00:00Z")).toEqual([linux("blood"), linux("next")]);
+  expect(names("2027-01-02T00:00:00Z", "2027-01-01T00:00:00Z")).toEqual([linux("next"), linux("blood")]);
 });
 
 describe("the page in a phux", () => {
