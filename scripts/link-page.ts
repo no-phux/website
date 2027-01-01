@@ -2,7 +2,7 @@
 /**
  * link-page.ts: the page behind a phux 2.0 share link, https://phux.sh/connect/2/.
  *
- *   bun scripts/link-page.ts update     take it from the newest published blood build
+ *   bun scripts/link-page.ts update     take it from the newest published build of next
  *   bun scripts/link-page.ts behind     fails when that one has another page than link-page.lock.json
  *   bun scripts/link-page.ts check DIR  DIR (public or dist) has exactly what link-page.lock.json names
  *
@@ -19,8 +19,8 @@ import { linkHostAsset } from "../host/routes";
 const ROOT = resolve(import.meta.dir, "..");
 const LOCK = join(ROOT, "link-page.lock.json");
 export const PLACE = "connect/2";
-const RELEASE = "https://api.github.com/repos/no-phux/phux/releases/tags/blood";
-const ARCHIVE = /^phux-blood\.([0-9a-f]{40})-x86_64-unknown-linux-gnu\.tar\.gz$/;
+const RELEASE = "https://api.github.com/repos/no-phux/phux/releases/tags/next";
+const ARCHIVE = /^phux-next\.([0-9a-f]{40})-x86_64-unknown-linux-gnu\.tar\.gz$/;
 
 /** RELEASE_KEYS of phux, crates/phux-client-runtime/src/release/signature.rs. */
 export const RELEASE_KEYS = [
@@ -132,11 +132,11 @@ interface Asset {
   browser_download_url: string;
 }
 
-/** The page in the newest published blood build, and the lock that names it. */
+/** The page in the newest published build of next, and the lock that names it. */
 async function newestPage(): Promise<{ lock: Lock; page: Map<string, Uint8Array> }> {
   const { assets } = JSON.parse((await fetched(RELEASE)).toString()) as { assets: Asset[] };
   const newest = assets.filter(({ name }) => ARCHIVE.test(name)).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
-  if (!newest) throw new Error("the blood release has no phux for Linux");
+  if (!newest) throw new Error("the next release has no phux for Linux");
   const url = newest.browser_download_url;
   const [archive, sums, minisig] = await Promise.all([fetched(url), fetched(`${url}.sha256`), fetched(`${url}.sha256.minisig`)]);
   const sum = signedSum(sums, minisig.toString(), newest.name);

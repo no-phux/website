@@ -199,10 +199,10 @@ the broken one.
 `https://link.phux.computer/` and `https://phux.sh/connect/2/` serve the page that a
 published phux carries for `phux web`. Nobody edits it here: its source is
 `blood/web/page` in no-phux/phux. `scripts/link-page.ts` takes it from the newest
-build of the blood channel, after the release key's signature and the checksum, and
+build of the next channel, after the release key's signature and the checksum, and
 writes `public/connect/2/` and `link-page.lock.json`.
 
-**Nothing updates it by itself.** The nightly CI is red when the blood channel has a
+**Nothing updates it by itself.** The nightly CI is red when the next channel has a
 newer page. Then, in a clean checkout of `main`, with nothing but Bun:
 
 ```sh
