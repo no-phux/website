@@ -6,9 +6,9 @@ priv const PAGE: str = """
   <h1>Phux <i>Blood</i></h1>
   <p>Terminal multiplexer for macOS and Linux</p>
   <div class="actions">
-    <a href="https://github.com/no-phux/phux/blob/BLOOD/docs/blood-desktop.md#install">Install preview <span>↗</span></a>
-    <a href="/classic">Stable release</a>
-    <a href="https://github.com/no-phux/phux/tree/BLOOD/blood">Source</a>
+    <a href="https://docs.phux.sh/installation">Install <span>↗</span></a>
+    <a href="/classic">Classic site</a>
+    <a href="https://github.com/no-phux/phux/tree/main/blood">Source</a>
   </div>
 </div>
 <div class="transport" hidden>
@@ -23,7 +23,7 @@ priv const PAGE: str = """
   </button>
 </div>
 <aside>
-  <p>Phux Blood opens a copy of your sessions and leaves 1.x running. Its installer switches the CLI to Blood.</p>
+  <p>Phux 2 begins with a copy of your 1.x sessions and changes nothing of 1.x.</p>
   <a href="/classic#live-workspace">Browser demo</a>
   <a href="https://github.com/no-phux/website/tree/main/blood">Film source</a>
 </aside>

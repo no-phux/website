@@ -11,7 +11,7 @@ for (let b = byte(0); b; b = byte(bytes.length)) bytes.push(b);
 const page = new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bytes));
 ---
 <BaseLayout minimal title="Phux Blood — terminal multiplexer for macOS and Linux"
-  description="Phux is a terminal multiplexer. The Blood desktop preview for macOS and Linux connects to existing Phux sessions.">
+  description="Phux is a terminal multiplexer for macOS and Linux. Its desktop app shows the same sessions as the phux command.">
   <link slot="head" rel="alternate" href="/playground.json" type="application/json" title="phux playground" />
   <script is:inline slot="head">
     const params = new URLSearchParams(location.search);

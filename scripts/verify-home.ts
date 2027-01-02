@@ -62,7 +62,7 @@ try {
   const pageWithoutJs = await plain.newPage();
   await pageWithoutJs.goto(base);
   assert.equal(await pageWithoutJs.locator("h1").textContent(), "Phux Blood");
-  assert.equal(await pageWithoutJs.getByRole("link", { name: "Stable release" }).getAttribute("href"), "/classic");
+  assert.equal(await pageWithoutJs.getByRole("link", { name: "Classic site" }).getAttribute("href"), "/classic");
   assert.equal(await pageWithoutJs.locator(".transport").isVisible(), false);
   await plain.close();
   const context = await localContext(browser, base, { userAgent: platformVisitors.mac.userAgent, viewport: { width: 1440, height: 900 }, permissions: ["clipboard-read", "clipboard-write"], hasTouch: true });
